@@ -12,3 +12,7 @@ web/test-data/.profile-*/
 web/test-data/*-report-*.json
 
 .vercel
+
+# local Python environment and downloaded tools (see store/README.md)
+.venv/
+.tools/
