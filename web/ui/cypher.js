@@ -1,5 +1,6 @@
-// Shows Cypher: a small highlighter (DOM nodes, never HTML strings) and the
-// "How this was answered" block that goes under every answer on the page.
+// Shows Cypher: a small highlighter (DOM nodes, never HTML strings), the list
+// of statements the query bar shows ("How this was answered"), and the folding
+// block the live lookup panels use for the statements they ran.
 
 import { h } from './dom.js';
 import * as F from './format.js';

@@ -521,7 +521,7 @@ dialog.about::backdrop { background: rgb(6 12 17 / 0.72); }
   .search { flex: 1 1 100%; max-width: none; order: 2; }
   .seg { display: none; }
   .hops { margin-left: auto; }
-  .cv-stage { height: min(125vw, 72vh, 640px); min-height: 280px; border-bottom: 1px solid var(--rule); }
+  .cv-stage { height: min(140vw, 72vh, 660px); min-height: 280px; border-bottom: 1px solid var(--rule); }
   .cv-tools { position: absolute; right: 8px; top: 8px; }
   .cv-tip { padding: 10px 16px 4px; }
   .cv-legend { padding: 4px 16px 14px; }

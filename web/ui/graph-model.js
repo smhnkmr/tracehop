@@ -200,10 +200,11 @@ export function metricsFor(width, mode, { nodeHalf = 56, edgeHalf = 34, contextH
     const bandStep = Math.round(Math.min(132, Math.max(92, 2 * contextHalf + 12)));
     return { narrow, flip: false, along, across: 92, bandStep, perRow: 8, aroundAlong, aroundAcross };
   }
-  // narrow: paths run top to bottom, with labels to the right of each address
-  // (below it they would cover arrows pointing up), and added counterparties
-  // in one column; around mode stays left to right
-  return { narrow, flip: mode === 'paths', along: 112, across: 140, bandStep: 58, perRow: 8, aroundAlong, aroundAcross, aroundBandStep: Math.round(Math.min(124, Math.max(88, 2 * contextHalf + 8))), aroundPerRow: 3 };
+  // narrow: routes run top to bottom, with labels to the right of each address
+  // (below it they would cover arrows pointing up), close enough together that
+  // a four-hop route on each side still reads on a phone, and added
+  // counterparties in one column; around mode stays left to right
+  return { narrow, flip: mode === 'paths', along: 90, across: 140, bandStep: 58, perRow: 8, aroundAlong, aroundAcross, aroundBandStep: Math.round(Math.min(124, Math.max(88, 2 * contextHalf + 8))), aroundPerRow: 3 };
 }
 
 /**
