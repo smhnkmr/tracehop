@@ -46,27 +46,28 @@ try {
   check('the page loads the real snapshot', await page.evaluate('document.body.dataset.state === "ready" && document.getElementById("banner-synthetic").hidden'));
   const header0 = await page.evaluate('({ addresses: document.querySelector("[data-stat=addresses]").textContent, flows: document.querySelector("[data-stat=flows]").textContent })');
 
-  const before = await page.evaluate('document.querySelector("#results").dataset.run');
+  const before = await page.evaluate('document.querySelector("#inspector").dataset.run');
   await page.evaluate(`(() => { const q = document.querySelector('#q'); q.value = ${JSON.stringify(ADDRESS)}; document.querySelector('#search-btn').click(); })()`);
-  await page.waitFor(`document.querySelector("#results").dataset.run !== ${JSON.stringify(before)} && !document.querySelector("#results").hasAttribute("aria-busy")`);
-  const first = await page.evaluate(`(() => { const r = document.querySelector('#results .result'); const b = r.querySelector('[data-action="live-lookup"]'); const why = b && document.getElementById(b.getAttribute('aria-describedby'));
-    return { status: r.dataset.status, heading: r.querySelector('h2').textContent, button: b?.textContent ?? null, why: why?.textContent ?? null, paths: [...r.querySelectorAll('.path')].map((p) => +p.dataset.hops) }; })()`);
+  await page.waitFor(`document.querySelector("#inspector").dataset.run !== ${JSON.stringify(before)} && !document.querySelector("#inspector").hasAttribute("aria-busy")`);
+  const first = await page.evaluate(`(() => { const r = document.querySelector('#inspector .insp-view'); const b = r.querySelector('[data-action="live-lookup"]'); const why = b && document.getElementById(b.getAttribute('aria-describedby'));
+    return { view: r.dataset.view, heading: r.querySelector('h2').textContent, button: b?.textContent ?? null, why: why?.textContent ?? null, statuses: Object.fromEntries([...r.querySelectorAll('.dir')].map((d) => [d.dataset.dir, d.dataset.status])) }; })()`);
   facts.before = first;
   check('before the press: the page offers the lookup and says it sends the address to eth.blockscout.com and nothing else', first.button === 'Look up this address on Blockscout' && /eth\.blockscout\.com/.test(first.why) && /nothing else/.test(first.why), first.why);
   check('before the press: no request to any other site', outside(page).length === 0, outside(page).join(' | '));
 
   const n0 = page.requests.length;
   const t0 = Date.now();
-  await page.evaluate('document.querySelector(\'#results [data-action="live-lookup"]\').click()');
-  await page.waitFor('document.querySelector("#results .result") && document.querySelector("#results .result").dataset.status === "live-running"', { timeout: 10000 });
-  await page.waitFor('(() => { const r = document.querySelector("#results .result"); return r && r.dataset.status !== "live-running" && !document.querySelector("#results").hasAttribute("aria-busy"); })()', { timeout: 180000 });
+  await page.evaluate('document.querySelector(\'#inspector [data-action="live-lookup"]\').click()');
+  await page.waitFor('document.querySelector("#inspector").dataset.view === "live-running"', { timeout: 10000 });
+  await page.waitFor('(() => { const v = document.querySelector("#inspector").dataset.view; return v && v !== "live-running" && !document.querySelector("#inspector").hasAttribute("aria-busy"); })()', { timeout: 180000 });
   facts.ms = Date.now() - t0;
-  const res = await page.evaluate(`(() => { const r = document.querySelector('#results .result');
-    return { status: r.dataset.status, kind: r.dataset.kind ?? null, heading: r.querySelector('h2').textContent,
-      paths: [...r.querySelectorAll('.path')].map((p) => ({ hops: +p.dataset.hops, nodes: [...p.querySelectorAll('.station')].map((s) => s.dataset.hash) })),
+  const res = await page.evaluate(`(() => { const r = document.querySelector('#inspector .insp-view');
+    return { view: r.dataset.view, kind: r.dataset.kind ?? null, heading: r.querySelector('h2').textContent,
+      statuses: Object.fromEntries([...r.querySelectorAll('.dir')].map((d) => [d.dataset.dir, d.querySelector('.dir-status').textContent])),
+      routes: [...r.querySelectorAll('.route')].map((p) => ({ hops: +p.dataset.hops, nodes: p.dataset.nodes.split(' ') })),
       notices: [...r.querySelectorAll('[data-notice]')].map((n) => n.dataset.notice),
       live: r.querySelector('[data-notice="live"]')?.textContent ?? null,
-      summary: r.querySelector('.result-summary')?.textContent ?? null,
+      summary: r.querySelector('.verdict, .insp-lead')?.textContent ?? null,
       further: r.querySelector('[data-live-further]') ? [...r.querySelectorAll('.live-candidates li')].map((l) => l.dataset.hash) : null,
       text: r.textContent.replace(/\\s+/g, ' ').slice(0, 2000),
       header: document.querySelector('#loaded').textContent.replace(/\\s+/g, ' ').trim() }; })()`);
@@ -78,14 +79,14 @@ try {
   facts.after = node;
   facts.headerBefore = header0;
 
-  const ok = ['paths', 'none'].includes(res.status);
-  check(`the lookup ended in a result ("${res.heading}") in ${(facts.ms / 1000).toFixed(1)} s`, ok || res.status === 'live-error', `${res.status}${res.kind ? ' ' + res.kind : ''}`);
+  const ok = res.view === 'answer';
+  check(`the lookup ended in an answer ("${res.heading}") in ${(facts.ms / 1000).toFixed(1)} s`, ok || res.view === 'live-error', `${res.view}${res.kind ? ' ' + res.kind : ''}`);
   check(`every outside request (${reqs.length}) went to ${API}/api/v2/addresses/${ADDRESS}…`, reqs.length > 0 && reqs.every((u) => u.startsWith(`${API}/api/v2/addresses/${ADDRESS}`)), reqs.filter((u) => !u.startsWith(`${API}/api/v2/addresses/${ADDRESS}`)).join(' | '));
   check('no more than 12 requests (2 + 4 ETH pages + 3 tokens x 2 pages)', reqs.length <= 12, reqs.length);
   if (ok) {
     check('the address is now read: expanded, marked live, with its fetch time', node.address?.expanded === true && node.address.live === true && node.address.liveLookedUp === true && /^\d{4}-\d{2}-\d{2}T/.test(node.address.liveAt), node.address);
-    check('the result carries the live notice', res.notices.includes('live') && /Read by live lookup at \d{2}:\d{2}/.test(res.live ?? ''), res.live);
-    check('the header counts now include what was added', /Live lookup read 1 address from eth\.blockscout\.com/.test(res.header), res.header);
+    check('the answer carries the live notice', res.notices.includes('live') && /Read by live lookup at \d{2}:\d{2}/.test(res.live ?? ''), res.live);
+    check('the snapshot facts now include what was added', /Live lookup read 1 address from eth\.blockscout\.com/.test(res.header), res.header);
   } else {
     check('the stop is explained, and says nothing was added', /Nothing was added to the graph/.test(res.text), res.summary);
     check('the graph is unchanged', node.stats.liveAdded === 0 && node.stats.liveFlowsAdded === 0, node.stats);
@@ -101,6 +102,6 @@ try {
 }
 const failed = checks.filter((c) => !c.ok).length;
 writeFileSync(join(WEB_ROOT, 'test-data', `live-real-report-${browserName}.json`), JSON.stringify({ checks, facts }, null, 2));
-console.log(`facts ${JSON.stringify({ address: facts.address, requests: facts.requests, ms: facts.ms, status: facts.result?.status, heading: facts.result?.heading, paths: facts.result?.paths?.map((p) => p.hops), after: facts.after?.stats })}`);
+console.log(`facts ${JSON.stringify({ address: facts.address, requests: facts.requests, ms: facts.ms, view: facts.result?.view, heading: facts.result?.heading, statuses: facts.result?.statuses, after: facts.after?.stats })}`);
 console.log(`${checks.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

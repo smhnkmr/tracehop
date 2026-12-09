@@ -49,7 +49,8 @@ export async function launchBrowser({ exe, profile, headless = true }) {
   const portFile = join(profile, 'DevToolsActivePort');
   let port, path;
   for (let i = 0; i < 300 && !path; i++) {
-    if (existsSync(portFile)) [port, path] = readFileSync(portFile, 'utf8').trim().split(/\r?\n/);
+    // the browser may still hold the file open while writing it (EBUSY on Windows): try again
+    try { if (existsSync(portFile)) [port, path] = readFileSync(portFile, 'utf8').trim().split(/\r?\n/); } catch { path = undefined; }
     if (!path) await sleep(100);
   }
   if (!path) { kill(proc, profile); throw new Error('the browser did not open a DevTools port'); }

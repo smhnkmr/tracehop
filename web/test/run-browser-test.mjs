@@ -11,13 +11,14 @@
 // Suites (default: layer, then ui; --quick runs layer only):
 //   layer  test/browser-test.html: the database layer (src/db.js) on the synthetic snapshot
 //   ui     index.html?data=synthetic driven through the DevTools protocol by
-//          test/ui-checks.js, checked against the planted scenarios, plus no
-//          console errors and no horizontal scroll at phone width; then live
-//          lookup (test/live-checks.js) against the fixture API that
-//          tools/serve.mjs serves on a second origin (?liveApi=), the
-//          outside-request checks, and a shared link in a second tab
+//          test/ui-checks.js, checked against the planted scenarios, plus the
+//          workbench layout, the wheel, dark only, no console errors and the
+//          phone layout; then live lookup (test/live-checks.js) against the
+//          fixture API that tools/serve.mjs serves on a second origin
+//          (?liveApi=), the outside-request checks, and shared links in more tabs
 //   real   index.html on data/snapshot.json (after npm run copy-snapshot):
-//          header against the file, the three examples, flagged and hub states
+//          snapshot facts against the file, the three examples, named real
+//          addresses, flagged and hub states, the label policy, no outside requests
 //
 // No npm dependencies: it starts tools/serve.mjs in-process, serves web/ under the
 // sub-path /relate-exposure-graph/ (as GitHub Pages serves a project site, with no
@@ -140,17 +141,63 @@ async function runUi(name, mode) {
     const r = await page.evaluate(`import(${JSON.stringify(`${url}test/ui-checks.js`)}).then((m) => m.runUiChecks({ mode: ${JSON.stringify(mode)} }))`, { timeout: TIMEOUT_MS });
     report.checks.push(...r.checks);
     report.facts = r.facts;
-    // The graph takes its colours from the page's custom properties and restyles when the scheme changes.
     const graphState = `import(${JSON.stringify(`${url}ui/graph.js`)}).then((g) => g.graphState())`;
     const rgb = (hex) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim()); return m ? `rgb(${m.slice(1).map((x) => parseInt(x, 16)).join(',')})` : String(hex); };
     const same = (a, b) => String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
-    // Real wheel input over the graph (trusted events through the browser's input pipeline):
-    // a plain wheel scrolls the page and leaves the graph alone; Ctrl + wheel zooms the graph only.
     const pause = (ms) => new Promise((res) => setTimeout(res, ms));
-    const centre = '(() => { const r = document.querySelector("#results .gx-cy").getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()';
-    await page.evaluate('document.querySelector("#results .gx-cy").scrollIntoView({ block: "center", behavior: "instant" })');
-    await pause(400);
+    // Real wheel input over the canvas (trusted events through the browser's input pipeline).
+    // Workbench: the page never scrolls and a plain wheel zooms the graph, as on a map.
+    const centre = '(() => { const r = document.querySelector("#canvas .cv-cy").getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()';
     let at = await page.evaluate(centre);
+    const w0 = (await page.evaluate(graphState))?.zoom, wy0 = await page.evaluate('scrollY');
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: at.x, y: at.y, deltaX: 0, deltaY: -240 });
+    await pause(600);
+    const w1 = (await page.evaluate(graphState))?.zoom, wy1 = await page.evaluate('scrollY');
+    const noScroll = await page.evaluate('document.documentElement.scrollHeight <= document.documentElement.clientHeight + 1');
+    report.checks.push({
+      name: 'workbench (1280 x 900): one screen with no page scroll, and a plain mouse wheel over the canvas zooms the graph',
+      ok: w0 > 0 && w1 > w0 && wy0 === 0 && wy1 === 0 && noScroll, detail: JSON.stringify({ w0, w1, wy0, wy1, noScroll }),
+    });
+    const parts = await page.evaluate(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const c = r('#canvas'), i = r('#inspector'), q = r('#query'), b = r('.bar');
+      return { canvas: [c.left, c.top, c.width, c.height], insp: [i.left, i.width, i.height], query: [q.top, q.bottom], bar: b.bottom, h: innerHeight, w: innerWidth }; })()`);
+    report.checks.push({
+      name: 'workbench: bar on top, the canvas filling the left, the side panel about 372 px on the right, the query bar along the bottom, all inside the window',
+      ok: Math.abs(parts.insp[1] - 372) <= 2 && parts.canvas[0] === 0 && Math.abs(parts.canvas[2] + parts.insp[1] - parts.w) <= 1 && parts.query[1] <= parts.h + 1 && parts.canvas[1] >= parts.bar - 1 && parts.canvas[3] > 400,
+      detail: JSON.stringify(parts),
+    });
+    // Dark only: the page and the graph keep their colours whatever the browser asks for.
+    const dark = await page.evaluate(graphState);
+    const bg0 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
+    await page.setColorScheme('light');
+    await pause(400);
+    const light = await page.evaluate(graphState);
+    const bg1 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
+    await page.setColorScheme('dark');
+    const schemeOk = dark && light && same(rgb(dark.colors.cssText), dark.colors.drawnLabel) && same(rgb(dark.colors.cssRoute), dark.colors.drawnRoute ?? rgb(dark.colors.cssRoute))
+      && same(dark.colors.drawnLabel, light.colors.drawnLabel) && bg0 === bg1 && bg0 === 'rgb(16, 28, 38)';
+    report.checks.push({ name: 'dark only: the graph is drawn in the page\'s own colours, and neither page nor graph changes when the browser prefers a light scheme', ok: !!schemeOk, detail: JSON.stringify({ dark: dark?.colors, light: light?.colors, bg0, bg1 }) });
+    // Phone width: the page scrolls, nothing scrolls sideways, the graph is re-fitted.
+    await page.setViewport({ width: 360, height: 780, dsf: 2, mobile: true });
+    await pause(600);
+    const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+    report.checks.push({ name: 'no horizontal page scroll at 360 px wide (an answer and a console table open)', ok: overflow <= 0, detail: `${overflow}px` });
+    const narrow = await page.evaluate(graphState);
+    const order = await page.evaluate(`(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY; return { bar: t('.bar'), canvas: t('#canvas .cv-stage'), tip: t('#canvas .cv-tip'), legend: t('#canvas .cv-legend'), insp: t('#inspector'), query: t('#query'), seg: getComputedStyle(document.querySelector('#dir-bar')).display }; })()`);
+    report.checks.push({
+      name: 'phone: bar, canvas, then its tip and legend underneath, then the side panel and the query bar; no direction control in the bar',
+      ok: order.bar < order.canvas && order.canvas < order.tip && order.tip <= order.legend && order.legend < order.insp && order.insp < order.query && order.seg === 'none', detail: JSON.stringify(order),
+    });
+    report.checks.push({
+      name: 'phone: the graph is re-fitted to the width (routes top to bottom), with everything drawn inside the canvas and a sensible height',
+      ok: !!narrow && (narrow.mode === 'around' || narrow.orientation === 'top-to-bottom') && narrow.extent.x1 >= -1 && narrow.extent.x2 <= narrow.size.w + 1
+        && narrow.extent.y1 >= -1 && narrow.extent.y2 <= narrow.size.h + 1 && narrow.size.w <= 360 && narrow.size.h >= 260 && narrow.size.h <= 780 * 0.75 && narrow.overlaps.length === 0,
+      detail: JSON.stringify({ mode: narrow?.mode, orientation: narrow?.orientation, size: narrow?.size, extent: narrow?.extent, overlaps: narrow?.overlaps }),
+    });
+    // Phone: a plain wheel over the canvas scrolls the page and leaves the graph alone; Ctrl + wheel zooms the graph only.
+    await page.evaluate('document.querySelector("#canvas .cv-cy").scrollIntoView({ block: "center", behavior: "instant" })');
+    await pause(400);
+    at = await page.evaluate(centre);
     const z0 = (await page.evaluate(graphState))?.zoom, y0 = await page.evaluate('scrollY');
     await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
     await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: at.x, y: at.y, deltaX: 0, deltaY: 240 });
@@ -162,38 +209,16 @@ async function runUi(name, mode) {
     await pause(600);
     const z2 = (await page.evaluate(graphState))?.zoom, y2 = await page.evaluate('scrollY');
     report.checks.push({
-      name: 'graph: a plain mouse wheel over the graph scrolls the page and does not zoom; Ctrl + wheel zooms the graph and does not scroll the page',
+      name: 'phone: a plain mouse wheel over the canvas scrolls the page and does not zoom; Ctrl + wheel zooms the graph and does not scroll the page',
       ok: z0 > 0 && y1 > y0 && z1 === z0 && z2 > z1 && y2 === y1, detail: JSON.stringify({ z0, z1, z2, y0, y1, y2 }),
     });
     await page.evaluate('window.scrollTo({ top: 0, behavior: "instant" })');
-    const light = await page.evaluate(graphState);
-    await page.setColorScheme('dark');
-    await new Promise((res) => setTimeout(res, 500));
-    const dark = await page.evaluate(graphState);
-    await page.setColorScheme('light');
-    await new Promise((res) => setTimeout(res, 300));
-    const back = await page.evaluate(graphState);
-    const schemeOk = light && dark && back && same(rgb(light.colors.cssInk), light.colors.drawnLabel) && same(rgb(dark.colors.cssInk), dark.colors.drawnLabel) && !same(light.colors.drawnLabel, dark.colors.drawnLabel)
-      && same(back.colors.drawnLabel, light.colors.drawnLabel) && (light.colors.drawnRoute === null || (same(rgb(dark.colors.cssRoute), dark.colors.drawnRoute) && !same(light.colors.drawnRoute, dark.colors.drawnRoute)));
-    report.checks.push({ name: 'graph: drawn in the page\'s own colours, and restyled when the colour scheme changes to dark and back', ok: !!schemeOk, detail: JSON.stringify({ light: light?.colors, dark: dark?.colors }) });
-    // Phone width: no horizontal page scroll with a result, the neighbours panel and a console table open.
-    await page.setViewport({ width: 360, height: 780, dsf: 2, mobile: true });
-    await new Promise((res) => setTimeout(res, 400));
-    const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
-    report.checks.push({ name: 'no horizontal page scroll at 360 px wide (result, neighbours and a console table open)', ok: overflow <= 0, detail: `${overflow}px` });
-    const narrow = await page.evaluate(graphState);
-    const gxOverflow = await page.evaluate('(() => { const g = document.querySelector("#results .gx"); return g ? g.scrollWidth - g.clientWidth : null; })()');
-    report.checks.push({
-      name: 'graph: at 360 px it is re-fitted to the column (paths top to bottom), with everything drawn inside the canvas and a sensible height',
-      ok: !!narrow && (narrow.mode === 'around' || narrow.orientation === 'top-to-bottom') && gxOverflow <= 0 && narrow.extent.x1 >= -1 && narrow.extent.x2 <= narrow.size.w + 1
-        && narrow.extent.y1 >= -1 && narrow.extent.y2 <= narrow.size.h + 1 && narrow.size.w <= 330 && narrow.size.h >= 200 && narrow.size.h <= 780 * 0.75 && narrow.overlaps.length === 0,
-      detail: JSON.stringify({ mode: narrow?.mode, orientation: narrow?.orientation, size: narrow?.size, extent: narrow?.extent, overlaps: narrow?.overlaps }),
-    });
-    await new Promise((res) => setTimeout(res, 300));
+    await page.setViewport({ width: 1280, height: 900 });
+    await pause(400);
     const origin = new URL(url).origin;
     const foreign = page.requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
     report.facts.requests = page.requests.length;
-    report.checks.push({ name: `no requests to other sites (${page.requests.length} requests, all to the page's own origin)`, ok: page.requests.length > 0 && foreign.length === 0, detail: foreign.slice(0, 5).join(' | ') });
+    report.checks.push({ name: `no requests to other sites (${page.requests.length} requests, all to the page's own origin, fonts included)`, ok: page.requests.length > 0 && foreign.length === 0 && page.requests.some((u) => u.endsWith('.woff2')), detail: foreign.slice(0, 5).join(' | ') });
 
     if (api) {
       // ---- live lookup, driven by clicks on the page's own buttons
@@ -214,15 +239,26 @@ async function runUi(name, mode) {
       const fx = JSON.parse(readFileSync(join(WEB_ROOT, 'test-data', 'live-fixtures.json'), 'utf8')).expect;
       const n0 = api.log.length;
       const page2 = await browser.newPage({ width: 1280, height: 900 });
+      // an older link (direction=either, ordered=0) still opens
       await page2.goto(`${pageUrl}#address=${fx.NEWLINK.hash}&direction=either&hops=4&ordered=0`);
       await page2.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });
-      await page2.waitFor('document.querySelector("#results .result") && document.querySelector("#results .result").dataset.status === "not-found"', { timeout: 30000 });
-      const shown = await page2.evaluate('!!document.querySelector("#results [data-action=\\"live-lookup\\"]")');
+      await page2.waitFor('document.querySelector("#inspector").dataset.view === "not-found"', { timeout: 30000 });
+      const shown = await page2.evaluate('!!document.querySelector("#inspector [data-action=\\"live-lookup\\"]")');
       await new Promise((res) => setTimeout(res, 1500));
       const foreign2 = page2.requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
       report.checks.push({ name: 'live: a shared link to an address not in the snapshot shows the lookup button and sends nothing by itself', ok: shown && api.log.length === n0 && foreign2.length === 0, detail: `button ${shown}, ${api.log.length - n0} API requests, ${foreign2.length} outside requests` });
       report.checks.push({ name: 'live: the shared-link tab logged no errors', ok: page2.errors.length === 0, detail: page2.errors.slice(0, 3).join(' | ') });
       await page2.send('Page.close').catch(() => {});
+
+      // ---- a shared link names an answer: the page opens on it rather than on the default
+      const P = JSON.parse(readFileSync(join(WEB_ROOT, 'test-data', 'synthetic-expected.json'), 'utf8')).hashes;
+      const page3 = await browser.newPage({ width: 1280, height: 900 });
+      await page3.goto(`${pageUrl}#address=${P.P5}&hops=3&direction=sent`);
+      await page3.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });
+      await page3.waitFor('document.querySelector("#inspector").dataset.view === "answer" && !document.querySelector("#inspector").hasAttribute("aria-busy")', { timeout: 30000 });
+      const link = await page3.evaluate('({ dir: document.querySelector("#inspector .insp-view").dataset.dir, hops: document.querySelector("#hops").value, q: document.querySelector("#q").value })');
+      report.checks.push({ name: 'a link with #address, hops and direction opens that address at that hop limit on that answer (Sent to, where the default would be Received from)', ok: link.dir === 'sent' && link.hops === '3' && link.q === P.P5 && page3.errors.length === 0, detail: JSON.stringify(link) });
+      await page3.send('Page.close').catch(() => {});
     }
 
     const unexpected = page.errors.filter((e) => !expectedNetworkLog(e));
