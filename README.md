@@ -6,6 +6,8 @@ the US Treasury (OFAC) sanctions list, with the money on every hop.
 Tracehop is a static web page. The graph database, [Relate](https://relatedb.ai), runs
 inside the browser tab as WebAssembly. There is no server and no account.
 
+**Try it: https://tracehop.vercel.app**
+
 Built for the Relate by Neo4j Hackathon, theme "Context, Connected".
 
 ![The search and a result](web/screenshots/desktop-light-top.png)
@@ -37,6 +39,9 @@ npm run serve
 
 Then open http://127.0.0.1:8080/. The Relate engine and the data snapshot are already
 in the repository, so nothing has to be installed or downloaded first.
+
+The hosted copy at https://tracehop.vercel.app is the `web/` folder served as static
+files by Vercel, with no build step (see `web/vercel.json` and `web/.vercelignore`).
 
 Try the three example buttons under the search box. They are picked from the loaded
 graph each time: an address one hop from a sanctioned address, one two hops away, and
