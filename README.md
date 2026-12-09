@@ -7,7 +7,7 @@ the US Treasury (OFAC) sanctions list, with the money on every hop.
 
 Built for the Relate by Neo4j Hackathon, theme "Context, Connected".
 
-![The search and a result](web/screenshots/desktop-light-top.png)
+![An answer: the graph, the side panel and the Cypher bar](web/screenshots/desktop-answer.png)
 
 ## Use case
 
@@ -27,14 +27,32 @@ through those flows, so the question needs a graph. A list of an address's own
 transfers cannot show that it received funds from an address that received funds from
 a sanctioned one.
 
-![The paths drawn as one graph](web/screenshots/graph-4f47-270c-desktop-light.png)
+Every search answers three questions at once:
 
-Every result is drawn as a graph: the address you searched, the sanctioned addresses,
-the addresses in between, and an arrow for each flow of money with its approximate
-value. Click an address to see its details or pull its largest counterparties into
-the drawing. Click an arrow to jump to that hop's transfers in the list underneath.
+- **Received from**: could money have come to this address from a sanctioned address?
+- **Sent to**: could money from this address have reached a sanctioned address?
+- **Shared counterparties**: are they linked through transfers in either direction?
+  This is the weakest link, and it is listed last.
 
-![One path, listed hop by hop with amounts, dates and evidence](web/screenshots/desktop-light-route.png)
+For Received from and Sent to the page also checks the dates. Each says either "N hops,
+the dates fit" or "N hops, the dates do not fit", and the legs whose dates do not fit
+are named in the side panel and drawn dashed. The page opens on the strongest answer:
+a directed one whose dates fit, then a directed one whose dates do not, then shared
+counterparties.
+
+![Sent to: two hops, but the second leg ends 39 days before the first begins](web/screenshots/desktop-sent.png)
+
+The page is a workbench. The graph fills the screen and draws the routes of all three
+answers, with the selected one highlighted and an arrow for each flow with its
+approximate value. On a wide screen money comes in on the left and goes out on the
+right; on a phone it runs from top to bottom. The side panel changes
+with what is selected. With nothing selected it gives the answer and every route leg
+by leg, with amounts, dates and evidence transactions. Click an address to see its
+transfers and its largest counterparties, and add any of them to the graph. Click an
+arrow to see the transfers behind it. The Cypher bar along the bottom shows the
+statement behind the answer on screen.
+
+![An address selected: its transfers on the graph and its largest counterparties](web/screenshots/desktop-address.png)
 
 A path shows that funds **could** have moved along that route. It does not show that
 they did, and being near a sanctioned address is not evidence of wrongdoing. Tracehop
@@ -46,8 +64,8 @@ shows paths and amounts. It gives no score or rating.
 
 | Part | What it does |
 |---|---|
-| Relate | The path search, with the hub rule and the time-ordered search applied inside the pattern. The flows on each hop, the neighbours of an address, the counts in the header, and every query from the console, the command line or an agent. The merge of live-lookup data, in one transaction. |
-| JavaScript in the page | Fetches the snapshot and inserts it into Relate. Works out the time-order verdict shown on each path from the flows Relate returns. Cleans and combines the transfers a live lookup fetches, before they are merged. Draws the graph and the list from what the queries return. |
+| Relate | The path search, with the hub rule and the time-ordered search applied inside the pattern. The flows on each hop, the counterparties of an address, the snapshot counts, and every query from the console, the command line or an agent. The merge of live-lookup data, in one transaction. |
+| JavaScript in the page | Fetches the snapshot and inserts it into Relate. Runs the three searches for each address and picks the answer to show first. Names the legs whose dates do not fit, from the flows Relate returns, with the same rule as the search. Cleans and combines the transfers a live lookup fetches, before they are merged. Draws the graph and the side panel from what the queries return. |
 | Python, offline | The crawl, combining transfers into flows, choosing each address's 15 largest counterparties, and deciding which addresses are hubs. Builds the store file. |
 
 - **Mode:** two, holding the same graph.
@@ -76,7 +94,7 @@ shows paths and amounts. It gives no score or rating.
   (an exchange, contract or other high-traffic address) or `:Transit` (everything
   else). The path pattern uses these labels.
 
-**The path query** (direction "either", up to 4 hops):
+**The path query** (Shared counterparties, up to 4 hops):
 
 ```cypher
 MATCH (a:Address {hash: $hash})
@@ -90,13 +108,18 @@ MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Fl
   `:Transit`. Relate applies this during the search. A `WHERE` after the pattern gave
   wrong answers, because it runs after the shortest path has already been chosen.
 - "Sent to" and "Received from" use the same pattern with a directed relationship.
-- "Only paths in time order" adds a predicate inside the pattern, so Relate returns
-  the shortest route along which the transfer dates allow the money to have moved,
-  even when that route is longer.
+- For those two the page first runs the pattern with a time-order predicate inside
+  it, so Relate returns the shortest route along which the transfer dates allow the
+  money to have moved, even when that route is longer. Only when that finds nothing
+  does it run the plain pattern, and then it says the dates do not fit.
 
-The full statements are in [`web/src/queries.js`](web/src/queries.js). The page shows
-the exact Cypher, parameters and timing under every result ("How this was answered"),
-and has a read-only query console with preset queries.
+The full statements are in [`web/src/queries.js`](web/src/queries.js). The Cypher bar
+at the bottom of the page shows the statement behind the answer on screen and its time
+in Relate. Opened, it lists every statement that produced the answer, with parameters
+and timing ("How this was answered"), and holds a read-only query console with preset
+queries.
+
+![The Cypher bar opened](web/screenshots/desktop-query.png)
 
 ### Why a graph database
 
@@ -131,11 +154,11 @@ flows). The same path search then runs on the enlarged graph. It is opt-in. With
 the page makes no request to any other site. With it, the only thing sent is the
 address, to `eth.blockscout.com`. Live additions last until the page is reloaded.
 
-![A live lookup that found a shared counterparty](web/screenshots/live-desktop-light-top.png)
+![An address outside the snapshot, with the lookup offered and not pressed](web/screenshots/desktop-not-found.png)
 
-The result in this screenshot is a mixed-direction route: the looked-up address and a
-sanctioned address both received from the same address. That is a shared
-counterparty. It is not a way money could have travelled between the two.
+`web/screenshots/live-fixture-desktop.png` shows what a finished lookup looks like.
+It was taken against the tests' stand-in for Blockscout on synthetic data, so no real
+address is in it.
 
 **Safety.** Queries run in a worker with a statement timeout. If a statement overruns,
 the page stops the worker, starts a new one and reloads the data.
@@ -155,16 +178,24 @@ npm run serve
 Then open http://127.0.0.1:8080/. The Relate engine and the data are already in the
 repository, so nothing has to be installed or downloaded first.
 
-Try the three example buttons under the search box. They are picked from the loaded
+Try the three example buttons on the empty graph. They are picked from the loaded
 graph each time: an address one hop from a sanctioned address, one two hops away, and
-a control address with no path. Then:
+a control address with no route. Then:
 
-- Switch between "Either way", "Received from" and "Sent to" on the same address. The
-  result often changes or disappears.
+- Switch between Received from, Sent to and Shared counterparties, in the bar or in
+  the side panel. The graph keeps all three and highlights the one you chose; the
+  answers often differ.
+- Click an address or an arrow on the graph, or any address or amount in the side
+  panel. Click empty space on the graph to go back to the answer.
 - Paste a sanctioned address from `data/sources/sanctioned_addresses_ETH.txt`, for
   example `0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c`, which is four hops from two
-  other sanctioned addresses.
+  other sanctioned addresses through shared counterparties.
 - Paste any Ethereum address that is not in the snapshot to be offered the live lookup.
+- Open "About the data" for the snapshot's counts, dates, method and limits.
+
+A link can name an address, a hop limit and the answer to show, for example
+`#address=0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c&hops=4&direction=shared`. The
+page keeps the link in the address bar up to date.
 
 The examples in this README name only addresses that are on the sanctions list.
 
@@ -305,11 +336,12 @@ run resumes where it stopped. The cache is not in the repository.
 
 ## What it does not show
 
-- "Either way" ignores the direction of each transfer, so a route it finds can be a
-  shared counterparty and not a way money could have travelled. The page marks these
-  "Mixed directions". On 500 sampled addresses, 495 had a route when direction was
+- "Shared counterparties" ignores the direction of each transfer, so a route it finds
+  can be a shared counterparty and not a way money could have travelled. The page
+  marks these "Mixed directions", and says so when a shared route happens to run one
+  way throughout. On 500 sampled addresses, 495 had a route when direction was
   ignored, 313 had one in a single direction, and 182 (36%) had only mixed-direction
-  routes. Use "Received from" or "Sent to" to ask about money flow.
+  routes. Received from and Sent to are the answers about money flow.
 - When several routes of the same length lead to one sanctioned address, the page
   shows one of them, chosen by the database, and does not say how many others exist.
 - Addresses in the snapshot were collected by walking two hops out from the sanctioned
@@ -326,12 +358,15 @@ run resumes where it stopped. The cache is not in the repository.
 - USD figures are approximate. ETH is valued at one price, 1,432.98 USD, for all dates.
 - Exchange detection is a keyword match on explorer labels. It can miss some exchanges
   and wrongly include a few addresses.
-- The time-order check uses the first and last date of each flow. It can rule a route
-  out. It cannot prove the money moved in that order.
+- The time-order check uses the first and last date of each flow. When it says the
+  dates do not fit, that holds for the transfers this snapshot holds: a flow adds up
+  many transfers, and some addresses have more transfers than the crawler read. When
+  it says they fit, that does not prove the money moved in that order.
 - The sanctions list was taken from a third-party extraction of the US Treasury list,
   dated 20 November 2026, and was not compared with the Treasury's own file. Lists
   change.
-- Only one path is shown to each sanctioned address.
+- Only one route is shown to each sanctioned address, and three per answer unless you
+  ask for up to ten.
 
 ## Tests
 
@@ -341,9 +376,9 @@ fresh clone gives.
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
 | `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 65, 65, 30 and 74 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers | 71 and 147 passed |
-| `npm run test:real` | The page on the real snapshot | 40 passed |
-| `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December |
+| `npm test` | Database layer, then the page on synthetic data with known answers | 71 and 169 passed |
+| `npm run test:real` | The page on the real snapshot | 52 passed |
+| `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
 Elsewhere: `python crawler/test_crawl.py` runs 33 unit tests on the cleaning,
 combining, ranking, hub and name rules, and `store/check_store.py` runs 17 checks on
@@ -365,12 +400,16 @@ Four checks are worth knowing about:
   snapshot flows; that part cannot be rerun from the repository alone.
 - A test asserts that the page makes no request to another site unless live lookup is
   pressed.
-- The graph view is checked against the query results: the addresses and arrows drawn
-  equal the union of the returned paths, and arrows point the way the money moved.
+- The graph is checked against the query results: the addresses and arrows drawn
+  equal the union of the three answers' routes, arrows point the way the money moved,
+  and only the selected answer's arrows are highlighted. The three answers, the
+  answer shown first and the "dates fit" or "do not fit" status are checked against
+  the rule written out independently in the test, for every planted case.
 
 Tested in Edge and Chrome. Nothing was tested in Firefox or Safari, and touch was
 tested with the browser's emulation, not on a phone. The drawing itself cannot be
-navigated by keyboard; the text summary and the list below it carry the same content.
+navigated by keyboard; the side panel carries the same content, and every address and
+flow of the selected answer is a button there.
 
 ## Layout
 
@@ -380,13 +419,17 @@ data/                  snapshot.json, the sanctions list as downloaded, the craw
 store/                 builds and checks the store file; queries to try
 crawler/               Python crawler, its unit tests and the snapshot validator
 web/index.html         the page
-web/ui/                page modules: search, graph view, path list, console, live lookup
+web/ui/                page modules: the canvas, the side panel, the query bar, the
+                       rules for the three answers, search suggestions, live lookup
 web/src/               Relate client, worker, Cypher, time-order check, live-lookup logic
 web/vendor/relate/     the Relate WebAssembly engine, version 1.6.0
-web/vendor/cytoscape/  Cytoscape.js 3.35.0, used to draw the graph view
+web/vendor/cytoscape/  Cytoscape.js 3.35.0, used to draw the graph
+web/vendor/fonts/      IBM Plex Sans Condensed and IBM Plex Mono, Latin subset
 web/data/              the snapshot the page loads
 web/test/              browser and Node tests
 web/tools/             static server, screenshot and fixture tools
+web/screenshots/       the screenshots, made by tools/screenshots.mjs and
+                       tools/graph-screenshots.mjs
 SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
 ```
 
@@ -396,7 +439,10 @@ SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
   (`@relate/relate-wasm`) in the page, and the Python package (`relate-db`) to write
   the store file. Apache-2.0.
 - [Cytoscape.js](https://js.cytoscape.org) 3.35.0 (MIT) for the graph drawing, copied
-  into the repository and loaded only when a result is shown.
+  into the repository and loaded only when an answer is shown.
+- [IBM Plex](https://github.com/IBM/plex) Sans Condensed and Mono (SIL Open Font
+  License 1.1), the Latin-subset files from the Fontsource npm packages, copied into
+  the repository so the page loads its fonts from its own site.
 - Blockscout's public API for Ethereum data.
 - The OFAC address lists extracted by 0xB10C's tool (MIT).
 - No framework and no build step.
@@ -417,6 +463,7 @@ a sceptical judge on a fresh clone.
 MIT. See [`LICENSE`](LICENSE).
 
 The Relate engine in `web/vendor/relate/` is a separate work under the Apache License
-2.0, and Cytoscape.js in `web/vendor/cytoscape/` is MIT; see the notice and licence
-text in each folder. The sanctions list in `data/sources/` is US government data,
+2.0, Cytoscape.js in `web/vendor/cytoscape/` is MIT, and the IBM Plex fonts in
+`web/vendor/fonts/` are under the SIL Open Font License 1.1; see the notice and
+licence text in each folder. The sanctions list in `data/sources/` is US government data,
 extracted with 0xB10C's MIT-licensed tool.
