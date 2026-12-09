@@ -1,0 +1,10 @@
+# Only the page, its modules, the Relate engine and the snapshot are deployed.
+# Leaving package.json out makes this a plain static deployment with no install or build.
+node_modules
+package.json
+package-lock.json
+test
+test-data
+tools
+screenshots
+spike.html
