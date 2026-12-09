@@ -109,7 +109,7 @@ export function renderIntro({ stats, meta }) {
       `Tracehop searches ${F.count(stats.addresses)} Ethereum addresses and ${F.count(stats.flows)} money flows around the ${F.count(stats.flagged)} ${stats.flagged === 1 ? 'address' : 'addresses'} on the US Treasury (OFAC) sanctions list. `,
       `The snapshot was taken on ${F.date(m.generatedAt)}, from a list dated ${F.date(m.sanctions?.listUpdatedAt)}`,
       stats.firstAt ? `, and its transfers run from ${F.date(stats.firstAt)} to ${F.date(stats.lastAt)}.` : '.'),
-    h('p', null, 'Each search answers three questions at once: could money have come to the address from a sanctioned address, could it have gone from the address to one, and do they share counterparties. The search runs in this page, in Relate, a graph database compiled to WebAssembly. Nothing you type is sent anywhere.'),
+    h('p', null, 'Each search answers three questions at once: could money have come to the address from a sanctioned address, could it have gone from the address to one, and do they share counterparties. The search runs in this page, in Relate, a graph database compiled to WebAssembly. Nothing you type is sent anywhere unless you ask for a live lookup.'),
     h('p.caveat', null, CAVEAT));
 }
 
