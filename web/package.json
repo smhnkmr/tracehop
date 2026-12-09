@@ -1,0 +1,26 @@
+{
+  "name": "relate-exposure-graph-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-only database layer: Relate (WASM) in a Web Worker, loaded from a JSON snapshot of Ethereum flows.",
+  "type": "module",
+  "scripts": {
+    "copy-engine": "node tools/copy-engine.mjs",
+    "copy-snapshot": "node tools/copy-snapshot.mjs",
+    "screenshots": "node tools/screenshots.mjs",
+    "make-synthetic": "node tools/make-synthetic.mjs",
+    "make-live-fixtures": "node tools/make-live-fixtures.mjs",
+    "make-parity-golden": "python -B -I tools/parity/make_golden.py",
+    "serve": "node tools/serve.mjs",
+    "test": "node test/run-browser-test.mjs --browser edge",
+    "test:chrome": "node test/run-browser-test.mjs --browser chrome",
+    "test:all": "node test/run-browser-test.mjs --browser all",
+    "test:ui": "node test/run-browser-test.mjs --suite ui",
+    "test:real": "node test/run-browser-test.mjs --suite real",
+    "test:node": "node test/node-test.mjs && node test/live-logic-test.mjs && node test/live-merge-test.mjs",
+    "test:live": "node test/run-live-test.mjs"
+  },
+  "dependencies": {
+    "@relate/relate-wasm": "1.6.0"
+  }
+}

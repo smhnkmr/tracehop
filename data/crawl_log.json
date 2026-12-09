@@ -1,0 +1,57 @@
+{
+ "finishedAt": "2026-12-09T08:14:15Z",
+ "thisRun": {
+  "networkCalls": 8,
+  "cacheHits": 4876,
+  "seconds": 48.8,
+  "rateLimited429": 0
+ },
+ "cumulative": {
+  "networkCalls": 4804,
+  "seconds": 3080.3,
+  "runs": 2
+ },
+ "failures": [],
+ "hubsByReason": {
+  "contract": 304,
+  "exchange-label": 399,
+  "high-activity": 57
+ },
+ "hopCounts": {
+  "0": 123,
+  "1": 829,
+  "2": 3706
+ },
+ "hopNull": 28,
+ "controls": [
+  "0x049adb8d2b4089f13ff80a2fdec06f445d49d42e",
+  "0x94182a29f2c3d28435b32c3898fba7f498ff13a4",
+  "0x0471c4e83877142eb4874477be7612e46b146d82",
+  "0x168cbbb6ae9e90400f6d190629b4baaa6bf1c20f",
+  "0x5796710d5a0472dd676f01f5678209a950781892"
+ ],
+ "controlCandidatesRejected": 2,
+ "hop1Total": 829,
+ "hop1Expanded": 600,
+ "hop2Total": 3706,
+ "hop2WithoutProfile": 0,
+ "truncatedAddresses": 165,
+ "isolatedSeeds": [
+  "0x0931ca4d13bb4ba75d9b7132ab690265d749a5e7",
+  "0x12de548f79a50d2bd05481c8515c1ef5183666a9",
+  "0x1967d8af5bd86a497fb3dd7899a020e47560daaf",
+  "0x19f8f2b0915daa12a3f5c9cf01df9e24d53794f7",
+  "0x1b8579cf6ab12ea6b74ac5fa41f3829a3cb61e6e",
+  "0x252a8bd2319d8a555b872990601221b3a2053bce",
+  "0x3cbded43efdaf0fc77b9c55f6fc9988fcc9b757d",
+  "0x4060cbf80734193f521a3cc6fd4e985df2825279",
+  "0x43fa21d92141ba9db43052492e0deee5aa5f0a93",
+  "0x5f48c2a71b2cc96e3f0ccae4e39318ff0dc375b2",
+  "0x9697749a9e8d6c119d8eeb0d6268a1b99c40684c",
+  "0x9dd7fa4b4950154f7e75bdd8a77266b99b94ec08",
+  "0x9f4cda013e354b8fc285bf4b9a60460cee7f7ea9",
+  "0xd0975b32cea532eadddfc9c60481976e39db3472",
+  "0xeb507efa9ee692a4c774ad1de9f3cb26fc459da3"
+ ],
+ "seedsNotExpanded": []
+}

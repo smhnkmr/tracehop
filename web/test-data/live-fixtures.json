@@ -1,0 +1,3370 @@
+{
+ "note": "Made by tools/make-live-fixtures.mjs. Blockscout v2 response shapes; served by tools/serve.mjs startFixtureApi().",
+ "addresses": {
+  "0xcafe000000000000000000000000000000000001": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000001",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": true
+   },
+   "counters": {
+    "transactions_count": "40",
+    "token_transfers_count": "12",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "headers": {
+    "counters": {
+     "x-ratelimit-remaining": "2",
+     "x-ratelimit-reset": "1200"
+    }
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000014",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "error",
+       "result": "Reverted",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "3000000000000000000",
+       "timestamp": "2025-03-02T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": null,
+       "value": "2000000000000000000",
+       "timestamp": "2025-03-03T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xFeeD000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1500000000000000000",
+       "timestamp": "2025-03-04T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xFeeD000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "800000000000000000",
+       "timestamp": "2025-03-06T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000013",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "10000000000000000",
+       "timestamp": "2025-03-07T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": {
+      "page": 2,
+      "items_count": 50
+     }
+    },
+    {
+     "items": [
+      {
+       "hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000017",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "40000000000000000",
+       "timestamp": "2025-03-08T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ],
+   "tokens": {
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": [
+     {
+      "items": [
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000012",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": "fixture-y.eth"
+        },
+        "timestamp": "2025-03-10T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xDac17f958D2eE523a2206206994597C13D831ec7",
+         "symbol": "USDT",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "100000000"
+        },
+        "type": "token_transfer"
+       },
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000016",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-09T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xDac17f958D2eE523a2206206994597C13D831ec7",
+         "symbol": "USDT",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "99990000"
+        },
+        "type": "token_transfer"
+       },
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000015",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-09T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0x9999999999999999999999999999999999999999",
+         "symbol": "USDT",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "1000000000000"
+        },
+        "type": "token_transfer"
+       }
+      ],
+      "next_page_params": {
+       "page": 2,
+       "items_count": 50
+      }
+     },
+     {
+      "items": [
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000012",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": "fixture-y.eth"
+        },
+        "timestamp": "2025-03-05T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xDac17f958D2eE523a2206206994597C13D831ec7",
+         "symbol": "USDT",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "200000000"
+        },
+        "type": "token_transfer"
+       }
+      ],
+      "next_page_params": {
+       "page": 3,
+       "items_count": 100
+      }
+     },
+     {
+      "items": [
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000012",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-01T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xDac17f958D2eE523a2206206994597C13D831ec7",
+         "symbol": "USDT",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "300000000"
+        },
+        "type": "token_transfer"
+       }
+      ],
+      "next_page_params": null
+     }
+    ],
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": [
+     {
+      "items": [
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000011",
+         "is_contract": false,
+         "name": "Fixture X",
+         "metadata": {
+          "tags": [
+           {
+            "name": "Fixture tag",
+            "slug": "fixture-tag"
+           }
+          ]
+         },
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-12T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xA0b86991c6218b36c1D19D4a2e9Eb0Ce3606Eb48",
+         "symbol": "USDC",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "1500000000"
+        },
+        "type": "token_transfer"
+       },
+       {
+        "transaction_hash": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000011",
+         "is_contract": false,
+         "name": "Fixture X",
+         "metadata": {
+          "tags": [
+           {
+            "name": "Fixture tag",
+            "slug": "fixture-tag"
+           }
+          ]
+         },
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-11T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0xA0b86991c6218b36c1D19D4a2e9Eb0Ce3606Eb48",
+         "symbol": "USDC",
+         "decimals": "6",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "6",
+         "value": "1000000000"
+        },
+        "type": "token_transfer"
+       }
+      ],
+      "next_page_params": null
+     }
+    ],
+    "0x6b175474e89094c44da98b954eedeac495271d0f": [
+     {
+      "items": [
+       {
+        "transaction_hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "from": {
+         "hash": "0xCafE000000000000000000000000000000000001",
+         "is_contract": false,
+         "name": null,
+         "metadata": null,
+         "ens_domain_name": null
+        },
+        "to": {
+         "hash": "0xCafE000000000000000000000000000000000011",
+         "is_contract": false,
+         "name": "Fixture X",
+         "metadata": {
+          "tags": [
+           {
+            "name": "Fixture tag",
+            "slug": "fixture-tag"
+           }
+          ]
+         },
+         "ens_domain_name": null
+        },
+        "timestamp": "2025-03-13T10:00:00.000000Z",
+        "token": {
+         "address_hash": "0x6b175474e89094c44dA98B954eeDeaC495271d0F",
+         "symbol": "DAI",
+         "decimals": "18",
+         "type": "ERC-20"
+        },
+        "total": {
+         "decimals": "18",
+         "value": "150000000000000000000"
+        },
+        "type": "token_transfer"
+       }
+      ],
+      "next_page_params": null
+     }
+    ]
+   }
+  },
+  "0xcafe000000000000000000000000000000000002": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000002",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "60",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff10",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000020",
+        "is_contract": true,
+        "name": "FixtureRouter",
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "50000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff11",
+       "from": {
+        "hash": "0xCafE00000000000000000000000000000000002E",
+        "is_contract": false,
+        "name": "Kraken Deposit 7",
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "40000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff12",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a0",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "30000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff13",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a1",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "25000000000000000000",
+       "timestamp": "2025-03-02T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff14",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a2",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "20000000000000000000",
+       "timestamp": "2025-03-03T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff15",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a3",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "15000000000000000000",
+       "timestamp": "2025-03-04T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff16",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a4",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "12000000000000000000",
+       "timestamp": "2025-03-05T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff17",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a5",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "10000000000000000000",
+       "timestamp": "2025-03-06T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff18",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a6",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9000000000000000000",
+       "timestamp": "2025-03-07T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff19",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a7",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8000000000000000000",
+       "timestamp": "2025-03-08T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1a",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7000000000000000000",
+       "timestamp": "2025-03-09T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1b",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a9",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6000000000000000000",
+       "timestamp": "2025-03-10T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1c",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002aA",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5000000000000000000",
+       "timestamp": "2025-03-11T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1d",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002aB",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "4000000000000000000",
+       "timestamp": "2025-03-12T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1e",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002aC",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "3000000000000000000",
+       "timestamp": "2025-03-13T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1f",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002aD",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "2000000000000000000",
+       "timestamp": "2025-03-14T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff20",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002aE",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1500000000000000000",
+       "timestamp": "2025-03-15T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff21",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002aF",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1000000000000000000",
+       "timestamp": "2025-03-16T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff22",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002b0",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "500000000000000000",
+       "timestamp": "2025-03-17T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe0000000000000000000000000000000002a0": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a0",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "9",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff23",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a0",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "30000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff24",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a0",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000000a1",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5000000000000000000",
+       "timestamp": "2025-03-20T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe0000000000000000000000000000000002a1": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a1",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "7",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff25",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a1",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "25000000000000000000",
+       "timestamp": "2025-03-02T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a1",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xFeeD000000000000000000000000000000000001",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7000000000000000000",
+       "timestamp": "2025-03-21T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe0000000000000000000000000000000002a2": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a2",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "2500",
+    "token_transfers_count": "600",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   }
+  },
+  "0xcafe0000000000000000000000000000000002a3": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a3",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "4",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff27",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000002a3",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "15000000000000000000",
+       "timestamp": "2025-03-04T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe0000000000000000000000000000000002a4": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a4",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "5",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff28",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a4",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000002",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "12000000000000000000",
+       "timestamp": "2025-03-05T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff29",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a4",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000000e2",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1000000000000000000",
+       "timestamp": "2025-03-22T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2a",
+       "from": {
+        "hash": "0xCafE0000000000000000000000000000000002a4",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000013",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1000000000000000",
+       "timestamp": "2025-03-23T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe0000000000000000000000000000000002a5": {
+   "profile": {
+    "hash": "0xCafE0000000000000000000000000000000002a5",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "3",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b": {
+   "profile": {
+    "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "2400",
+    "token_transfers_count": "200",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2b",
+       "from": {
+        "hash": "0xD27886Ae98a09570deC409a4E22F40D85EdbEf1D",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "300000000000000000000",
+       "timestamp": "2025-03-14T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2c",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE0000000000000000000000000000000000e1",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "2000000000000000000",
+       "timestamp": "2025-03-15T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2d",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T00:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2e",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T01:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2f",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T02:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff30",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T03:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff31",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T04:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff32",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T05:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff33",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T06:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff34",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T07:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff35",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T08:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff36",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T09:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff37",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff38",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T11:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff39",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T12:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3a",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T13:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3b",
+       "from": {
+        "hash": "0xB6b2e76c5Fff3e886d683525D2bD97E4fF88Cb9B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0x3c56136c1906B89Af5A6c6b829cD6fBd426b2fc8",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "100000000000000000",
+       "timestamp": "2025-03-16T14:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  },
+  "0xcafe000000000000000000000000000000000004": {
+   "profile": {
+    "__status": 404,
+    "body": {
+     "message": "Not found"
+    }
+   },
+   "counters": {
+    "__status": 404,
+    "body": {
+     "message": "Not found"
+    }
+   },
+   "transactions": {
+    "__status": 404,
+    "body": {
+     "message": "Not found"
+    }
+   }
+  },
+  "0xcafe000000000000000000000000000000000005": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000005",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "300",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3c",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000500",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "10000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3d",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000501",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9900000000000000000",
+       "timestamp": "2025-03-02T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3e",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000502",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9800000000000000000",
+       "timestamp": "2025-03-03T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3f",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000503",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9700000000000000000",
+       "timestamp": "2025-03-04T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff40",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000504",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9600000000000000000",
+       "timestamp": "2025-03-05T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff41",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000505",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9500000000000000000",
+       "timestamp": "2025-03-06T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff42",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000506",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9400000000000000000",
+       "timestamp": "2025-03-07T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff43",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000507",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9300000000000000000",
+       "timestamp": "2025-03-08T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff44",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000508",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9200000000000000000",
+       "timestamp": "2025-03-09T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff45",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000509",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9100000000000000000",
+       "timestamp": "2025-03-10T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff46",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050A",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "9000000000000000000",
+       "timestamp": "2025-03-11T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff47",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8900000000000000000",
+       "timestamp": "2025-03-12T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff48",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050C",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8800000000000000000",
+       "timestamp": "2025-03-13T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff49",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050D",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8700000000000000000",
+       "timestamp": "2025-03-14T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4a",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050E",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8600000000000000000",
+       "timestamp": "2025-03-15T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4b",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000050F",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8500000000000000000",
+       "timestamp": "2025-03-16T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4c",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000510",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8400000000000000000",
+       "timestamp": "2025-03-17T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4d",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000511",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8300000000000000000",
+       "timestamp": "2025-03-18T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4e",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000512",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8200000000000000000",
+       "timestamp": "2025-03-19T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4f",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000513",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8100000000000000000",
+       "timestamp": "2025-03-20T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff50",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000514",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "8000000000000000000",
+       "timestamp": "2025-03-21T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff51",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000515",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7900000000000000000",
+       "timestamp": "2025-03-22T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff52",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000516",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7800000000000000000",
+       "timestamp": "2025-03-23T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff53",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000517",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7699999999999999000",
+       "timestamp": "2025-03-24T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff54",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000518",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7600000000000000000",
+       "timestamp": "2025-03-25T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff55",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000519",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7500000000000000000",
+       "timestamp": "2025-03-26T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff56",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051A",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7400000000000000000",
+       "timestamp": "2025-03-27T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff57",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7300000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff58",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051C",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7199999999999999000",
+       "timestamp": "2025-03-02T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff59",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051D",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7100000000000000000",
+       "timestamp": "2025-03-03T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5a",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051E",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "7000000000000000000",
+       "timestamp": "2025-03-04T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5b",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000051F",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6900000000000000000",
+       "timestamp": "2025-03-05T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5c",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000520",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6800000000000000000",
+       "timestamp": "2025-03-06T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5d",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000521",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6699999999999999000",
+       "timestamp": "2025-03-07T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5e",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000522",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6600000000000000000",
+       "timestamp": "2025-03-08T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5f",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000523",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6500000000000000000",
+       "timestamp": "2025-03-09T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff60",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000524",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6400000000000000000",
+       "timestamp": "2025-03-10T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff61",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000525",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6300000000000000000",
+       "timestamp": "2025-03-11T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff62",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000526",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6199999999999999000",
+       "timestamp": "2025-03-12T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff63",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000527",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6100000000000000000",
+       "timestamp": "2025-03-13T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff64",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000528",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "6000000000000000000",
+       "timestamp": "2025-03-14T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff65",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000529",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5899999999999999500",
+       "timestamp": "2025-03-15T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff66",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052A",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5800000000000000000",
+       "timestamp": "2025-03-16T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff67",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052B",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5700000000000000000",
+       "timestamp": "2025-03-17T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff68",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052C",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5600000000000000000",
+       "timestamp": "2025-03-18T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff69",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052D",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5500000000000000000",
+       "timestamp": "2025-03-19T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6a",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052E",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5399999999999999500",
+       "timestamp": "2025-03-20T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6b",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE00000000000000000000000000000000052F",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5300000000000000000",
+       "timestamp": "2025-03-21T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6c",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000530",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5199999999999999000",
+       "timestamp": "2025-03-22T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      },
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6d",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000531",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "5100000000000000000",
+       "timestamp": "2025-03-23T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": {
+      "page": 2,
+      "items_count": 50
+     }
+    },
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6e",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000005",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000600",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ],
+   "fail": {
+    "endpoint": "transactions",
+    "page": 2,
+    "status": 429,
+    "headers": {
+     "x-ratelimit-remaining": "0",
+     "x-ratelimit-reset": "120000"
+    },
+    "body": {
+     "message": "Too Many Requests"
+    }
+   }
+  },
+  "0xcafe000000000000000000000000000000000006": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000006",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "3",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "fail": {
+    "endpoint": "counters",
+    "network": true
+   }
+  },
+  "0xcafe000000000000000000000000000000000007": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000007",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "3",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6f",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000007",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000700",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "1000000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ],
+   "headers": {
+    "counters": {
+     "x-ratelimit-remaining": "1",
+     "x-ratelimit-reset": "8000"
+    }
+   }
+  },
+  "0xcafe000000000000000000000000000000000009": {
+   "profile": {
+    "hash": "0xCafE000000000000000000000000000000000009",
+    "is_contract": false,
+    "name": null,
+    "ens_domain_name": null,
+    "metadata": null,
+    "has_token_transfers": false
+   },
+   "counters": {
+    "transactions_count": "2",
+    "token_transfers_count": "0",
+    "gas_usage_count": "0",
+    "validations_count": "0"
+   },
+   "transactions": [
+    {
+     "items": [
+      {
+       "hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff70",
+       "from": {
+        "hash": "0xCafE000000000000000000000000000000000009",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "to": {
+        "hash": "0xCafE000000000000000000000000000000000900",
+        "is_contract": false,
+        "name": null,
+        "metadata": null,
+        "ens_domain_name": null
+       },
+       "value": "10000000000000000",
+       "timestamp": "2025-03-01T10:00:00.000000Z",
+       "status": "ok",
+       "result": "success",
+       "transaction_types": [
+        "coin_transfer"
+       ],
+       "method": null
+      }
+     ],
+     "next_page_params": null
+    }
+   ]
+  }
+ },
+ "expect": {
+  "P1": "0xfeed000000000000000000000000000000000001",
+  "F1": "0xbad0000000000000000000000000000000000002",
+  "NEW1": {
+   "hash": "0xcafe000000000000000000000000000000000001",
+   "requests": 7,
+   "waitAfter": "counters",
+   "waitMs": 1500,
+   "added": [
+    "0xcafe000000000000000000000000000000000001",
+    "0xcafe000000000000000000000000000000000011",
+    "0xcafe000000000000000000000000000000000012"
+   ],
+   "absent": [
+    "0xcafe000000000000000000000000000000000013",
+    "0xcafe000000000000000000000000000000000014",
+    "0xcafe000000000000000000000000000000000015",
+    "0xcafe000000000000000000000000000000000016",
+    "0xcafe000000000000000000000000000000000017"
+   ],
+   "flows": {
+    "0xcafe000000000000000000000000000000000001-0xfeed000000000000000000000000000000000001-ETH": {
+     "amount": 2.3,
+     "count": 2
+    },
+    "0xcafe000000000000000000000000000000000001-0xcafe000000000000000000000000000000000012-USDT": {
+     "amount": 300,
+     "count": 2
+    },
+    "0xcafe000000000000000000000000000000000011-0xcafe000000000000000000000000000000000001-USDC": {
+     "amount": 2500,
+     "count": 2
+    },
+    "0xcafe000000000000000000000000000000000001-0xcafe000000000000000000000000000000000011-DAI": {
+     "amount": 150,
+     "count": 1
+    }
+   },
+   "labels": {
+    "0xcafe000000000000000000000000000000000011": "Fixture X",
+    "0xcafe000000000000000000000000000000000012": "fixture-y.eth"
+   },
+   "path": [
+    "0xcafe000000000000000000000000000000000001",
+    "0xfeed000000000000000000000000000000000001",
+    "0xbad0000000000000000000000000000000000002"
+   ],
+   "truncated": true,
+   "notRequested": [
+    "/api/v2/addresses/0xcafe000000000000000000000000000000000001/transactions?sort=value&order=desc&page=2",
+    "token=0xdac17f958d2ee523a2206206994597c13d831ec7&page=3"
+   ]
+  },
+  "NEW2": {
+   "hash": "0xcafe000000000000000000000000000000000002",
+   "requests": 3,
+   "candidates": [
+    "0xcafe0000000000000000000000000000000002a0",
+    "0xcafe0000000000000000000000000000000002a1",
+    "0xcafe0000000000000000000000000000000002a2",
+    "0xcafe0000000000000000000000000000000002a3",
+    "0xcafe0000000000000000000000000000000002a4"
+   ],
+   "notCandidates": [
+    "0xcafe000000000000000000000000000000000020",
+    "0xcafe00000000000000000000000000000000002e",
+    "0xcafe0000000000000000000000000000000002a5"
+   ],
+   "dropped": [
+    "0xcafe0000000000000000000000000000000002ad",
+    "0xcafe0000000000000000000000000000000002ae",
+    "0xcafe0000000000000000000000000000000002af",
+    "0xcafe0000000000000000000000000000000002b0"
+   ],
+   "hubCandidate": "0xcafe0000000000000000000000000000000002a2",
+   "furtherRequests": 14,
+   "furtherMax": 60,
+   "path": [
+    "0xcafe000000000000000000000000000000000002",
+    "0xcafe0000000000000000000000000000000002a1",
+    "0xfeed000000000000000000000000000000000001",
+    "0xbad0000000000000000000000000000000000002"
+   ],
+   "addedByFurther": [
+    "0xcafe0000000000000000000000000000000000a1",
+    "0xcafe0000000000000000000000000000000000e2"
+   ]
+  },
+  "E": {
+   "hash": "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b",
+   "requests": 3,
+   "kept": {
+    "id": "0xd27886ae98a09570dec409a4e22f40d85edbef1d-0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b-ETH",
+    "amount": 302.9669,
+    "count": 1
+   },
+   "replaced": {
+    "id": "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b-0x3c56136c1906b89af5a6c6b829cd6fbd426b2fc8-ETH",
+    "count": 15,
+    "amount": 1.5,
+    "before": 14
+   },
+   "added": {
+    "id": "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b-0xcafe0000000000000000000000000000000000e1-ETH",
+    "node": "0xcafe0000000000000000000000000000000000e1"
+   }
+  },
+  "NEW404": {
+   "hash": "0xcafe000000000000000000000000000000000004",
+   "requests": 3
+  },
+  "NEW429": {
+   "hash": "0xcafe000000000000000000000000000000000005",
+   "requests": 4
+  },
+  "NEWNET": {
+   "hash": "0xcafe000000000000000000000000000000000006",
+   "requests": 2
+  },
+  "NEWSTOP": {
+   "hash": "0xcafe000000000000000000000000000000000007",
+   "requests": 2
+  },
+  "NEWZERO": {
+   "hash": "0xcafe000000000000000000000000000000000009",
+   "requests": 3
+  },
+  "NEWLINK": {
+   "hash": "0xcafe000000000000000000000000000000000008"
+  }
+ }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relate spike</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 13px/1.5 ui-monospace, Consolas, monospace; margin: 16px; max-width: 1100px; }
+    pre { white-space: pre-wrap; word-break: break-all; }
+    form { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+    input { font: inherit; width: 46ch; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <h1 style="font-size:16px">Relate in a worker: synthetic snapshot spike</h1>
+  <p>Loads <code>test-data/synthetic-snapshot.json</code> into Relate (WASM, in a Web Worker) through <code>src/db.js</code>, then runs each query once and prints the timings and one path.</p>
+  <form id="try">
+    <input id="hash" placeholder="0x… address" spellcheck="false" autocomplete="off">
+    <select id="dir"><option>either</option><option>sent</option><option>received</option></select>
+    <button>paths to flagged</button>
+  </form>
+  <pre id="out">starting…</pre>
+  <script type="module">
+    import * as db from './src/db.js';
+
+    const out = document.getElementById('out');
+    const lines = [];
+    const print = (...parts) => { lines.push(parts.join(' ')); out.textContent = lines.join('\n'); };
+    const ms = (t0) => `${(performance.now() - t0).toFixed(1)} ms`;
+    const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const short = (h) => h.slice(0, 8) + '…' + h.slice(-4);
+
+    function printPaths(r) {
+      print(`  ${r.reachableFlagged} flagged address(es) reachable within ${r.maxHops} hops (${r.direction}); by hops: ${JSON.stringify(r.reachableByHops)}`);
+      r.paths.forEach((p, i) => {
+        print(`  path ${i + 1}: ${p.hops} hop(s) to ${short(p.target.hash)} ${p.target.label ? '(' + p.target.label + ')' : ''}`);
+        print(`    money direction: ${p.flowDirection}; time-ordered: ${p.timeOrdered} ${JSON.stringify(p.timeOrder)}`);
+        p.steps.forEach((s, j) => {
+          print(`    ${j + 1}. ${short(s.from)} — ${short(s.to)}  total ${usd(s.usd)}`);
+          for (const f of s.flows) print(`         ${short(f.from)} → ${short(f.to)}  ${f.amount} ${f.asset} (${usd(f.usd)}), ${f.count} transfer(s), ${f.firstAt} .. ${f.lastAt}`);
+        });
+      });
+      if (!r.paths.length) print('  no path');
+    }
+
+    db.onState((s) => print(`[state] ${s.state}${s.reason ? ' — ' + s.reason : ''}`));
+
+    try {
+      let t0 = performance.now();
+      const info = await db.init();
+      print(`engine ${info.version} started in ${ms(t0)} (inside worker ${info.initMs.toFixed(1)} ms)`);
+
+      t0 = performance.now();
+      let last = '';
+      const load = await db.loadSnapshot('test-data/synthetic-snapshot.json', (p) => {
+        const line = `  loading ${p.phase}: ${p.done}/${p.total}`;
+        if (line !== last) { last = line; out.textContent = lines.join('\n') + '\n' + line; }
+      });
+      const t = load.timings;
+      print(`snapshot: ${load.addresses} addresses, ${load.flows} flows in ${ms(t0)}`);
+      print(`  fetch ${t.fetchMs.toFixed(0)} ms, parse ${t.parseMs.toFixed(0)} ms, addresses ${t.addressesMs.toFixed(0)} ms, flows ${t.flowsMs.toFixed(0)} ms, batch ${load.batchSize}`);
+
+      const expected = await (await fetch('test-data/synthetic-expected.json')).json();
+      const P = expected.hashes;
+
+      t0 = performance.now();
+      const s = await db.stats();
+      print(`stats in ${ms(t0)}: ${s.addresses} addresses, ${s.flagged} flagged, ${s.hubs} hubs, ${s.controls} controls, ${s.flows} flows, ${usd(s.usd)}, ${s.firstAt} .. ${s.lastAt}`);
+
+      t0 = performance.now();
+      const f = await db.findAddress(P.P9);
+      print(`findAddress in ${ms(t0)}: found=${f.found} sent=${f.sentFlows} received=${f.receivedFlows} counterparties=${f.counterparties}`);
+
+      t0 = performance.now();
+      const n = await db.neighbourhood(P.P9);
+      print(`neighbourhood in ${ms(t0)}: ${n.counterpartyCount} counterparties`);
+
+      for (const direction of ['either', 'sent', 'received']) {
+        t0 = performance.now();
+        const r = await db.pathsToFlagged(P.P9, { direction, maxHops: 4, k: 3 });
+        print(`pathsToFlagged(P9, ${direction}) in ${ms(t0)} (engine ${r.engineMs.toFixed(1)} ms): ${r.paths.map((p) => p.hops).join(', ') || 'none'} hop(s)`);
+      }
+
+      print('\nOne result in full: planted address P4, which also has a 2-hop route through a hub that must not be used:');
+      t0 = performance.now();
+      const r = await db.pathsToFlagged(P.P4, { direction: 'either', maxHops: 4, k: 3 });
+      print(`pathsToFlagged(${short(P.P4)}) in ${ms(t0)}`);
+      printPaths(r);
+      print('\nTime order: planted address P11 sent money on a 2-hop route out of time order, and on a 3-hop route in order:');
+      t0 = performance.now();
+      const plain = await db.pathsToFlagged(P.P11, { direction: 'sent' });
+      print(`  default search (${ms(t0)}): ${plain.paths.map((p) => `${p.hops} hops, timeOrdered=${p.timeOrdered}`).join('; ')}`);
+      t0 = performance.now();
+      const ordered = await db.pathsToFlagged(P.P11, { direction: 'sent', requireTimeOrder: true });
+      print(`  requireTimeOrder (${ms(t0)}): ${ordered.paths.map((p) => `${p.hops} hops, timeOrdered=${p.timeOrdered}`).join('; ')}`);
+
+      print('\nTry: ' + ['P2', 'P3', 'P5', 'P9', 'P11', 'C1'].map((k) => `${k} ${P[k]}`).join('\n     '));
+      document.getElementById('hash').value = P.P5;
+    } catch (err) {
+      print('ERROR', err?.name, err?.message);
+    }
+
+    document.getElementById('try').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hash = document.getElementById('hash').value;
+      const direction = document.getElementById('dir').value;
+      const t0 = performance.now();
+      try {
+        const found = await db.findAddress(hash);
+        if (!found.valid) { print(`\n"${hash}" is not an address`); return; }
+        if (!found.found) { print(`\n${hash} is not in the snapshot`); return; }
+        const r = await db.pathsToFlagged(hash, { direction, maxHops: 4, k: 3 });
+        print(`\npathsToFlagged(${short(found.hash)}, ${direction}) in ${ms(t0)}`);
+        printPaths(r);
+      } catch (err) { print('ERROR', err?.name, err?.message); }
+    });
+  </script>
+</body>
+</html>

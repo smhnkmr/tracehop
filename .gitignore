@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+
+# crawler working files (the cache is about 145 MB and can be rebuilt)
+data/cache/
+data/run_state.json
+data/*.log
+
+# headless browser profiles and per-run test reports
+web/test-data/.profile-*/
+web/test-data/*-report-*.json

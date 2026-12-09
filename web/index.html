@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tracehop: routes from an Ethereum address to the sanctions list</title>
+  <meta name="description" content="Paste an Ethereum address and see the shortest routes between it and addresses on the US Treasury (OFAC) sanctions list, with the money on every hop. Runs entirely in your browser on Relate, an embedded graph database.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <link rel="modulepreload" href="src/db.js">
+</head>
+<body data-state="loading">
+  <a class="skip" href="#q">Skip to the search</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./" aria-label="Tracehop, start again">
+        <svg class="wordmark-mark" viewBox="0 0 64 20" width="64" height="20" aria-hidden="true" focusable="false">
+          <path d="M8 10H56" stroke="currentColor" stroke-width="3"/>
+          <circle cx="8" cy="10" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="3"/>
+          <circle cx="31" cy="10" r="3.5" fill="currentColor"/>
+          <rect x="50" y="4" width="12" height="12" rx="1.5" fill="var(--red)"/>
+        </svg>
+        <span class="wordmark-name">Tracehop</span>
+      </a>
+      <p class="tagline">Routes from an Ethereum address to the US Treasury (OFAC) sanctions list, with the money on every hop. Everything runs in your browser.</p>
+    </div>
+    <div class="wrap">
+      <div id="loaded" class="loaded" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <div id="banner-synthetic" class="banner banner-synthetic" hidden>
+    <div class="wrap">
+      <p><strong>Synthetic test data.</strong> <span id="synthetic-why">The real snapshot was not found</span>, so this page is showing made-up addresses and transfers generated for testing. No address here is real, and no address here is on the sanctions list.</p>
+    </div>
+  </div>
+  <div id="engine-status" class="banner banner-engine" role="status" hidden>
+    <div class="wrap"><p id="engine-status-text"></p></div>
+  </div>
+
+  <main id="main">
+    <section class="search wrap" aria-labelledby="search-title">
+      <h1 id="search-title" class="search-title">Find routes to the sanctions list</h1>
+      <form id="search-form" class="search-form" autocomplete="off" novalidate>
+        <div class="search-row">
+          <label for="q" class="vh">Ethereum address or label</label>
+          <div class="combo">
+            <input id="q" name="q" type="text" inputmode="text" spellcheck="false" autocapitalize="off"
+              placeholder="Paste an address (0x…) or type part of a label"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions"
+              aria-describedby="q-hint">
+            <ul id="suggestions" class="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
+          </div>
+          <button id="search-btn" class="btn btn-primary" type="submit" disabled>Loading data…</button>
+        </div>
+        <p id="q-hint" class="hint">Suggestions appear after three characters. The search finds the shortest routes, up to the hop limit, that do not pass through a hub such as an exchange.</p>
+
+        <details class="options-wrap" id="options-wrap" open>
+        <summary class="options-summary">Options: <span id="options-now">Either way, up to 4 hops</span></summary>
+        <div class="options">
+          <fieldset class="seg" id="direction">
+            <legend>Direction of the money</legend>
+            <div class="seg-options">
+              <label><input type="radio" name="direction" value="either" checked> <span>Either way</span></label>
+              <label><input type="radio" name="direction" value="received"> <span>Received from</span></label>
+              <label><input type="radio" name="direction" value="sent"> <span>Sent to</span></label>
+            </div>
+            <p id="direction-hint" class="hint">Transfers in either direction count, and the hops on one path may point different ways.</p>
+          </fieldset>
+          <div class="opt">
+            <label for="hops" class="opt-label">Hop limit</label>
+            <select id="hops" name="hops" aria-describedby="hops-hint">
+              <option value="1">1 hop</option>
+              <option value="2">2 hops</option>
+              <option value="3">3 hops</option>
+              <option value="4" selected>4 hops</option>
+              <option value="5">5 hops</option>
+              <option value="6">6 hops</option>
+            </select>
+            <p id="hops-hint" class="hint">A hop is one pair of addresses that traded directly.</p>
+          </div>
+          <div class="opt opt-check">
+            <label class="check"><input type="checkbox" id="ordered" name="ordered" disabled aria-describedby="ordered-hint"> <span>Only paths in time order</span></label>
+            <p id="ordered-hint" class="hint">Choose Received from or Sent to to use this. It keeps only routes where each transfer could have followed the one before.</p>
+          </div>
+        </div>
+        </details>
+      </form>
+      <div id="examples" class="examples" hidden></div>
+    </section>
+
+    <div class="workspace wrap">
+      <section id="results" class="results" aria-label="Results" data-run="0">
+        <div id="loading" class="loading" aria-labelledby="loading-title">
+          <h2 id="loading-title">Loading the snapshot into your browser</h2>
+          <ol class="load-steps">
+            <li data-step="engine" data-status="active"><span class="load-dot" aria-hidden="true"></span><span class="load-name">Start the Relate engine</span><span class="load-detail"></span></li>
+            <li data-step="download" data-status="waiting"><span class="load-dot" aria-hidden="true"></span><span class="load-name">Download and read the snapshot</span><span class="load-detail"></span></li>
+            <li data-step="addresses" data-status="waiting"><span class="load-dot" aria-hidden="true"></span><span class="load-name">Add the addresses</span><span class="load-detail"></span><span class="load-bar" aria-hidden="true"><span></span></span></li>
+            <li data-step="flows" data-status="waiting"><span class="load-dot" aria-hidden="true"></span><span class="load-name">Add the flows between them</span><span class="load-detail"></span><span class="load-bar" aria-hidden="true"><span></span></span></li>
+            <li data-step="count" data-status="waiting"><span class="load-dot" aria-hidden="true"></span><span class="load-name">Count what was loaded and pick examples</span><span class="load-detail"></span></li>
+          </ol>
+          <p id="load-error" class="load-error" role="alert" hidden></p>
+        </div>
+      </section>
+      <aside id="neighbours" class="neighbours" aria-label="Neighbours">
+        <div class="nbr nbr-empty">
+          <h2>Neighbours</h2>
+          <p>Choose <strong>Neighbours</strong> next to any address in a result to see who it traded with, largest first, and to search again from any of them.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section id="console" class="console wrap" aria-labelledby="console-title">
+      <h2 id="console-title">Query console</h2>
+      <p class="section-lead">Ask the graph anything in Cypher. This console is read-only: statements that would change the graph are refused. Tables show the first 200 rows.</p>
+      <p class="model"><span class="model-label">Graph model</span> <code>(:Address {hash, flagged, hub, hubReason, isContract, control, label, tags, hop, txCount})-[:SENT {asset, amount, usd, count, firstAt, lastAt, txs}]-&gt;(:Address)</code>. Every address also has one role label: <code>:Flagged</code> (on the sanctions list), <code>:Hub</code>, or <code>:Transit</code> (everything else, the only kind a path may pass through). Addresses and flows added by a live lookup also have <code>live: true</code> and <code>liveAt</code>.</p>
+      <h3 class="presets-title">Start from one of these</h3>
+      <ul id="cy-presets" class="presets"></ul>
+      <div class="console-editor">
+        <label for="cy" class="opt-label">Cypher</label>
+        <textarea id="cy" rows="8" wrap="off" spellcheck="false" autocapitalize="off" aria-describedby="cy-keys">MATCH (f:Flagged)-[:SENT]-(c:Address)
+RETURN f.hash AS address, f.label AS label,
+  count(DISTINCT c) AS counterparties
+ORDER BY counterparties DESC
+LIMIT 10</textarea>
+        <label for="cy-params" class="opt-label">Parameters <span class="muted">(JSON, optional)</span></label>
+        <textarea id="cy-params" rows="2" spellcheck="false" autocapitalize="off" placeholder='{"hash": "0x…"}'></textarea>
+        <div class="console-actions">
+          <button id="cy-run" class="btn btn-primary" type="button">Run query</button>
+          <span id="cy-keys" class="hint">Or press Ctrl+Enter in the editor.</span>
+        </div>
+      </div>
+      <p id="cy-status" class="console-status" aria-live="polite"></p>
+      <div id="cy-out" class="console-out"></div>
+    </section>
+
+    <section id="about" class="about wrap" aria-labelledby="about-title"></section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>Tracehop is a hackathon entry for Relate by Neo4j. It runs Relate, an embedded Cypher graph database, as WebAssembly in your browser. The page makes no requests to other sites unless you press “Look up this address on Blockscout”, which sends that one address to the Blockscout explorer’s API. Address and transaction links open the Blockscout explorer only when you follow them.</p>
+  </footer>
+
+  <p id="live" class="vh" aria-live="polite"></p>
+  <script type="module" src="ui/main.js"></script>
+</body>
+</html>
