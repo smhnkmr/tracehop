@@ -1,0 +1,212 @@
+[
+ {
+  "label": "Binance: Deposit Address",
+  "hub": true,
+  "expected": "Binance: Deposit Address",
+  "why": "hub with ordinary label kept"
+ },
+ {
+  "label": "UniswapV3Pool",
+  "hub": true,
+  "expected": "UniswapV3Pool",
+  "why": "hub contract name kept"
+ },
+ {
+  "label": "Binance: Deposit Address",
+  "hub": false,
+  "expected": null,
+  "why": "non-hub label dropped"
+ },
+ {
+  "label": "Some Exchange",
+  "hub": false,
+  "expected": null,
+  "why": "non-hub label dropped"
+ },
+ {
+  "label": "skywinder.eth",
+  "hub": false,
+  "expected": null,
+  "why": "non-hub ens dropped"
+ },
+ {
+  "label": "LAUNDERING",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: launder"
+ },
+ {
+  "label": "Compromised: 0xf22...bbd",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: compromis"
+ },
+ {
+  "label": "Phish / Hack",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: hack"
+ },
+ {
+  "label": "Bridge Exploiter 3",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: exploit"
+ },
+ {
+  "label": "Scam Token Router",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: scam"
+ },
+ {
+  "label": "Fake_Phishing2387844",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: phish"
+ },
+ {
+  "label": "Stolen Funds",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: stolen"
+ },
+ {
+  "label": "Theft Wallet",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: theft"
+ },
+ {
+  "label": "Thief 1",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: thief"
+ },
+ {
+  "label": "Heist Proceeds",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: heist"
+ },
+ {
+  "label": "Drainer Contract",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: drain"
+ },
+ {
+  "label": "Fraud Hub",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: fraud"
+ },
+ {
+  "label": "Attacker Contract",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: attacker"
+ },
+ {
+  "label": "Rug Pull Deployer",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: rug"
+ },
+ {
+  "label": "SANCTIONED",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: sanction"
+ },
+ {
+  "label": "OFAC Listed",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: ofac"
+ },
+ {
+  "label": "Blocked Address",
+  "hub": true,
+  "expected": null,
+  "why": "hub accusation word: blocked"
+ },
+ {
+  "label": "lAuNdErInG pool",
+  "hub": true,
+  "expected": null,
+  "why": "keyword is case-insensitive"
+ },
+ {
+  "label": "vitalik.eth",
+  "hub": true,
+  "expected": null,
+  "why": "hub personal ens name dropped"
+ },
+ {
+  "label": "Vitalik.ETH",
+  "hub": true,
+  "expected": null,
+  "why": "ens suffix is case-insensitive"
+ },
+ {
+  "label": "Some Name.eth ",
+  "hub": true,
+  "expected": null,
+  "why": "ens suffix after trailing space"
+ },
+ {
+  "label": "ethereum.eth.limo",
+  "hub": true,
+  "expected": "ethereum.eth.limo",
+  "why": "only a trailing .eth counts"
+ },
+ {
+  "label": "Eth Deposit Contract",
+  "hub": true,
+  "expected": "Eth Deposit Contract",
+  "why": "'eth' without a dot is fine"
+ },
+ {
+  "label": "",
+  "hub": true,
+  "expected": null,
+  "why": "empty string"
+ },
+ {
+  "label": "   ",
+  "hub": true,
+  "expected": null,
+  "why": "blank string"
+ },
+ {
+  "label": null,
+  "hub": true,
+  "expected": null,
+  "why": "null label, hub"
+ },
+ {
+  "label": null,
+  "hub": false,
+  "expected": null,
+  "why": "null label, non-hub"
+ },
+ {
+  "label": null,
+  "hub": null,
+  "expected": null,
+  "why": "null both"
+ },
+ {
+  "label": "Binance 14",
+  "hub": null,
+  "expected": null,
+  "why": "hub unknown counts as non-hub"
+ },
+ {
+  "label": 42,
+  "hub": true,
+  "expected": null,
+  "why": "non-string input"
+ }
+]

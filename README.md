@@ -11,11 +11,16 @@ Built for the Relate by Neo4j Hackathon, theme "Context, Connected".
 
 ## Use case
 
-Before accepting funds from an address, an exchange, a payments team or a careful
-individual wants to know one thing:
+Tracehop is for an individual or a small team with no commercial tracing tool who
+wants a transparent first look at an address, and for anyone learning how exposure
+tracing works. It asks one question:
 
 > How is this address connected to a sanctioned address, through which addresses, and
 > how much moved along each step?
+
+It is a demonstration of the method on real data, with every query, threshold and
+evidence transaction shown. It is not a screening product, and it should not be used
+to make a compliance decision. No compliance professional has reviewed it.
 
 The relationships that matter are money flows between addresses. The answer is a path
 through those flows, so the question needs a graph. A list of an address's own
@@ -37,8 +42,13 @@ shows paths and amounts. It gives no score or rating.
 
 ## How it uses Relate
 
-Relate does the path search. JavaScript only draws the result, and the drawing is
-built from exactly what the queries return.
+**Who does what**
+
+| Part | What it does |
+|---|---|
+| Relate | The path search, with the hub rule and the time-ordered search applied inside the pattern. The flows on each hop, the neighbours of an address, the counts in the header, and every query from the console, the command line or an agent. The merge of live-lookup data, in one transaction. |
+| JavaScript in the page | Fetches the snapshot and inserts it into Relate. Works out the time-order verdict shown on each path from the flows Relate returns. Cleans and combines the transfers a live lookup fetches, before they are merged. Draws the graph and the list from what the queries return. |
+| Python, offline | The crawl, combining transfers into flows, choosing each address's 15 largest counterparties, and deciding which addresses are hubs. Builds the store file. |
 
 - **Mode:** two, holding the same graph.
   - **In memory**, in the web page. Relate's WebAssembly build runs in a Web Worker in
@@ -47,11 +57,14 @@ built from exactly what the queries return.
     open the graph with the Relate command line, Python, or an agent over MCP.
 - **Why these modes:**
   - In memory, because the page is static files with no server. The address a visitor
-    checks never leaves their machine, and Relate's browser build opens in-memory
-    stores. Nothing is kept on the visitor's computer.
+    checks never leaves their machine, and nothing is kept on their computer. Relate's
+    browser build can also keep a store in the browser's private file storage (OPFS).
+    We did not evaluate that, so the page reloads the snapshot on every visit.
   - A single file, because an in-memory graph disappears when the tab closes. One file
     is easy to commit, copy and open, and it lets you check the page's answers with
-    your own queries.
+    your own queries. The page does not read this file; the browser build cannot open
+    `.rl` files. It was built from the same snapshot and compared with the page's
+    graph node by node.
 - **What the graph models:** addresses are nodes and combined money flows are
   relationships.
 
@@ -85,6 +98,27 @@ The full statements are in [`web/src/queries.js`](web/src/queries.js). The page 
 the exact Cypher, parameters and timing under every result ("How this was answered"),
 and has a read-only query console with preset queries.
 
+### Why a graph database
+
+At this size, 4,686 addresses, a graph database is not the only way to get an answer.
+A plain breadth-first search gives the same hop count when direction is ignored, and
+we used one to check Relate's results. What Relate carries here:
+
+- **The time-ordered directed search.** The date condition has to hold during the
+  search, so that a longer route is returned when the shortest one is out of order. In
+  hand-written code that is a search over addresses and time windows together.
+- **The hub rule inside the pattern.** Written the obvious way, as a `WHERE` after the
+  pattern, the query runs without error and returns fewer results. On 300 sampled
+  addresses it lost at least one reachable sanctioned address for 72 of them, 175 in
+  total. The nearest hop count was the same in that sample; the missing destinations
+  were silent.
+- **One statement returns the route and every flow on each hop**, so the answer and
+  its evidence come from the same query.
+- **The live-lookup merge is one transaction** and rolls back if any address ends up
+  with the wrong role.
+- **The graph stays open to new questions** from the console, the command line and an
+  agent, with no new code.
+
 **Loading.** The page inserts the snapshot with `UNWIND $rows ... CREATE` in batches
 of 2,000, behind a uniqueness constraint on `Address.hash`. The 4,686 addresses and
 7,320 flows load in about 2.5 to 4.5 seconds.
@@ -97,7 +131,11 @@ flows). The same path search then runs on the enlarged graph. It is opt-in. With
 the page makes no request to any other site. With it, the only thing sent is the
 address, to `eth.blockscout.com`. Live additions last until the page is reloaded.
 
-![A path found after a live lookup](web/screenshots/live-desktop-light-top.png)
+![A live lookup that found a shared counterparty](web/screenshots/live-desktop-light-top.png)
+
+The result in this screenshot is a mixed-direction route: the looked-up address and a
+sanctioned address both received from the same address. That is a shared
+counterparty. It is not a way money could have travelled between the two.
 
 **Safety.** Queries run in a worker with a statement timeout. If a statement overruns,
 the page stops the worker, starts a new one and reloads the data.
@@ -119,14 +157,16 @@ repository, so nothing has to be installed or downloaded first.
 
 Try the three example buttons under the search box. They are picked from the loaded
 graph each time: an address one hop from a sanctioned address, one two hops away, and
-a control address with no path. More addresses to try:
+a control address with no path. Then:
 
-| Address | What to expect |
-|---|---|
-| `0x18b0093664d1eb4b4f795f42053b038bfee89634` | One hop away |
-| `0x1195775cb9c7f8981d86f9b5d93ac5ff5d03bd22` | Two hops either way, four hops for "Received from" |
-| `0x94182a29f2c3d28435b32c3898fba7f498ff13a4` | Control address, no path |
-| `0x8ad55d86d79ceb8e37132beb8191e641e67fd1a0` | Not in the snapshot; offers the live lookup |
+- Switch between "Either way", "Received from" and "Sent to" on the same address. The
+  result often changes or disappears.
+- Paste a sanctioned address from `data/sources/sanctioned_addresses_ETH.txt`, for
+  example `0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c`, which is four hops from two
+  other sanctioned addresses.
+- Paste any Ethereum address that is not in the snapshot to be offered the live lookup.
+
+The examples in this README name only addresses that are on the sanctions list.
 
 The hosted copy at https://tracehop.vercel.app is the `web/` folder served as static
 files by Vercel, with no build step. Every push to `main` deploys it.
@@ -150,15 +190,20 @@ relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address) U
 The shortest-path question, straight from the command line:
 
 ```
-relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {hash: '0x03d7a4304a6026d8b7288192c6088f0f720cee55'}) MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged) RETURN length(p) AS hops, [n IN nodes(p) | n.hash] AS path ORDER BY hops, f.hash LIMIT 3"
+relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {hash: '0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c'}) MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged) RETURN length(p) AS hops, f.hash AS sanctioned_address_reached, size(nodes(p)) - 2 AS addresses_in_between ORDER BY hops, f.hash LIMIT 3"
 ```
+
+| hops | sanctioned_address_reached | addresses_in_between |
+|---|---|---|
+| 4 | 0x97b1043abd9e6fc31681635166d430a458d14f9c | 3 |
+| 4 | 0xb6f5ec1a0a9cd1526536d3f0426c429529471f40 | 3 |
 
 Or from Python, after `pip install relate-db`:
 
 ```python
 import relate
 conn = relate.connect("data/tracehop.rl", read_only=True)
-for row in conn.execute("MATCH (x)-[s:SENT]->(f:Flagged) RETURN x.hash, f.hash, s.asset, s.amount ORDER BY s.usd DESC LIMIT 5"):
+for row in conn.execute("MATCH ()-[s:SENT]->(f:Flagged) RETURN f.hash AS sanctioned, s.asset AS asset, s.amount AS amount ORDER BY s.usd DESC LIMIT 5"):
     print(dict(row))
 ```
 
@@ -174,7 +219,9 @@ relate serve --mcp stdio --database data/tracehop.rl --read-only
 ```
 
 Add that command to your agent's MCP configuration. The server offers `get_schema` and
-`read_cypher`, and no write tool.
+`read_cypher`, and no write tool. Give the agent the path query above. An agent that
+writes its own will probably put the hub rule in a `WHERE`, which loses results as
+described under "Why a graph database".
 
 ## Where the data lives
 
@@ -237,6 +284,12 @@ The snapshot was built on 9 December 2026 by the crawler in `crawler/`.
 
 Every threshold is recorded in the snapshot under `meta.rules` and shown on the page.
 
+**Names.** The explorer attaches names and free-text tags to many addresses. The
+snapshot, the page and the store keep a name only for a hub, where it explains why
+paths skip the address (for example an exchange deposit address or a named contract).
+They keep no third-party tags, and no name that reads as an accusation or a personal
+name. This applies to live lookups too.
+
 **Rebuild it**
 
 ```
@@ -252,6 +305,13 @@ run resumes where it stopped. The cache is not in the repository.
 
 ## What it does not show
 
+- "Either way" ignores the direction of each transfer, so a route it finds can be a
+  shared counterparty and not a way money could have travelled. The page marks these
+  "Mixed directions". On 500 sampled addresses, 495 had a route when direction was
+  ignored, 313 had one in a single direction, and 182 (36%) had only mixed-direction
+  routes. Use "Received from" or "Sent to" to ask about money flow.
+- When several routes of the same length lead to one sanctioned address, the page
+  shows one of them, chosen by the database, and does not say how many others exist.
 - Addresses in the snapshot were collected by walking two hops out from the sanctioned
   addresses, so most of them have a short path by construction. A path is most
   informative for an address added by live lookup, and "no path" is shown by the
@@ -275,18 +335,25 @@ run resumes where it stopped. The cache is not in the repository.
 
 ## Tests
 
-All browser tests run in headless Edge and need no network.
+All browser tests run in headless Edge and need no network. The counts are what a
+fresh clone gives.
 
-| Command (in `web/`) | What it checks | Result |
+| Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
-| `npm run test:node` | Database layer, live-lookup rules and merge, under Node | 61, 71 and 27 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers | 67 and 140 passed |
-| `npm run test:real` | The page on the real snapshot | 34 passed |
-| `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed |
+| `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 65, 65, 30 and 74 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers | 71 and 147 passed |
+| `npm run test:real` | The page on the real snapshot | 40 passed |
+| `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December |
 
-Elsewhere: `python crawler/test_crawl.py` runs 27 unit tests on the cleaning,
-combining, ranking and hub rules, and `store/check_store.py` runs 16 checks on the
-store file.
+Elsewhere: `python crawler/test_crawl.py` runs 33 unit tests on the cleaning,
+combining, ranking, hub and name rules, and `store/check_store.py` runs 17 checks on
+the store file.
+
+The second `test:node` figure is 71 when the crawler's response cache is present. That
+cache is about 145 MB and is not in the repository, so six cache-replay checks are
+skipped on a fresh clone. One timing check in `npm test`, on the spacing of live-lookup
+requests, failed once for an outside reviewer and passed on every other run; it has
+not been diagnosed.
 
 Four checks are worth knowing about:
 
@@ -294,7 +361,8 @@ Four checks are worth knowing about:
   258 synthetic queries and, separately, 1,215 queries on the real snapshot. There
   were no mismatches.
 - The JavaScript used for live lookup is checked against the Python crawler on 1,439
-  cases, and reproduces all 7,320 snapshot flows from the crawler's cached responses.
+  cases. With the crawler's response cache present it also reproduced all 7,320
+  snapshot flows; that part cannot be rerun from the repository alone.
 - A test asserts that the page makes no request to another site unless live lookup is
   pressed.
 - The graph view is checked against the query results: the addresses and arrows drawn
@@ -333,8 +401,16 @@ SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
 - The OFAC address lists extracted by 0xB10C's tool (MIT).
 - No framework and no build step.
 
-Most of the code was written with Claude Code, an AI coding assistant, and reviewed
-and tested as described above.
+## How it was made
+
+The project was started on 9 December 2026.
+
+The author chose the use case, approved the crawl thresholds and the scope, asked for
+the graph view and the hosting, and reviewed the results. Nearly all of the code,
+tests and documentation were written by Claude Code, Anthropic's AI coding assistant,
+working with sub-agents. Checking was done by automated tests that the AI ran, by the
+independent reference checks described under "Tests", and by an AI reviewer acting as
+a sceptical judge on a fresh clone.
 
 ## Licence
 

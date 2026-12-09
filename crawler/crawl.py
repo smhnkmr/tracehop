@@ -498,6 +498,9 @@ def main():
     for a in sorted(rec):
         r = dict(rec[a])
         r.pop("profiled", None)
+        # label policy: no third-party tags; a name only for hubs, and not an accusation or an ENS name
+        r["label"] = L.public_label(r.get("label"), r["hub"])
+        r["tags"] = []
         addresses.append(r)
     flows = [all_flows[k] for k in sorted(all_flows) if all_flows[k]["from"] in rec and all_flows[k]["to"] in rec]
     hubs_by_reason = {}
@@ -534,6 +537,7 @@ def main():
                 "ethPagesSeed": ETH_PAGES_SEED, "ethPagesOther": ETH_PAGES_OTHER,
                 "tokenPagesSeed": TOKEN_PAGES_SEED, "tokenPagesOther": TOKEN_PAGES_OTHER,
                 "pageSize": PAGE_SIZE, "ethOrder": "largest-first", "tokenOrder": "newest-first",
+                "labelPolicy": L.LABEL_POLICY,
             },
             "counts": {
                 "addresses": len(addresses), "flows": len(flows),
@@ -550,6 +554,7 @@ def main():
                 "USD figures are approximate and use one ETH price.",
                 "A path shows funds could have flowed that way, not that they did.",
                 f"The sanctions list is the US Treasury list as of {list_date}.",
+                L.LABEL_LIMITATION,
             ],
         },
         "addresses": addresses,

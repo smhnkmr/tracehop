@@ -146,6 +146,9 @@ def main():
         WHERE (a:Flagged) <> a.flagged OR (a:Hub) <> a.hub OR (a:Transit) <> (NOT a.flagged AND NOT a.hub)
         RETURN count(a) AS n""")[0]["n"]
     report(bad == 0, "every address has exactly the role labels its properties call for", f"{bad} mismatches")
+    tagged = rows(conn, "MATCH (a:Address) WHERE size(a.tags) > 0 RETURN count(a) AS n")[0]["n"]
+    named = rows(conn, "MATCH (a:Address) WHERE a.label IS NOT NULL AND NOT a.hub RETURN count(a) AS n")[0]["n"]
+    report(tagged == 0 and named == 0, "label policy: no address has tags, and only hubs have a label", f"{tagged} with tags, {named} non-hub labels")
     c = meta["counts"]
     report((c["addresses"], c["flows"], c["flagged"], c["hubs"], c["controls"], c["expanded"]) ==
            (len(addrs), len(flows), got.get("Flagged", 0), got.get("Hub", 0),

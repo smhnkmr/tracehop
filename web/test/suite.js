@@ -136,6 +136,18 @@ export async function runSuite({ api, snapshot, expected, log = () => {} }) {
   record('suggest: hash prefix finds the planted flagged addresses', sg.length > 0 && sg.every((a) => a.hash.startsWith('0xbad0') && a.flagged), `${sg.length} results`);
   const sgl = await timed('suggest', () => api.suggest('exchange 1'));
   record('suggest: label search is case-insensitive', sgl.some((a) => /exchange 1/i.test(a.label ?? '')), `${sgl.length} results`);
+  // label policy: the source data has names and tags on non-hubs; none of them may come back
+  const srcNames = [...new Set(snapshot.addresses.filter((a) => a.label && !a.hub).map((a) => a.label))];
+  const srcTags = [...new Set(snapshot.addresses.flatMap((a) => a.tags ?? []))];
+  record('label policy (precondition): the synthetic source data has non-hub names and tags to hide', srcNames.length > 10 && srcTags.length > 0 && snapshot.addresses.some((a) => a.label && !a.hub && a.flagged) && snapshot.addresses.some((a) => a.label && !a.hub && a.control), `${srcNames.length} names, ${srcTags.length} tags`);
+  const shown = JSON.stringify([await api.findAddress(P.P9), await api.neighbourhood(P.P9), await api.neighbourhood(P.F9a), await api.pathsToFlagged(P.P9, { direction: 'either', maxHops: 4, k: 3 }), await api.pathsToFlagged(P.C1, { direction: 'either', maxHops: 4, k: 3 })]);
+  record('label policy: an address whose source data has a label but is not a hub shows no name, and no tag, anywhere in its results', !srcNames.some((n) => shown.includes(n)) && !srcTags.some((t) => shown.includes(t)) && f1.address.label === null && f1.address.tags.length === 0, srcNames.filter((n) => shown.includes(n)).join());
+  const named = await api.suggest('planted P9');
+  record('label policy: searching a non-hub source name finds nothing', named.length === 0, `${named.length} results`);
+  const hubSrc = snapshot.addresses.find((a) => a.hash === expected.hubs.HUB_A);
+  const hubNow = await api.findAddress(expected.hubs.HUB_A);
+  const hubNb = await api.neighbourhood(expected.hubs.HUB_A, { limit: 5 });
+  record('label policy: the exchange name of a hub is still shown', !!hubSrc.label && hubNow.address.label === hubSrc.label && hubNb.center.label === hubSrc.label && hubNow.address.tags.length === 0, JSON.stringify([hubSrc.label, hubNow.address.label]));
   const nb = await timed('neighbourhood', () => api.neighbourhood(P.P9));
   const f9a = nb.counterparties.find((c) => c.address.hash === P.F9a);
   record('neighbourhood: P9 has 3 counterparties; F9a carries 3 flows both ways', nb.counterpartyCount === 3 && f9a?.flows.length === 3 && f9a.flows.some((f) => f.from === P.F9a) && f9a.flows.some((f) => f.from === P.P9));

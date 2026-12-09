@@ -5,9 +5,16 @@
    "profile": {
     "hash": "0xCafE000000000000000000000000000000000001",
     "is_contract": false,
-    "name": null,
+    "name": "Fixture Looked-Up Name",
     "ens_domain_name": null,
-    "metadata": null,
+    "metadata": {
+     "tags": [
+      {
+       "name": "LAUNDERING",
+       "slug": "laundering"
+      }
+     ]
+    },
     "has_token_transfers": true
    },
    "counters": {
@@ -389,6 +396,10 @@
            {
             "name": "Fixture tag",
             "slug": "fixture-tag"
+           },
+           {
+            "name": "LAUNDERING",
+            "slug": "laundering"
            }
           ]
          },
@@ -425,6 +436,10 @@
            {
             "name": "Fixture tag",
             "slug": "fixture-tag"
+           },
+           {
+            "name": "LAUNDERING",
+            "slug": "laundering"
            }
           ]
          },
@@ -475,6 +490,10 @@
            {
             "name": "Fixture tag",
             "slug": "fixture-tag"
+           },
+           {
+            "name": "LAUNDERING",
+            "slug": "laundering"
            }
           ]
          },
@@ -3274,10 +3293,18 @@
      "count": 1
     }
    },
-   "labels": {
-    "0xcafe000000000000000000000000000000000011": "Fixture X",
-    "0xcafe000000000000000000000000000000000012": "fixture-y.eth"
-   },
+   "hiddenFor": [
+    "0xcafe000000000000000000000000000000000001",
+    "0xcafe000000000000000000000000000000000011",
+    "0xcafe000000000000000000000000000000000012"
+   ],
+   "hiddenText": [
+    "Fixture Looked-Up Name",
+    "Fixture X",
+    "fixture-y.eth",
+    "Fixture tag",
+    "LAUNDERING"
+   ],
    "path": [
     "0xcafe000000000000000000000000000000000001",
     "0xfeed000000000000000000000000000000000001",

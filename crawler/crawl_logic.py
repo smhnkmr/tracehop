@@ -217,6 +217,40 @@ def profile_summary(profile):
     return {"isContract": bool(profile.get("is_contract")), "label": label, "tags": tags}
 
 
+# Label policy. Third-party names and tags are not redistributed: only hubs keep a name
+# (it explains why paths skip them), and never one that reads as an accusation or a
+# personal ENS name. Hub status is decided before this and is not changed by it.
+LABEL_BLOCKLIST = (
+    "launder", "compromis", "hack", "exploit", "scam", "phish", "stolen", "theft", "thief",
+    "heist", "drain", "fraud", "attacker", "rug", "sanction", "ofac", "blocked",
+)
+
+
+LABEL_POLICY = ("Names only for hubs; never for other addresses. No explorer tags are stored. "
+                "A hub name is dropped if it contains launder, compromis, hack, exploit, scam, phish, stolen, "
+                "theft, thief, heist, drain, fraud, attacker, rug, sanction, ofac or blocked, or ends with .eth.")
+LABEL_LIMITATION = ("Address names are shown only for hubs; other third-party names and tags from the "
+                    "explorer are not stored.")
+
+
+def public_label(label, hub):
+    """The name that may be stored and shown for an address, or None.
+
+    Non-hubs get None. A hub keeps its label unless it contains a blocklisted word
+    (case-insensitive) or ends with '.eth'. Empty or non-string input gives None.
+    Mirrored by web/src/label-policy.js; test/label-policy-test.mjs checks they agree.
+    """
+    if not hub or not isinstance(label, str):
+        return None
+    text = label.strip()
+    if not text:
+        return None
+    low = text.lower()
+    if low.endswith(".eth") or any(w in low for w in LABEL_BLOCKLIST):
+        return None
+    return label
+
+
 def merge_flow(a, b):
     """Two views of the same flow id: keep the one that saw more transfers."""
     if a is None:

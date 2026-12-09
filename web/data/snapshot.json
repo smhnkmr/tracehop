@@ -42,7 +42,8 @@
    "tokenPagesOther": 2,
    "pageSize": 50,
    "ethOrder": "largest-first",
-   "tokenOrder": "newest-first"
+   "tokenOrder": "newest-first",
+   "labelPolicy": "Names only for hubs; never for other addresses. No explorer tags are stored. A hub name is dropped if it contains launder, compromis, hack, exploit, scam, phish, stolen, theft, thief, heist, drain, fraud, attacker, rug, sanction, ofac or blocked, or ends with .eth."
   },
   "counts": {
    "addresses": 4686,
@@ -59,7 +60,8 @@
    "ETH transfers are read largest-first up to a cap, and stablecoin transfers newest-first up to a cap, so older stablecoin transfers of very active addresses can be missing.",
    "USD figures are approximate and use one ETH price.",
    "A path shows funds could have flowed that way, not that they did.",
-   "The sanctions list is the US Treasury list as of 2026-11-20."
+   "The sanctions list is the US Treasury list as of 2026-11-20.",
+   "Address names are shown only for hubs; other third-party names and tags from the explorer are not stored."
   ]
  },
  "addresses": [
@@ -72,11 +74,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AllowanceHolder",
-   "tags": [
-    "0x: Allowance Holder",
-    "0x Protocol",
-    "0x"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -91,12 +89,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "PoolManager",
-   "tags": [
-    "Uniswap V4: Pool Manager",
-    "Liquidity Pool",
-    "DEX",
-    "Uniswap V4"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -111,11 +104,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "DepositContract",
-   "tags": [
-    "Eth 2.0 Deposit Contract",
-    "Smart Contract",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -145,12 +134,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX 207",
-   "tags": [
-    "OKX 207",
-    "Exchange",
-    "OKX",
-    "OKX 155"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -239,10 +223,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "CoinPayments.net 1",
-   "tags": [
-    "CoinPayments.net 1"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -437,10 +419,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitzlato",
-   "tags": [
-    "Bitzlato",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -544,12 +523,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "changehero: Hot Wallet",
-   "tags": [
-    "changehero: Hot Wallet",
-    "HOT WALLET",
-    "changehero"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -969,11 +944,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -1678,11 +1649,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 27",
-   "tags": [
-    "HTX 27",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -1817,10 +1784,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -1895,11 +1859,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BingX 27",
-   "tags": [
-    "BingX 27",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -1974,14 +1934,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 4",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2011,11 +1964,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2030,11 +1979,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2154,14 +2099,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 61",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2176,12 +2114,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "SushiSwap: USDT",
-    "Liquidity Pool",
-    "UniswapV2Pair",
-    "SushiSwap"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2286,11 +2219,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Aori",
-   "tags": [
-    "Aori: Bridge",
-    "Cross-Chain",
-    "Aori"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2320,11 +2249,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2429,12 +2354,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ChangeNOW: hot wallet",
-   "tags": [
-    "ChangeNOW: hot wallet",
-    "HOT WALLET",
-    "Exchange",
-    "ChangeNOW"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2659,11 +2579,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinEx 17",
-   "tags": [
-    "CoinEx 17",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2693,11 +2609,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -2712,9 +2624,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3059,10 +2969,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Vyper_contract",
-   "tags": [
-    "Curve: Deposit USDN",
-    "Curve"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3107,11 +3014,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3156,11 +3059,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Cryptonator 4",
-   "tags": [
-    "Cryptonator 4",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3205,11 +3104,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3359,11 +3254,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3393,11 +3284,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3472,13 +3359,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX: Hot Wallet",
-   "tags": [
-    "HTX: Hot Wallet",
-    "HTX 36",
-    "HOT WALLET",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3658,11 +3539,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "MoonPay 5",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -3707,11 +3584,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4056,9 +3929,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TSAggregatorGeneric",
-   "tags": [
-    "TSAggregatorGeneric"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4088,16 +3959,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Gate.io: Hot Wallet",
-   "tags": [
-    "Gate.io: Hot Wallet",
-    "Gate Deposit",
-    "DEPOSIT ADDRESS",
-    "Derivatives",
-    "HOT WALLET",
-    "Exchange",
-    "Deribit",
-    "Gate.io"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4127,12 +3989,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MainnetSettler",
-   "tags": [
-    "0x: Settler V1.7",
-    "0x Protocol",
-    "Mainnetsettler",
-    "0x"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4177,12 +4034,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Uniswap V2",
-   "tags": [
-    "Uniswap V2: USDT",
-    "Liquidity Pool",
-    "UniswapV2Pair",
-    "Uniswap V2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4542,12 +4394,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ChainUp: Custody",
-   "tags": [
-    "ChainUp: Custody",
-    "KeySecure 1",
-    "Exchange",
-    "ChainUp"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4592,11 +4439,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4671,10 +4514,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0x0ef...783",
-   "tags": [
-    "MEV Bot: 0x0ef...783",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4689,11 +4529,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4723,11 +4559,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4787,11 +4619,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4836,11 +4664,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Vyper_contract",
-   "tags": [
-    "Curve: USDN Metapool",
-    "Vyper_contract",
-    "Curve"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -4915,9 +4739,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5112,12 +4934,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 9",
-   "tags": [
-    "HTX 9",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5207,12 +5024,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AggregationRouterV3",
-   "tags": [
-    "1inch: Aggregation Router V3",
-    "Router",
-    "Router",
-    "1inch v3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5227,13 +5039,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "OneInchExchange",
-   "tags": [
-    "1inch: Aggregation Router V2",
-    "Router",
-    "DEX",
-    "OneInchExchange",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5248,13 +5054,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AggregationRouterV5",
-   "tags": [
-    "Aggregation Router V5",
-    "Router",
-    "Router",
-    "1inch",
-    "DEX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5269,13 +5069,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AggregationRouterV4",
-   "tags": [
-    "Aggregation Router V4",
-    "Router",
-    "Router",
-    "1inch",
-    "DEX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5290,13 +5084,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "OneInchExchange",
-   "tags": [
-    "1inch: Exchange 2",
-    "Router",
-    "DEX",
-    "OneInchExchange",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5431,13 +5219,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "OKX",
-    "OKX 43",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5512,11 +5294,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX 183",
-   "tags": [
-    "OKX 183",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5531,12 +5309,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: USDT 3",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5611,10 +5384,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "LiFiDiamond",
-   "tags": [
-    "LiFi Diamond",
-    "LI.FI"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5689,11 +5459,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -5843,15 +5609,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoCash_Eth_01",
-   "tags": [
-    "Tornado.Cash: 0.1 ETH",
-    "0.1 ETH",
-    "OFAC Sanctions Lists",
-    "SANCTIONED",
-    "Mixer",
-    "TornadoCash_Eth_01",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -6061,11 +5819,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 24",
-   "tags": [
-    "HTX 24",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -6290,11 +6044,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "MoonPay 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -6789,12 +6539,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinone: Hot Wallet",
-   "tags": [
-    "Coinone: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Coinone"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -6899,11 +6644,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -7518,12 +7259,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit: Hot Wallet 5",
-   "tags": [
-    "ByBit: Hot Wallet 5",
-    "Bybit Hot Wallet",
-    "Exchange",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -7613,11 +7349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -7827,11 +7559,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -7936,12 +7664,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MainchainGatewayProxy",
-   "tags": [
-    "Ronin Bridge V1",
-    "Bridge",
-    "note_0",
-    "Axie Infinity"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -7986,11 +7709,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -8035,14 +7754,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitget: Hot Wallet",
-   "tags": [
-    "Bitget: Hot Wallet",
-    "Poisoning Address",
-    "Phish / Hack",
-    "HOT WALLET",
-    "Exchange",
-    "Bitget"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -8387,10 +8099,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "n.exchange: Hot Wallet",
-   "tags": [
-    "n.exchange: Hot Wallet",
-    "n.exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9470,11 +9179,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Cex.io",
-   "tags": [
-    "Cex.io",
-    "CEX.IO 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9504,9 +9209,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Transfers",
-   "tags": [
-    "Transfers"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9596,10 +9299,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Exmo 5"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9643,11 +9343,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Native: PMM 1",
-   "tags": [
-    "Native: PMM 1",
-    "Native"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9752,9 +9449,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9799,11 +9494,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9848,12 +9539,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "B2BinPay 1",
-   "tags": [
-    "B2BinPay 1",
-    "Exchange",
-    "Payments",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9883,11 +9569,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -9962,11 +9644,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10026,13 +9704,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 15",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10152,10 +9824,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "1inch: Aggregation Executor 1",
-   "tags": [
-    "1inch: Aggregation Executor 1",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10290,12 +9959,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Rizzolver: Uniswap X",
-   "tags": [
-    "Rizzolver: Uniswap X",
-    "DeFi",
-    "MM",
-    "Rizzolver"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10310,13 +9974,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AnyswapV5ERC20",
-   "tags": [
-    "Multichain: anyUSDT Token",
-    "Token Contract",
-    "Bridged Token",
-    "note_0",
-    "Multichain"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10346,11 +10004,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10485,12 +10139,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bithumb 34",
-   "tags": [
-    "Bithumb 34",
-    "Exchange",
-    "Bithumb",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10520,12 +10169,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "BKBridgeRouter",
-   "tags": [
-    "Bitget Wallet: Swap Bridge",
-    "Bridge",
-    "BKBridgeRouter",
-    "Bitget Wallet"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10585,12 +10229,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "FlashWallet",
-   "tags": [
-    "0x: Exchange Proxy Flash Wallet",
-    "0x Protocol",
-    "FlashWallet",
-    "0x"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10620,11 +10259,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10714,11 +10349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10778,11 +10409,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10872,11 +10499,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -10981,11 +10604,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ERC20Locker",
-   "tags": [
-    "Near: Rainbow Bridge",
-    "Bridge",
-    "Near"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11045,11 +10664,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "On-Chain Staked Ethereum",
-   "tags": [
-    "Kiln: ocsETH Token",
-    "On-Chain Staked Ethereum",
-    "Kiln"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11439,9 +11054,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11486,11 +11099,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Opensea User",
-   "tags": [
-    "Bybit: Opensea User",
-    "Exchange",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11520,11 +11129,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11599,13 +11204,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Kraken: Hot Wallet",
-   "tags": [
-    "Kraken: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Kraken 4",
-    "Kraken"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11890,12 +11489,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HotBit: Hot Wallet",
-   "tags": [
-    "HotBit: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Hotbit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11925,13 +11519,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "OKX 22",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -11991,11 +11579,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12115,11 +11699,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Remitano",
-    "Remitano 2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12134,10 +11714,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ETHRegistrarController",
-   "tags": [
-    "ETH Registrar Controller 3",
-    "ENS"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12212,11 +11789,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12351,13 +11924,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 14",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12507,12 +12074,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinsPaid",
-   "tags": [
-    "CoinsPaid",
-    "Exchange",
-    "CoinsPaid 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12572,11 +12134,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ZB.com: Deposit Address",
-   "tags": [
-    "ZB.com: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "ZB.com"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12666,11 +12224,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12700,12 +12254,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Bitso",
-    "Bitso 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12780,13 +12329,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Exchange",
-   "tags": [
-    "Exchange 1",
-    "Exchange",
-    "IDEX",
-    "DEX",
-    "Idex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -12921,11 +12464,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13135,11 +12674,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BingX 29",
-   "tags": [
-    "BingX 29",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13214,11 +12749,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin 1",
-   "tags": [
-    "KuCoin 1",
-    "Exchange",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13397,10 +12928,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "NEAR Intents",
-   "tags": [
-    "NEAR Intents"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13565,11 +13094,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13824,11 +13349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -13903,11 +13424,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Wirex 1",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14027,11 +13544,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "FTX 1",
-   "tags": [
-    "FTX 1",
-    "Exchange",
-    "FTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14091,12 +13604,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "Uniswap V2: USDC-USDT",
-    "Liquidity Pool",
-    "UniswapV2Pair",
-    "Uniswap V2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14156,12 +13664,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UUPSProxy",
-   "tags": [
-    "ether.fi: Liquidity Pool",
-    "UUPSProxy",
-    "Pool",
-    "ether.fi"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14341,14 +13844,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 94",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14408,11 +13904,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX: Deposit Address",
-   "tags": [
-    "HTX: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14607,11 +14099,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14641,11 +14129,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14765,12 +14249,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Poloniex 1",
-   "tags": [
-    "Poloniex 1",
-    "Exchange",
-    "Poloniex",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -14980,11 +14459,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX: Deposit Address",
-   "tags": [
-    "HTX: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -15014,12 +14489,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: USDC-USDT 4",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -15154,11 +14624,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -15233,11 +14699,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Invoice",
-   "tags": [
-    "BitPay: Invoice",
-    "Exchange",
-    "BitPay"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -15297,11 +14759,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -15930,10 +15388,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "LAUNDERING",
-   "tags": [
-    "LAUNDERING"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16292,11 +15748,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Shakepay 7",
-   "tags": [
-    "Shakepay 7",
-    "Shakepay"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16416,12 +15869,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Pool",
-   "tags": [
-    "Stargate Finance: S*USDT Token",
-    "Token Contract",
-    "Pool",
-    "Stargate Finance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16436,12 +15884,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Beacon Depositor",
-   "tags": [
-    "Beacon Depositor",
-    "Exchange",
-    "CoinEx 50",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16456,13 +15899,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Upbit: Hot Wallet",
-   "tags": [
-    "Upbit: Hot Wallet",
-    "Upbit",
-    "HOT WALLET",
-    "Exchange",
-    "Upbit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16492,11 +15929,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16631,12 +16064,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "SushiSwap: USDC",
-    "Liquidity Pool",
-    "UniswapV2Pair",
-    "SushiSwap"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16741,14 +16169,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "cUSDC",
-   "tags": [
-    "cUSDC Token",
-    "Token Contract",
-    "DeFi",
-    "CErc20",
-    "Compound",
-    "Credible token"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16868,11 +16289,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 40",
-   "tags": [
-    "HTX 40",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16902,12 +16319,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "WhiteBIT: Hot Wallet",
-   "tags": [
-    "WhiteBIT: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "WhiteBIT"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -16967,10 +16379,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "SocketGateway",
-   "tags": [
-    "Socket: Gateway",
-    "Socket"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17180,12 +16589,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ShapeShift 6",
-   "tags": [
-    "ShapeShift 6",
-    "ShapeShift",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17230,11 +16634,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17324,11 +16724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX 217",
-   "tags": [
-    "OKX 217",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17418,10 +16814,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ETHTornado",
-   "tags": [
-    "Typhoon.Cash: 10 ETH",
-    "Typhoon.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17451,11 +16844,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Swapper",
-   "tags": [
-    "Swapper",
-    "note_0",
-    "Mimic"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17635,14 +17024,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "MEXC: Hot Wallet",
-   "tags": [
-    "MEXC: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "Mexc 3",
-    "MEXC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17687,14 +17069,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase 4",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17859,13 +17234,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 23",
-    "HOT WALLET",
-    "Exchange",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -17970,11 +17339,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Bybit 8",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18004,11 +17369,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18128,10 +17489,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ExchangeProxy",
-   "tags": [
-    "Exchange Proxy 2",
-    "Balancer"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18326,12 +17684,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18451,12 +17804,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniversalRouter",
-   "tags": [
-    "Universal Router V1.2",
-    "Router",
-    "DEX",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18516,12 +17864,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "WalletSimple",
-   "tags": [
-    "BlockFi 4",
-    "Multisig",
-    "Exchange",
-    "BlockFi"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18716,11 +18059,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18750,11 +18089,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "CoWSwapEthFlow",
-   "tags": [
-    "CoW Protocol: Eth Flow",
-    "Cowswapethflow",
-    "CoW Protocol"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18799,11 +18134,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "RootChainManagerProxy",
-   "tags": [
-    "Polygon (Matic): ERC20 Bridge",
-    "Bridge",
-    "Polygon (Matic)"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18863,11 +18194,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18912,14 +18239,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Luno: Hot Wallet",
-   "tags": [
-    "Luno: Hot Wallet",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Exchange",
-    "Luno 2",
-    "Luno"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -18964,11 +18284,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -19118,12 +18434,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinSpot",
-   "tags": [
-    "CoinSpot",
-    "Exchange",
-    "CoinSpot 5",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -19378,10 +18689,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -19501,11 +18809,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -19550,11 +18854,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitfinex: Deposit Address",
-   "tags": [
-    "Bitfinex: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -19644,13 +18944,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TransparentUpgradeableProxy",
-   "tags": [
-    "Incognito: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Incognito"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20010,13 +19304,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin 21",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20195,11 +19483,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "skywinder.eth",
-   "tags": [
-    "Farcaster",
-    "skywinder.eth"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20229,12 +19514,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Crypto.com Exchange: Hot Wallet",
-   "tags": [
-    "Crypto.com Exchange: Hot Wallet",
-    "HOT WALLET",
-    "Crypto.com 2",
-    "Crypto.com Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20279,13 +19559,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "TradeOgre: Hot Wallet",
-   "tags": [
-    "TradeOgre: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "TradeOgre"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20345,12 +19619,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 4",
-   "tags": [
-    "HTX 4",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20395,11 +19664,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "NonfungiblePositionManager",
-   "tags": [
-    "PancakeSwap:Nonfungible Position Manager V3",
-    "DEX",
-    "PancakeSwap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20579,13 +19844,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "MaiCoin: Hot Wallet",
-   "tags": [
-    "MaiCoin: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "MaiCoin 1",
-    "MaiCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20690,10 +19949,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Bitget: Swap 1",
-   "tags": [
-    "Bitget: Swap 1",
-    "Bitget"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20858,10 +20114,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20951,12 +20204,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ChangeNOW: hot wallet",
-   "tags": [
-    "ChangeNOW: hot wallet",
-    "HOT WALLET",
-    "Exchange",
-    "ChangeNOW"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -20986,12 +20234,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: DAI-USDT 3",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21036,13 +20279,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Proxy",
-   "tags": [
-    "Optimism Portal Proxy",
-    "Base: Base Portal",
-    "Bridge",
-    "Bridge",
-    "Base"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21087,10 +20324,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0x493...CB9",
-   "tags": [
-    "MEV Bot: 0x493...CB9",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21120,14 +20354,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitrefill: Payment Gateway",
-   "tags": [
-    "Bitrefill: Payment Gateway",
-    "Bitrefill: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Bitrefill"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21142,15 +20369,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "Deribit",
-    "Binance 20",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21285,11 +20504,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AMMWrapperWithPath",
-   "tags": [
-    "Tokenlon: AMM Wrapper With Path",
-    "AMMWrapperWithPath",
-    "Tokenlon"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21454,11 +20669,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX Deposit",
-   "tags": [
-    "OKX Deposit",
-    "DEPOSIT ADDRESS",
-    "OKX Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21472,7 +20683,7 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "suthie.eth",
+   "label": null,
    "tags": [],
    "expanded": false,
    "truncated": false,
@@ -21488,10 +20699,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinExchange.io",
-   "tags": [
-    "CoinExchange.io",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21566,11 +20774,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21584,10 +20788,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Tezro 1",
-   "tags": [
-    "Tezro 1"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -21781,13 +20983,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Fake_Phishing2387844",
-   "tags": [
-    "Fake_Phishing2387844",
-    "Blockdag Presale",
-    "Phish / Hack",
-    "note_0"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22101,10 +21298,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Gitcoin Grants",
-   "tags": [
-    "Gitcoin Grants"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22329,14 +21524,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "FixedFloat: Hot Wallet 2",
-   "tags": [
-    "FixedFloat: Hot Wallet 2",
-    "Poisoning Address",
-    "Phish / Hack",
-    "HOT WALLET",
-    "Exchange",
-    "FIXEDFLOAT"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22366,12 +21554,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: \u55b5\u55b5\u55b5\u55b5\u55b5-USDT",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22431,13 +21614,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet 2",
-   "tags": [
-    "OKX: Hot Wallet 2",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "OKX 28",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22812,11 +21989,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22936,15 +22109,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "GnosisSafeProxy",
-   "tags": [
-    "HTX: Hot Wallet",
-    "HTX 60",
-    "Smart Account by Safe",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -22959,11 +22124,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Cryptonator",
-   "tags": [
-    "Cryptonator",
-    "Wallet App",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23068,13 +22229,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "Coinbase 12",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23089,13 +22244,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Okx 7",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23155,11 +22304,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23279,11 +22424,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23418,10 +22559,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "1inch: Aggregation Executor 4",
-   "tags": [
-    "1inch: Aggregation Executor 4",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23481,13 +22619,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Indodax: Hot Wallet",
-   "tags": [
-    "Indodax: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Indodax 1",
-    "Indodax"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -23607,11 +22739,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24001,12 +23129,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "CoinEx",
-    "CoinEx 6",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24441,9 +23564,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX",
-   "tags": [
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24533,12 +23654,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet 5",
-   "tags": [
-    "OKX: Hot Wallet 5",
-    "Exchange",
-    "OKX 180",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24732,15 +23848,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Circle: Hot Wallet",
-   "tags": [
-    "Circle: Hot Wallet",
-    "HOT WALLET",
-    "Centre",
-    "USDC",
-    "Circle",
-    "Circle"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24800,12 +23909,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ShapeShift",
-   "tags": [
-    "ShapeShift",
-    "Exchange",
-    "ShapeShift 4",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24850,13 +23954,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 3",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -24960,12 +24058,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Fake_Phishing276037",
-   "tags": [
-    "Fake_Phishing276037",
-    "Phish / Hack",
-    "note_0"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25010,11 +24104,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25074,13 +24164,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 17",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25140,11 +24224,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25279,12 +24359,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: DAI-USDC 4",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25464,11 +24539,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25678,14 +24749,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitso: Hot Wallet",
-   "tags": [
-    "Bitso: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Bitso 1",
-    "note_0",
-    "Bitso"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -25760,14 +24824,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin 32",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26007,11 +25064,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26026,13 +25079,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HitBTC: Hot Wallet",
-   "tags": [
-    "HitBTC: Hot Wallet",
-    "HitBTC 3",
-    "HOT WALLET",
-    "Exchange",
-    "HitBTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26167,10 +25214,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26530,11 +25574,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "LooqCrowdsale",
-   "tags": [
-    "Token Sale",
-    "Looq: Token Sale",
-    "Looq"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26564,14 +25604,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HitBTC: Hot Wallet",
-   "tags": [
-    "HitBTC: Hot Wallet",
-    "HitBTC 6",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "HitBTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26616,12 +25649,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Cryptopia 1",
-   "tags": [
-    "Cryptopia 1",
-    "Compromised",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26726,11 +25754,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ERC1967Proxy",
-   "tags": [
-    "Ethereum Spoke Pool Proxy",
-    "ETH Spokepool",
-    "Across Protocol"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26775,12 +25799,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 45",
-   "tags": [
-    "HTX 45",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -26885,11 +25904,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27159,13 +26174,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Upbit: Hot Wallet",
-   "tags": [
-    "Upbit: Hot Wallet",
-    "Upbit 3",
-    "HOT WALLET",
-    "Exchange",
-    "Upbit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27420,11 +26429,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27484,15 +26489,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "GeminiSweeper",
-   "tags": [
-    "Exchange Gateway 4",
-    "Gemini: Hot Wallet",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Exchange",
-    "Gemini4",
-    "Gemini"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27567,11 +26564,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27901,12 +26894,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Robinhood: Hot Wallet",
-   "tags": [
-    "Robinhood: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Robinhood"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27936,11 +26924,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Deposit Address",
-   "tags": [
-    "Bybit: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27955,11 +26939,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -27974,11 +26954,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Crypto.com Exchange: Deposit Address",
-   "tags": [
-    "Crypto.com Exchange: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Crypto.com Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28068,11 +27044,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28177,11 +27149,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28196,11 +27164,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28245,11 +27209,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28459,11 +27419,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28718,11 +27674,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -28931,11 +27883,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "DuckDice: Hot Wallet",
-   "tags": [
-    "DuckDice: Hot Wallet",
-    "DuckDice"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -29475,12 +28424,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Locker",
-   "tags": [
-    "UNCX Network Security : LP Lockers",
-    "Uniswap V2 Locker 1",
-    "DeFi",
-    "UNCX Network Security "
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -29570,12 +28514,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniversalRouter",
-   "tags": [
-    "Uniswap V4: Universal Router",
-    "Router",
-    "DEX",
-    "Uniswap V4"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -29740,12 +28679,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 2",
-   "tags": [
-    "HTX 2",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -29955,10 +28889,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -30228,13 +29159,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 26",
-    "HOT WALLET",
-    "Exchange",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -30324,13 +29249,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "SwapRouter02",
-   "tags": [
-    "Uniswap V3: Swap Router 2",
-    "Router",
-    "DEX",
-    "SwapRouter02",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -30495,11 +29414,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "RangoDiamond",
-   "tags": [
-    "Rango V2: Rango Diamond",
-    "note_0",
-    "Rango V2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -30829,11 +29744,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31223,11 +30134,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31302,11 +30209,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31396,10 +30299,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "PancakeV3Pool",
-   "tags": [
-    "Liquidity Pool",
-    "PancakeV3Pool"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31414,11 +30314,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31433,14 +30329,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX",
-    "Derivatives",
-    "HOT WALLET",
-    "Exchange",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31530,11 +30419,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31549,11 +30434,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31733,9 +30614,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "BridgersSwap",
-   "tags": [
-    "BridgersSwap"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -31975,11 +30854,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32129,12 +31004,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX Old Address 5",
-   "tags": [
-    "HTX Old Address 5",
-    "Old Contract",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32404,10 +31274,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "Liquidity Pool",
-    "UniswapV2Pair"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32437,13 +31304,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitpanda: Hot Wallet",
-   "tags": [
-    "Bitpanda: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Bitpanda"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32488,13 +31349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 11",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32509,11 +31364,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32677,7 +31528,7 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "hammoudeh.eth",
+   "label": null,
    "tags": [],
    "expanded": false,
    "truncated": false,
@@ -32708,12 +31559,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ShapeShift",
-   "tags": [
-    "ShapeShift",
-    "Exchange",
-    "ShapeShift 3",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -32833,13 +31679,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "Coinbase 1",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33094,10 +31934,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoProxy",
-   "tags": [
-    "Tornado.Cash: Proxy",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33202,11 +32039,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33311,11 +32144,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33345,11 +32174,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33454,13 +32279,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "KuCoin 12",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33475,10 +32294,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bw.com",
-   "tags": [
-    "Bw.com",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33523,11 +32339,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 35",
-   "tags": [
-    "HTX 35",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33556,10 +32368,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "blindsquirrelcapital.eth",
-   "tags": [
-    "DAO Voter"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33724,14 +32534,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "KuCoin 33",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33791,9 +32594,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "CroDefiSwapPair",
-   "tags": [
-    "CroDefiSwapPair"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33823,11 +32624,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "DetherSale",
-   "tags": [
-    "Dether: Token Sale",
-    "Token Sale",
-    "Dether"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33872,11 +32669,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Spender",
-   "tags": [
-    "MetaMask: Swaps Spender",
-    "AirSwap: Spender",
-    "MetaMask"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -33891,11 +32684,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34030,10 +32819,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "OriginalTokenVaultV2",
-   "tags": [
-    "Celer Network: Original Token Vault V2",
-    "Celer Network"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34318,13 +33104,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "MEXC: Hot Wallet",
-   "tags": [
-    "MEXC: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "MEXC 1",
-    "MEXC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34474,11 +33254,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34628,12 +33404,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HOT WALLET",
-   "tags": [
-    "HOT WALLET",
-    "Exchange",
-    "Bitfinex: Hot Wallet",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34648,11 +33419,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34786,10 +33553,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Kuna 2",
-   "tags": [
-    "Kuna 2"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -34819,11 +33584,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0x77d...31b",
-   "tags": [
-    "MEV Bot: 0x77d...31b",
-    "Rizzolver Mev",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35258,11 +34019,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 22",
-   "tags": [
-    "HTX 22",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35502,11 +34259,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Router02",
-   "tags": [
-    "Uniswap V3: Universal Router",
-    "DEX",
-    "Uniswap V2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35611,11 +34364,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX 182",
-   "tags": [
-    "OKX 182",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35645,12 +34394,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "FTX US 1",
-   "tags": [
-    "FTX US 1",
-    "FTX 9",
-    "Exchange",
-    "FTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35785,11 +34529,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35804,12 +34544,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitcoin Suisse 1",
-   "tags": [
-    "Bitcoin Suisse 1",
-    "Bitcoin Suisse",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -35989,11 +34724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -36053,11 +34784,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -36582,9 +35309,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Beacon Depositor",
-   "tags": [
-    "Beacon Depositor"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -36734,13 +35459,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "OKX 20",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -36800,11 +35519,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Wallet App",
-   "tags": [
-    "Wallet App",
-    "Exchange",
-    "Freewallet 1"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -36834,11 +35549,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Deposit Address",
-   "tags": [
-    "Bybit: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37198,11 +35909,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37381,13 +36088,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "AlphaPo: Hot Wallet 1",
-   "tags": [
-    "AlphaPo: Hot Wallet 1",
-    "Payments",
-    "note_0",
-    "AlphaPo"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37462,11 +36164,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37481,10 +36179,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37664,11 +36359,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37818,11 +36509,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -37942,11 +36629,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38036,12 +36719,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MainnetSettler",
-   "tags": [
-    "Settler (Taker-Submitted)",
-    "Mainnetsettler",
-    "note_0",
-    "0x Protocol"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38116,12 +36794,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BTC Turk: Main Wallet",
-   "tags": [
-    "BTC Turk: Main Wallet",
-    "BtcTurk 1",
-    "Exchange",
-    "BTC Turk"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38136,10 +36809,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "MaskEX 11",
-   "tags": [
-    "MaskEX 11",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38229,11 +36899,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38383,14 +37049,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin 36",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38600,11 +37259,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Deposit Address",
-   "tags": [
-    "OKX: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "OKX Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38739,11 +37394,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Nakamoto ASCII Cards: Deployer",
-   "tags": [
-    "Nakamoto ASCII Cards: Deployer",
-    "Contract Deployer",
-    "Nakamoto ASCII Cards"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38758,11 +37409,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38792,11 +37439,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -38931,13 +37574,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 10",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39072,11 +37709,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "LocalEthereumEscrows",
-   "tags": [
-    "LocalEthereum 1",
-    "Marketplace",
-    "OTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39196,11 +37829,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HitBTC: Deposit Address",
-   "tags": [
-    "HitBTC: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "HitBTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39245,11 +37874,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX Deposit",
-   "tags": [
-    "OKX Deposit",
-    "DEPOSIT ADDRESS",
-    "OKX Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39459,12 +38084,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HOT WALLET",
-   "tags": [
-    "HOT WALLET",
-    "Exchange",
-    "Bitfinex: Hot Wallet",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39659,13 +38279,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MetaSwap",
-   "tags": [
-    "Swap Router",
-    "Router",
-    "DEX",
-    "MetaSwap",
-    "MetaMask"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39739,10 +38353,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "nebotoshnit.eth",
-   "tags": [
-    "Farcaster"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39772,12 +38384,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HOT WALLET",
-   "tags": [
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin",
-    "KuCoin 14"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39837,12 +38444,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: USDC 3",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -39917,9 +38519,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Beacon Depositor",
-   "tags": [
-    "Beacon Depositor"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40009,11 +38609,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40088,13 +38684,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Kraken: Hot Wallet",
-   "tags": [
-    "Kraken: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Kraken 7",
-    "Kraken"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40169,11 +38759,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Ramp Network US 1",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40277,11 +38863,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "BC.GAME: Hot Wallet 2",
-   "tags": [
-    "BC.GAME: Hot Wallet 2",
-    "BC.Game"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40806,10 +39389,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "mercuryo",
-   "tags": [
-    "mercuryo",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -40853,10 +39433,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "howletsthedogsout.eth",
-   "tags": [
-    "Metamask User"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41021,11 +39599,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41115,12 +39689,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "PMM",
-   "tags": [
-    "Tokenlon: PMM",
-    "DEX",
-    "PMM",
-    "Tokenlon"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41360,11 +39929,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41394,11 +39959,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Aeroswap 1",
-   "tags": [
-    "Aeroswap 1",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41488,13 +40049,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 13",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41614,13 +40169,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Poloniex: Hot Wallet",
-   "tags": [
-    "Poloniex: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Poloniex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41710,12 +40259,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "GPv2Settlement",
-   "tags": [
-    "GP V2 Settlement",
-    "DEX",
-    "CoW Protocol",
-    "CoW Swap"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41775,11 +40319,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Kuna.io 3",
-   "tags": [
-    "Kuna.io 3",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -41839,11 +40379,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoProxy",
-   "tags": [
-    "Tornado.Cash: Old Proxy",
-    "Proxy (Deprecated)",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42023,15 +40559,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoCash_eth",
-   "tags": [
-    "Tornado.Cash: 10 ETH",
-    "10 ETH",
-    "OFAC Sanctions Lists",
-    "SANCTIONED",
-    "Mixer",
-    "Fixed pool 10 eth",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42106,13 +40634,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Wyre Wallet",
-   "tags": [
-    "Wyre Wallet",
-    "Metamask User",
-    "Exchange",
-    "Shakepay 1",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42127,10 +40649,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BTC-e 1",
-   "tags": [
-    "BTC-e 1",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42205,10 +40724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "FCoin 1"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42328,11 +40844,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Voyager 9",
-   "tags": [
-    "Voyager 9",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42392,11 +40904,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "RFQv2",
-   "tags": [
-    "Tokenlon: RFQ v2",
-    "RFQv2",
-    "Tokenlon"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -42771,11 +41279,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Wirex 3",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43075,11 +41579,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43213,10 +41713,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Bitpanda 12",
-   "tags": [
-    "Bitpanda 12"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43501,11 +41999,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43640,10 +42134,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "MEXC 21",
-   "tags": [
-    "MEXC 21",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43673,13 +42164,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 18",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43859,10 +42344,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Changelly",
-   "tags": [
-    "Changelly",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43892,14 +42374,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: OKX wallet",
-   "tags": [
-    "OKX: OKX wallet",
-    "OKX 26",
-    "HOT WALLET",
-    "Exchange",
-    "OKX 125",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43914,15 +42389,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bithumb: Hot Wallet",
-   "tags": [
-    "Bithumb: Hot Wallet",
-    "Bithumb 36",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Bithumb"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43967,14 +42434,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 115",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -43989,14 +42449,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Stake: Hot Wallet",
-   "tags": [
-    "Stake: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Gambling",
-    "Stake.com 2",
-    "Stake"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44070,12 +42523,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Pandoshi: Deployer",
-   "tags": [
-    "Pandoshi: Deployer",
-    "Contract Deployer",
-    "Pandoshi"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44105,11 +42554,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44184,9 +42629,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "Uniswap V2: FRAX-USDC 2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44291,12 +42734,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44625,10 +43063,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "LAToken 11",
-   "tags": [
-    "LAToken 11"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -44943,11 +43379,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -45037,11 +43469,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -45986,11 +44414,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Bitcasino 3",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46005,11 +44429,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "OKX",
-    "OKX 194"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46039,11 +44459,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46118,9 +44534,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46315,11 +44729,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46393,10 +44803,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "BtcTurk Deprecated 1",
-   "tags": [
-    "BtcTurk Deprecated 1"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46411,11 +44819,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitfinex: Deposit Address",
-   "tags": [
-    "Bitfinex: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46460,15 +44864,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX: Hot Wallet",
-   "tags": [
-    "HTX: Hot Wallet",
-    "HTX 52",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46873,13 +45269,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HitBTC: Hot Wallet",
-   "tags": [
-    "HitBTC: Hot Wallet",
-    "HitBTC 3",
-    "HOT WALLET",
-    "Exchange",
-    "HitBTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -46938,7 +45328,7 @@
    "isContract": true,
    "hub": true,
    "hubReason": "contract",
-   "label": "gaply.eth",
+   "label": null,
    "tags": [],
    "expanded": false,
    "truncated": false,
@@ -46954,14 +45344,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoCash_eth",
-   "tags": [
-    "Tornado.Cash: 100 ETH",
-    "100 ETH",
-    "OFAC Sanctions Lists",
-    "SANCTIONED",
-    "Mixer",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47066,11 +45449,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "KuCoin",
-    "KuCoin 3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47190,14 +45569,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Copper: Hot Wallet",
-   "tags": [
-    "Copper: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Copper 5",
-    "note_0",
-    "Copper"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47257,11 +45629,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47306,11 +45674,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47895,10 +46259,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Vyper_contract",
-   "tags": [
-    "Curve: sUSD v2 Swap",
-    "Curve.fi"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47943,11 +46304,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -47977,11 +46334,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48026,10 +46379,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48254,14 +46604,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Lbank: Hot Wallet 6",
-   "tags": [
-    "Lbank: Hot Wallet 6",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Lbank"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48336,13 +46679,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Allbridge LP",
-   "tags": [
-    "Allbridge: LP-USDC Token",
-    "Token Contract",
-    "Allbridge Core Liquidity Pools",
-    "Pool",
-    "Allbridge"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48582,11 +46919,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Vyper_contract",
-   "tags": [
-    "Curve: 3Pool Deposit Zap",
-    "Vyper_contract",
-    "Curve"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48631,9 +46964,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "SmartVault",
-   "tags": [
-    "SmartVault"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48708,13 +47039,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "DEPOSIT ADDRESS",
-   "tags": [
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "OKX",
-    "OKX 3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48804,12 +47129,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Payout",
-   "tags": [
-    "Exchange",
-    "Payout",
-    "note_0",
-    "HitBTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48914,11 +47234,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -48948,11 +47264,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Settlement",
-   "tags": [
-    "Settlement",
-    "DEX",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49042,12 +47354,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Poloniex: Hot Wallet",
-   "tags": [
-    "Poloniex: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Poloniex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49107,10 +47414,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Switchain",
-   "tags": [
-    "Switchain",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49170,13 +47474,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "HotWallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "Exchange Gateway 10",
-    "HOT WALLET",
-    "Coinbase10",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49191,11 +47489,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49360,11 +47654,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49649,14 +47939,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 1",
-   "tags": [
-    "HTX 1",
-    "DEPOSIT ADDRESS",
-    "Derivatives",
-    "Exchange",
-    "HTX",
-    "OTC"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49715,11 +47998,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "amir.eth",
-   "tags": [
-    "Contract Deployer",
-    "Amir"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -49824,13 +48104,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Proxy",
-   "tags": [
-    "Bridge",
-    "Layer 2",
-    "Bridge",
-    "ZKSync ETH Bridge",
-    "zkSync"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50100,11 +48374,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50179,11 +48449,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50288,9 +48554,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50350,12 +48614,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TransparentUpgradeableProxy",
-   "tags": [
-    "Fusion Resolver (1inch Labs)",
-    "StrategyExecutor",
-    "note_0",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50370,11 +48629,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50419,12 +48674,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 67",
-   "tags": [
-    "HTX 67",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50484,13 +48734,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Kraken: Hot Wallet",
-   "tags": [
-    "Kraken: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Kraken 10",
-    "Kraken"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50565,14 +48809,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AppProxyUpgradeable",
-   "tags": [
-    "stETH Token",
-    "Beacon Depositor",
-    "Liquid staking",
-    "Token Contract",
-    "Lido",
-    "Credible token"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -50887,11 +49124,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BtcTurk",
-   "tags": [
-    "BtcTurk",
-    "Exchange",
-    "BtcTurk"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51251,14 +49484,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Revolut: Hot Wallet",
-   "tags": [
-    "Revolut: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Revolut 1",
-    "note_0",
-    "Revolut"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51408,11 +49634,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX Old Address 9",
-   "tags": [
-    "HTX Old Address 9",
-    "Old Contract",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51697,13 +49919,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "WEX Exchange",
-   "tags": [
-    "WEX Exchange",
-    "Compromised",
-    "Exchange",
-    "WEX 1",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51883,11 +50099,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51947,12 +50159,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV2Pair",
-   "tags": [
-    "Uniswap V2: USDC",
-    "Liquidity Pool",
-    "UniswapV2Pair",
-    "Uniswap V2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -51997,13 +50204,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "AdminUpgradeabilityProxy",
-   "tags": [
-    "Tornado.Cash: Mixer 2",
-    "OFAC Sanctions Lists",
-    "Mixer",
-    "Mixer 2",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -52183,14 +50384,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "Coinbase 44",
-    "DEPOSIT ADDRESS",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -52400,12 +50594,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Bridgers",
-   "tags": [
-    "Token Contract",
-    "Bridge",
-    "Bridgers",
-    "Credible token"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -52435,14 +50624,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "QuadrigaCX: Hot Wallet",
-   "tags": [
-    "QuadrigaCX: Hot Wallet",
-    "Compromised",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "QuadrigaCX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -52682,11 +50864,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -52806,9 +50984,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Multisender",
-   "tags": [
-    "PinkMultisend"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53078,11 +51254,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53127,11 +51299,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX Old Address 14",
-   "tags": [
-    "HTX Old Address 14",
-    "Old Contract",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53191,13 +51359,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitkub: Hot Wallet  5",
-   "tags": [
-    "Bitkub: Hot Wallet  5",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "note_0",
-    "Bitkub"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53227,12 +51389,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinex",
-   "tags": [
-    "Coinex",
-    "HOT WALLET",
-    "Exchange",
-    "CoinEx"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53307,12 +51464,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "CoWSwapEthFlow",
-   "tags": [
-    "CoW Protocol: CoW Swap Eth Flow",
-    "Cow Protocol (0xba3c)",
-    "Cowswapethflow",
-    "CoW Protocol"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53507,14 +51659,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BTSE: Hot Wallet",
-   "tags": [
-    "BTSE: Hot Wallet",
-    "BTSE 1",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "BTSE"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53618,11 +51763,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Shakepay",
-   "tags": [
-    "Shakepay",
-    "Shakepay 6"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53757,11 +51899,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -53836,11 +51974,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "CoinEx 43",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54080,13 +52214,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 21",
-    "HOT WALLET",
-    "Exchange",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54116,9 +52244,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "CentraSale",
-   "tags": [
-    "CentraSale"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54133,11 +52259,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Deposit Address",
-   "tags": [
-    "Bybit: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54242,11 +52364,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54351,12 +52469,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TriPool",
-   "tags": [
-    "DAI/USDC/USDT Pool",
-    "DeFi",
-    "DEX",
-    "Curve"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54386,11 +52499,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TransparentUpgradeableProxy",
-   "tags": [
-    "Market Maker: 0xbee...000",
-    "StrategyExecutor",
-    "Market Maker"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54554,7 +52663,7 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "lordadams.eth",
+   "label": null,
    "tags": [],
    "expanded": false,
    "truncated": false,
@@ -54690,10 +52799,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "StargatePoolUSDC",
-   "tags": [
-    "Stargate: Pool USDC",
-    "Stargate"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54738,14 +52844,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "WETH9",
-   "tags": [
-    "WETH Token (v2)",
-    "Token Contract",
-    "Wrapped Token",
-    "Wrapped Ether",
-    "WETH9",
-    "Credible token"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54865,11 +52964,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "FTX 2",
-   "tags": [
-    "FTX 2",
-    "Exchange",
-    "FTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -54929,11 +53024,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -55038,10 +53129,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0xc13...1cD",
-   "tags": [
-    "MEV Bot: 0xc13...1cD",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -55101,11 +53189,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -55119,7 +53203,7 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "dkanz.eth",
+   "label": null,
    "tags": [],
    "expanded": false,
    "truncated": false,
@@ -55540,10 +53624,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: DAI",
-    "UniswapV3Pool"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -55678,14 +53759,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Uniswap V3 Positions NFT-V1",
-   "tags": [
-    "Uniswap V3: Positions NFT",
-    "Token Contract",
-    "Frax Finance",
-    "DEX",
-    "NFT",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -55865,14 +53939,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Compound USDC",
-   "tags": [
-    "Compound: USDCv3 Token",
-    "Token Contract",
-    "DeFi",
-    "USDC Comet",
-    "Compound",
-    "Credible token"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -56307,11 +54374,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "BTC Markets 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -56416,9 +54479,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -56492,10 +54553,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "EXMO.me 1",
-   "tags": [
-    "EXMO.me 1"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -56600,9 +54659,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "UniswapV3Pool"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57157,13 +55214,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Blockchain.com: Hot Wallet",
-   "tags": [
-    "Blockchain.com: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "Blockchain.com"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57358,13 +55409,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Roobet: Hot Wallet",
-   "tags": [
-    "Roobet: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Roobet 1",
-    "Roobet"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57394,12 +55439,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 82",
-   "tags": [
-    "HTX 82",
-    "Exchange",
-    "HTX",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57474,11 +55514,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CEX.IO",
-   "tags": [
-    "CEX.IO",
-    "Exchange",
-    "Cex.io"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57508,11 +55544,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57692,11 +55724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57756,11 +55784,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Htx 28",
-   "tags": [
-    "Htx 28",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57790,14 +55814,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin 10",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57812,9 +55829,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57844,11 +55859,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -57983,11 +55994,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Deposit Address",
-   "tags": [
-    "OKX: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58032,11 +56039,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58201,11 +56204,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58280,11 +56279,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58404,11 +56399,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Deposit Address",
-   "tags": [
-    "Bybit: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58453,11 +56444,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase",
-   "tags": [
-    "Coinbase",
-    "Exchange",
-    "Coinbase Prime 1"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58517,11 +56504,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "SideShift: Hot Wallet",
-   "tags": [
-    "SideShift: Hot Wallet",
-    "Exchange",
-    "SideShift"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -58626,11 +56609,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "SquidRouterProxy",
-   "tags": [
-    "Squid Router Proxy",
-    "Router",
-    "Squid"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59020,12 +56999,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance_Deposit_0xcf97",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59220,11 +57194,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59314,11 +57284,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59378,12 +57344,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "EOSSale",
-   "tags": [
-    "EOS: Token Sale",
-    "Token Sale",
-    "EOSSale",
-    "EOS"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59428,11 +57389,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59567,14 +57524,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "WalletSimple",
-   "tags": [
-    "Coinlist pro: Hot Wallet",
-    "Multisig",
-    "HOT WALLET",
-    "Exchange",
-    "CoinList 1",
-    "Coinlist pro"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59603,10 +57553,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Nobitex 3",
-   "tags": [
-    "Nobitex 3"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -59816,14 +57764,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Gemini: Hot Wallet",
-   "tags": [
-    "Gemini: Hot Wallet",
-    "Gemini",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Exchange",
-    "Gemini"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60033,11 +57974,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60082,15 +58019,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "OKX 117",
-    "OKX 37",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60135,12 +58064,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ShapeShift",
-   "tags": [
-    "ShapeShift",
-    "Exchange",
-    "ShapeShift 5",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60275,12 +58199,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "THORChain_Router",
-   "tags": [
-    "THORChain: THORChain Router v4.1.1",
-    "Router",
-    "note_0",
-    "THORChain"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60325,9 +58244,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX",
-   "tags": [
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60342,11 +58259,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60406,9 +58319,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance",
-   "tags": [
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60438,11 +58349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "MoonPay 6",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60787,11 +58694,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60806,11 +58709,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -60825,11 +58724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Binance",
-    "Binance 2"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61024,11 +58919,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61042,10 +58933,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Swapster",
-   "tags": [
-    "Swapster"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61195,11 +59084,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61424,11 +59309,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61473,14 +59354,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Hot Wallet",
-   "tags": [
-    "OKX: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "OKX 34",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61630,11 +59504,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61694,11 +59564,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61728,11 +59594,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 19",
-   "tags": [
-    "HTX 19",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61792,11 +59654,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "TornadoRouter",
-   "tags": [
-    "Tornado.Cash: Router",
-    "Router",
-    "Tornado.Cash"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61811,12 +59669,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ERC1967Proxy",
-   "tags": [
-    "KuCoin: ERC-20 Batch Transfer",
-    "Exchange",
-    "KuCoin 26",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61831,11 +59684,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61850,11 +59699,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX: Deposit Address",
-   "tags": [
-    "OKX: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -61884,14 +59729,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Yunbi: Hot Wallet",
-   "tags": [
-    "Yunbi: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Yunbi 1",
-    "note_0",
-    "Yunbi"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62026,11 +59864,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62090,11 +59924,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62394,11 +60224,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitfinex: Deposit Address",
-   "tags": [
-    "Bitfinex: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62638,12 +60464,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "stZeta StableSwap",
-   "tags": [
-    "Lido: Curve Liquidity Farming Pool Contract",
-    "ETH/stETH Pool",
-    "Liquidity Pool",
-    "Lido"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62688,11 +60509,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62766,7 +60583,7 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "poma.eth",
+   "label": null,
    "tags": [],
    "expanded": true,
    "truncated": false,
@@ -62946,11 +60763,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "ChangeNOW: Hot Wallet 3",
-   "tags": [
-    "ChangeNOW: Hot Wallet 3",
-    "ChangeNOW"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -62980,13 +60794,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Gitcoin Grants: Tornado.cash",
-   "tags": [
-    "Gitcoin Grants: Tornado.cash",
-    "OFAC Sanctions Lists",
-    "Tornado.Cash",
-    "SANCTIONED",
-    "Gitcoin Grants"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63091,11 +60899,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63140,14 +60944,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase 3",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63222,12 +61019,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Bitget Wallet: Swap Router v1.1.0",
-   "tags": [
-    "Bitget Wallet: Swap Router v1.1.0",
-    "Router",
-    "Swap Router",
-    "Bitget Wallet"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63362,14 +61154,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "BaseRegistrarImplementation",
-   "tags": [
-    "Exchange Proxy",
-    "0x Protocol",
-    "DEX",
-    "BaseRegistrarImplementation",
-    "ZeroEx",
-    "0x"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63414,10 +61199,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MainnetSettler",
-   "tags": [
-    "0x Settler (Taker) v1.10",
-    "Mainnetsettler"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63537,14 +61319,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "DEPOSIT ADDRESS",
-    "HOT WALLET",
-    "Exchange",
-    "Binance 16",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63739,12 +61514,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniswapV3Pool",
-   "tags": [
-    "Uniswap V3: USDC 4",
-    "Liquidity Pool",
-    "UniswapV3Pool",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -63834,10 +61604,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0xe08...7A7",
-   "tags": [
-    "MEV Bot: 0xe08...7A7",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64017,11 +61784,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Binance",
-    "Binance 12"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64576,13 +62339,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Gopax:  WBTC Merchant Deposit Address",
-   "tags": [
-    "Gopax:  WBTC Merchant Deposit Address",
-    "DEPOSIT ADDRESS",
-    "WBTC Merchant",
-    "Exchange",
-    "Gopax"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64641,11 +62398,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Alameda Research:4938(related_level_1)",
-   "tags": [
-    "Alameda Research:4938(related_level_1)",
-    "Alameda Research"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64660,9 +62414,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX",
-   "tags": [
-    "OKX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64677,11 +62429,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Netcoins 2",
-   "tags": [
-    "Netcoins 2",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -64996,13 +62744,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinSpot: Hot Wallet",
-   "tags": [
-    "CoinSpot: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "CoinSpot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65212,13 +62954,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "SwapRouter",
-   "tags": [
-    "Uniswap V3: Swap Router",
-    "Router 1",
-    "Router",
-    "DEX",
-    "Uniswap V3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65248,13 +62984,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "Kucoin 7",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65434,11 +63164,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65648,11 +63374,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX Deposit",
-   "tags": [
-    "OKX Deposit",
-    "DEPOSIT ADDRESS",
-    "OKX Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65742,11 +63464,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -65926,11 +63644,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66095,11 +63809,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Aeroswap 5",
-   "tags": [
-    "Aeroswap 5",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66189,11 +63899,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66238,11 +63944,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "MEXC Gas Supplier 3",
-    "MEXC 19"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66377,13 +64079,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "OKX 33",
-   "tags": [
-    "OKX 33",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "OKX",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66412,11 +64108,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "BC.GAME: Hot Wallet 4",
-   "tags": [
-    "BC.GAME: Hot Wallet 4",
-    "BC.Game"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66581,11 +64274,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66644,12 +64333,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Ethermine",
-   "tags": [
-    "Ethermine",
-    "Mining",
-    "Miner"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66709,10 +64394,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Kuna.io",
-   "tags": [
-    "Kuna.io",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -66937,14 +64619,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Coinbase Exchange: Hot Wallet",
-   "tags": [
-    "Coinbase Exchange: Hot Wallet",
-    "Coinbase 6",
-    "DEPOSIT ADDRESS",
-    "Fiat Gateway",
-    "HOT WALLET",
-    "Coinbase Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67049,13 +64724,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ChangeNOW: Hot Wallet 4",
-   "tags": [
-    "ChangeNOW: Hot Wallet 4",
-    "ChangeNOW 16",
-    "Exchange",
-    "note_0",
-    "ChangeNOW"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67235,11 +64904,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin 11",
-   "tags": [
-    "KuCoin 11",
-    "Exchange",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67254,10 +64919,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Beacon Depositor",
-   "tags": [
-    "Beacon Depositor",
-    "Beacon Depositor"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67482,11 +65144,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67756,11 +65414,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ButterRouterV3",
-   "tags": [
-    "Butter Network: Router V3",
-    "Router",
-    "Butter Network"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67775,9 +65429,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "ButterRouterV31",
-   "tags": [
-    "Swap Router v3.1"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67792,11 +65444,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -67826,11 +65474,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68040,11 +65684,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BitForex 4",
-   "tags": [
-    "BitForex 4",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68059,13 +65699,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ShapeShift: Hot Wallet",
-   "tags": [
-    "ShapeShift: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "ShapeShift"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68095,12 +65729,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 4",
-   "tags": [
-    "HTX 4",
-    "DEPOSIT ADDRESS",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68130,12 +65759,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "UniversalRouter",
-   "tags": [
-    "Universal Router",
-    "Router",
-    "DEX",
-    "Uniswap"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68165,9 +65789,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitget",
-   "tags": [
-    "Bitget"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68182,11 +65804,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "BingX 39",
-   "tags": [
-    "BingX 39",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68381,11 +65999,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Router",
-   "tags": [
-    "MEV Bot: 0xeff6...167",
-    "StrategyExecutor",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68520,11 +66134,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX 23",
-   "tags": [
-    "HTX 23",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68734,13 +66344,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "CoinSpot: Hot Wallet",
-   "tags": [
-    "CoinSpot: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "note_0",
-    "CoinSpot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -68830,13 +66434,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "KuCoin: Hot Wallet",
-   "tags": [
-    "KuCoin: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "KuCoin 9",
-    "KuCoin"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69000,12 +66598,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "Compromised: 0xf22...bbd",
-   "tags": [
-    "Compromised: 0xf22...bbd",
-    "note_0",
-    "Compromised"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69020,11 +66614,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69174,10 +66764,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "1inch: Aggregation Executor 2",
-   "tags": [
-    "1inch: Aggregation Executor 2",
-    "1inch"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69267,11 +66854,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitpanda 3",
-   "tags": [
-    "Bitpanda 3",
-    "Exchange",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69301,10 +66884,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0xf35\u202694d",
-   "tags": [
-    "MEV Bot: 0xf35\u202694d",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69424,11 +67004,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bitfinex: Deposit Address",
-   "tags": [
-    "Bitfinex: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Bitfinex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69863,12 +67439,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Cryptomus: Hot Wallet",
-   "tags": [
-    "Cryptomus: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Cryptomus"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69913,11 +67484,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "ByBit Deposit",
-   "tags": [
-    "ByBit Deposit",
-    "DEPOSIT ADDRESS",
-    "ByBit Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -69947,11 +67514,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Stake.com 7",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70026,10 +67589,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Yobit.net",
-   "tags": [
-    "Yobit.net",
-    "Exchange"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70044,12 +67604,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Vault",
-   "tags": [
-    "Chainflip 1",
-    "Chainflip",
-    "DEX",
-    "Vault"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70094,13 +67649,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Hot Wallet",
-   "tags": [
-    "Binance: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Binance US 3",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70355,13 +67904,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bibox: Hot Wallet",
-   "tags": [
-    "Bibox: Hot Wallet",
-    "Bibox",
-    "HOT WALLET",
-    "Exchange",
-    "Bibox"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70451,12 +67994,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "HTX:Old Address 16",
-   "tags": [
-    "HTX:Old Address 16",
-    "Old Contract",
-    "Exchange",
-    "HTX"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70486,11 +68024,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bilaxy 1",
-   "tags": [
-    "Bilaxy 1",
-    "Exchange",
-    "Bilaxy"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70670,11 +68204,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance: Deposit Address",
-   "tags": [
-    "Binance: Deposit Address",
-    "DEPOSIT ADDRESS",
-    "Binance"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70899,13 +68429,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bybit: Hot Wallet",
-   "tags": [
-    "Bybit: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Bybit 5",
-    "Bybit"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -70920,11 +68444,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71118,11 +68638,8 @@
    "isContract": false,
    "hub": false,
    "hubReason": null,
-   "label": "squidgle.eth",
-   "tags": [
-    "Farcaster",
-    "squidgle.eth"
-   ],
+   "label": null,
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71182,10 +68699,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "BridgersSwap",
-   "tags": [
-    "Bridgers: Bridgers Swap1.1 (BRIDGERSSWAP)",
-    "Bridgers"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71365,12 +68879,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "Splitter",
-   "tags": [
-    "Splitter",
-    "Exchange",
-    "Kraken",
-    "Kraken 5"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71610,11 +69119,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Exchange",
-   "tags": [
-    "Exchange",
-    "Aeroswap 2",
-    "note_0"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71719,12 +69224,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Bittrex: Hot Wallet",
-   "tags": [
-    "Bittrex: Hot Wallet",
-    "HOT WALLET",
-    "Exchange",
-    "Bittrex"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71784,11 +69284,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "MEV Bot: 0xfbe\u2026737",
-   "tags": [
-    "MEV Bot: 0xfbe\u2026737",
-    "StrategyExecutor",
-    "MEV Bot"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -71848,11 +69344,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Binance Deposit",
-   "tags": [
-    "Binance Deposit",
-    "DEPOSIT ADDRESS",
-    "Binance Dep"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -72032,10 +69524,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "CrossProxy",
-   "tags": [
-    "CrossProxy",
-    "Cross Delegate"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -72740,9 +70229,7 @@
    "hub": true,
    "hubReason": "contract",
    "label": "OnchainSwapV3",
-   "tags": [
-    "OnchainSwapV3"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,
@@ -72862,12 +70349,7 @@
    "hub": true,
    "hubReason": "exchange-label",
    "label": "Nexo 2",
-   "tags": [
-    "Nexo 2",
-    "Exchange",
-    "Loans",
-    "Nexo"
-   ],
+   "tags": [],
    "expanded": false,
    "truncated": false,
    "txCount": null,

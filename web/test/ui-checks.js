@@ -364,6 +364,45 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
       const small = [F.amount(snapshot.meta.rules.minEth, 'ETH'), F.amount(snapshot.meta.rules.minStable, 'USDT'), F.amount(60123.456, 'ETH'), F.usd(0.4)];
       check('real: amounts at the thresholds and at size read plainly', JSON.stringify(small) === JSON.stringify(['0.05 ETH', '100 USDT', '60,123.46 ETH', 'under $1']), small);
     });
+    await step('real: no third-party tags and no accusation words in what is shown', async () => {
+      // the label policy (SNAPSHOT_FORMAT.md): the file itself, then what a few results draw from it
+      const RULE3 = ['launder', 'compromis', 'hack', 'exploit', 'scam', 'phish', 'stolen', 'theft', 'thief', 'heist', 'drain', 'fraud', 'attacker', 'rug', 'sanction', 'ofac', 'blocked'];
+      const ownWords = new Set(['sanction', 'ofac', 'blocked']); // the page's own text says "sanctions list" and "OFAC"
+      const hubLabels = new Set(snapshot.addresses.filter((a) => a.hub && a.label).map((a) => a.label));
+      check('real: the snapshot file has no tags, and a label only on hubs', snapshot.addresses.every((a) => Array.isArray(a.tags) && a.tags.length === 0 && (a.label === null || a.hub)), '');
+      check('real: no label in the file contains a word of the policy or ends with .eth', snapshot.addresses.every((a) => a.label === null || (!RULE3.some((w) => a.label.toLowerCase().includes(w)) && !a.label.toLowerCase().trim().endsWith('.eth'))), '');
+      const deg = new Map();
+      for (const f of snapshot.flows) { deg.set(f.from, (deg.get(f.from) ?? 0) + 1); deg.set(f.to, (deg.get(f.to) ?? 0) + 1); }
+      const picks = [
+        snapshot.addresses.find((a) => a.hop === 2 && !a.hub && !a.flagged && deg.get(a.hash) > 2),
+        snapshot.addresses.find((a) => a.hop === 1 && !a.hub && !a.flagged && deg.get(a.hash) > 2),
+        snapshot.addresses.find((a) => a.flagged && deg.get(a.hash) > 2),
+        snapshot.addresses.find((a) => a.hub && !a.flagged && deg.get(a.hash) > 3),
+      ].filter(Boolean);
+      const seen = { pages: 0, names: [], hits: [] };
+      for (const a of picks) {
+        const r = await search(a.hash);
+        const nb = $('#results .result-head [data-neighbours]');
+        if (nb) { nb.click(); await waitFor(() => $('#neighbours .nbr[data-hash]')?.dataset.hash === a.hash, { what: `neighbours of ${a.hash}` }); }
+        const page = document.body.innerText.toLowerCase().replaceAll('hackathon', ''); // the page's own footer says "hackathon entry"
+        for (const w of RULE3) if (!ownWords.has(w) && page.includes(w)) seen.hits.push(`${w} in page for ${a.hash.slice(0, 10)}`);
+        for (const el of $$('.name, .data-label, .path-target-label, .suggestion-label')) {
+          const t = el.textContent.trim();
+          seen.names.push(t);
+          if (RULE3.some((w) => t.toLowerCase().includes(w)) || t.toLowerCase().endsWith('.eth')) seen.hits.push(`name "${t}"`);
+        }
+        seen.pages++;
+        if (r.status === 'invalid') seen.hits.push(`search failed for ${a.hash}`);
+      }
+      facts.noAccusations = { pages: seen.pages, nameElements: seen.names.length };
+      check(`real: ${seen.pages} results (a hop-2 and a hop-1 address, a flagged one, a hub), with their neighbours panels, contain no word of the policy that comes from data`, seen.pages >= 3 && seen.hits.length === 0, seen.hits.slice(0, 5).join(' | '));
+      check('real: every name shown in those results is a hub name from the file', seen.names.every((n) => hubLabels.has(n)), seen.names.filter((n) => !hubLabels.has(n)).slice(0, 5).join(' | '));
+      const plain = picks.filter((a) => !a.hub && !a.flagged);
+      for (const a of plain) {
+        await search(a.hash);
+        check(`real: the non-hub address ${a.hash.slice(0, 10)} is drawn without a name`, !$('#results .path .station[data-kind="start"] .name'), '');
+      }
+    });
     await realGraphChecks({ check, step, facts });
     return { checks, facts };
   }
@@ -458,8 +497,22 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     check('a flagged address says it is on the list', fl.notices.includes('flagged'), fl.notices);
     const hub = await search(expected.hubs.HUB_A);
     check('a hub says it is a hub', hub.notices.includes('hub'), hub.notices);
+    // label policy: the source data names non-hubs and tags many addresses; the page shows none of it, but still names a hub
+    const srcNames = [...new Set(snapshot.addresses.filter((a) => a.label && !a.hub).map((a) => a.label))];
+    const srcTags = [...new Set(snapshot.addresses.flatMap((a) => a.tags ?? []))];
+    const plain = await search(P.P9);
+    $('#results .result-head [data-neighbours]').click();
+    await waitFor(() => $('#neighbours .nbr[data-hash]')?.dataset.hash === P.P9, { what: 'neighbours of P9' });
+    const shown = document.body.innerText + ' ' + document.body.textContent;
+    check('label policy: the source data has non-hub names and tags (so the next check means something)', srcNames.includes('planted P9') && srcTags.includes('synthetic-planted') && srcTags.includes('OFAC (synthetic)'), `${srcNames.length} names, ${srcTags.length} tags`);
+    check('label policy: an address whose source data has a label but is not a hub shows no name anywhere: not in its result, its path, or its neighbours', plain.status === 'paths' && !$('#results .name') && !$('#neighbours .name') && !srcNames.some((n) => shown.includes(n)) && !srcTags.some((t) => shown.includes(t)), srcNames.filter((n) => shown.includes(n)).join());
+    const hubRes = await search(expected.hubs.HUB_A);
+    const hubSrc = snapshot.addresses.find((a) => a.hash === expected.hubs.HUB_A);
+    check('label policy: a hub still shows its exchange name', !!hubSrc.label && $('#results .station[data-kind="start"] .name')?.textContent === hubSrc.label && hubRes.notices.includes('hub'), hubSrc.label);
+    const byHubLabel = await search('synthetic exchange 1 hot');
+    check('a hub name that matches one address searches that address', byHubLabel.status !== 'invalid' && byHubLabel.notices.includes('hub') && $('#q').value === expected.hubs.HUB_A, byHubLabel.status);
     const byLabel = await search('planted P9');
-    check('a label that matches one address searches that address', byLabel.paths[0]?.nodes[0] === P.P9, byLabel.status);
+    check('the source name of a non-hub is not stored: it matches nothing and is treated as text, not as an address', byLabel.status === 'invalid' && !byLabel.paths.length, byLabel.status);
   });
 
   await step('how this was answered', async () => {

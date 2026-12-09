@@ -202,5 +202,40 @@ class Hubs(unittest.TestCase):
         self.assertIsNone(L.hub_decision(None, None))
 
 
+class PublicLabel(unittest.TestCase):
+    def test_hub_ordinary_label_kept(self):
+        self.assertEqual(L.public_label("Binance: Deposit Address", True), "Binance: Deposit Address")
+        self.assertEqual(L.public_label("UniswapV3Pool", True), "UniswapV3Pool")
+
+    def test_non_hub_label_dropped(self):
+        self.assertIsNone(L.public_label("Binance: Deposit Address", False))
+        self.assertIsNone(L.public_label("skywinder.eth", False))
+        self.assertIsNone(L.public_label("Binance 14", None))
+
+    def test_each_blocked_word_dropped_for_hubs(self):
+        for w in L.LABEL_BLOCKLIST:
+            self.assertIsNone(L.public_label(f"Big {w.upper()} thing", True), w)
+        self.assertEqual(len(L.LABEL_BLOCKLIST), 17)
+
+    def test_ens_name_dropped_for_hubs(self):
+        self.assertIsNone(L.public_label("vitalik.eth", True))
+        self.assertIsNone(L.public_label("Vitalik.ETH", True))
+        self.assertEqual(L.public_label("ethereum.eth.limo", True), "ethereum.eth.limo")
+
+    def test_empty_and_null(self):
+        for v in ("", "   ", None, 42):
+            self.assertIsNone(L.public_label(v, True))
+            self.assertIsNone(L.public_label(v, False))
+
+    def test_shared_cases(self):
+        import json, os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "test-data", "label-policy-cases.json")
+        with open(path, encoding="utf-8") as f:
+            cases = json.load(f)
+        self.assertGreaterEqual(len(cases), 30)
+        for c in cases:
+            self.assertEqual(L.public_label(c["label"], c["hub"]), c["expected"], c["why"])
+
+
 if __name__ == "__main__":
     unittest.main()

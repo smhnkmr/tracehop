@@ -4,6 +4,7 @@
 
 import * as Q from './queries.js';
 import { shapePath } from './flow-time.js';
+import { publicLabel } from './label-policy.js';
 
 const HASH_RE = /^0x[0-9a-f]{40}$/;
 const DIRECTIONS = ['either', 'sent', 'received'];
@@ -76,7 +77,7 @@ export class GraphStore {
       if (seen.has(hash)) { warnings.push(`duplicate address ${hash} (kept the first)`); continue; }
       seen.set(hash, {
         hash, flagged: !!a.flagged, hop: a.hop ?? null, control: !!a.control, isContract: a.isContract ?? null,
-        hub: !!a.hub, hubReason: a.hubReason ?? null, label: a.label ?? null, tags: Array.isArray(a.tags) ? a.tags.map(String) : [],
+        hub: !!a.hub, hubReason: a.hubReason ?? null, label: publicLabel(a.label, !!a.hub), tags: [], // label policy: no tags, names only for hubs
         expanded: !!a.expanded, truncated: !!a.truncated, txCount: a.txCount ?? null, tokenTransferCount: a.tokenTransferCount ?? null,
         labels: Q.roleLabels(a),
       });
@@ -269,16 +270,15 @@ function checkLivePayload(payload) {
   if (!at) throw new InputError('live payload needs a fetch time (at)');
   const hash = (h) => { const x = normalizeHash(h); if (!x) throw new InputError(`invalid address in live payload: ${String(h).slice(0, 50)}`); return x; };
   const str = (v) => (v === null || v === undefined ? null : String(v));
-  const tags = (v) => (Array.isArray(v) ? v.map(String) : []);
   const centers = payload.centers.map((c) => ({
-    hash: hash(c.hash), profiled: !!c.profiled, isContract: c.isContract ?? null, label: str(c.label), tags: tags(c.tags),
+    hash: hash(c.hash), profiled: !!c.profiled, isContract: c.isContract ?? null, label: publicLabel(str(c.label), !!c.hub), tags: [], // label policy: the hub decision was made earlier, from the live names and tags
     txCount: Number.isFinite(c.txCount) ? c.txCount : null, tokenTransferCount: Number.isFinite(c.tokenTransferCount) ? c.tokenTransferCount : null,
     hub: !!c.hub, hubReason: str(c.hubReason), expanded: !!c.expanded, truncated: !!c.truncated,
   }));
   const centerSet = new Set(centers.map((c) => c.hash));
   const nodes = payload.nodes.map((n) => {
     const hub = !!n.hub;
-    return { hash: hash(n.hash), isContract: n.isContract ?? null, label: str(n.label), tags: tags(n.tags), hub, hubReason: str(n.hubReason), labels: Q.roleLabels({ flagged: false, hub }) };
+    return { hash: hash(n.hash), isContract: n.isContract ?? null, label: publicLabel(str(n.label), hub), tags: [], hub, hubReason: str(n.hubReason), labels: Q.roleLabels({ flagged: false, hub }) };
   }).filter((n) => !centerSet.has(n.hash));
   const flows = payload.flows.map((f) => {
     const from = hash(f.from), to = hash(f.to);

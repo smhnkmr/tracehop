@@ -39,7 +39,8 @@ All timestamps are ISO 8601 in UTC, for example `2026-11-08T03:28:23Z`.
 `{address, decimals}`), `topCounterparties` (15), `hubTransferThreshold` (2000),
 `rounds` (2), `maxHop1Expansions` (600), `pageSize` (50), `ethOrder`
 ("largest-first"), `tokenOrder` ("newest-first"), `ethPagesSeed` (10),
-`ethPagesOther` (4), `tokenPagesSeed` (6), `tokenPagesOther` (2).
+`ethPagesOther` (4), `tokenPagesSeed` (6), `tokenPagesOther` (2), `labelPolicy` (a sentence stating the label and tag rule
+above; `limitations` repeats it in one plain sentence).
 
 ETH transfers are read largest first, stopping at the dust threshold or the page
 cap. Stablecoin transfers are read newest first up to the page cap, per token.
@@ -55,8 +56,8 @@ cap. Stablecoin transfers are read newest first up to the page cap, per token.
 | `isContract` | boolean or null | `null` when the profile was not fetched |
 | `hub` | boolean | High-traffic address that paths must not pass through |
 | `hubReason` | string or null | `"contract"`, `"exchange-label"`, `"high-activity"` or `null` |
-| `label` | string or null | Best available name from Blockscout |
-| `tags` | string[] | Blockscout tag names, may be empty |
+| `label` | string or null | Name from Blockscout, kept only for hubs (`hub` is true), where it explains why paths skip the address. `null` for every other address, and for a hub whose name contains launder, compromis, hack, exploit, scam, phish, stolen, theft, thief, heist, drain, fraud, attacker, rug, sanction, ofac or blocked (any case), or ends with `.eth` |
+| `tags` | string[] | Always `[]`: explorer tags are not stored |
 | `expanded` | boolean | The crawler fetched this address's transfers |
 | `truncated` | boolean | The address had more transfers than the crawler read |
 | `txCount` | number or null | Blockscout transaction count |

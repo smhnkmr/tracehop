@@ -133,6 +133,12 @@ export async function runLiveChecks({ apiBase }) {
     check('failed, self, contract-creation, dust, spam-token and under-100 stablecoin transfers added no address', absent.length === 0, absent);
     const fl = await q('MATCH ()-[s:SENT]->() WHERE s.id IN $ids RETURN s.id AS id, s.amount AS amount, s.count AS count, s.live AS live', { ids: Object.keys(e.flows) });
     check('the flows in Relate have the amounts and counts the crawler would compute', fl.length === 4 && fl.every((f) => f.live && Math.abs(f.amount - e.flows[f.id].amount) < 1e-9 && f.count === e.flows[f.id].count), fl);
+    // label policy: the fixture API served names and tags for these; neither the graph nor the page keeps them
+    const hid = [];
+    for (const h of e.hiddenFor) hid.push((await q('MATCH (a:Address {hash: $h}) RETURN a.tags AS tags, a.label AS label', { h }))[0]);
+    check('label policy: the looked-up address and two counterparties were served a name and tags (LAUNDERING, a personal name, an ENS name), and Relate stores an empty tags list and a null label for each', hid.length === 3 && hid.every((r) => r && eq(r.tags, []) && r.label === null), hid);
+    const everything = document.body.innerText + ' ' + document.body.textContent;
+    check('label policy: none of those names or tags is anywhere in the page after the lookup', e.hiddenText.every((t) => !everything.includes(t)), e.hiddenText.filter((t) => everything.includes(t)));
   });
 
   // ---------------------------------------------------------------- the rest of the page, on the enlarged graph
@@ -146,6 +152,8 @@ export async function runLiveChecks({ apiBase }) {
     check('Neighbours lists the live counterparties, with live marks on the new ones and on every flow',
       cps.length === 3 && cps.includes(fx.P1) && $$('#neighbours .cp-flows li[data-live="added"]').length === 4 && $$('#neighbours .cp-flows li').length === 4
       && $$('#neighbours .tag-live').length === 3 && /Added by live lookup at/.test($('#neighbours').textContent), cps);
+    const nbText = document.body.innerText + ' ' + document.body.textContent;
+    check('label policy: the Neighbours list of the looked-up address shows no name and no tag of what the fixture API served', e.hiddenText.every((t) => !nbText.includes(t)) && $$('#neighbours .name').length === 0, e.hiddenText.filter((t) => nbText.includes(t)));
     check('nothing else is marked live: the snapshot addresses on the path carry no live mark', !!stations.mid && !('live' in stations.mid) && !('live' in stations.end) && stations.start.live === 'read' && $$('[data-live="null"]').length === 0, stations);
     const before = $('#results').dataset.run;
     $('[data-example="one-hop"]').click();

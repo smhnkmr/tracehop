@@ -19,6 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as L from '../src/live-logic.js';
+import { publicLabel } from '../src/label-policy.js';
 import { BlockscoutClient, LiveError, readAddress, maxRequestsPerAddress } from '../src/live-lookup.js';
 
 const web = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -409,7 +410,8 @@ await step('cache replay', async () => {
     if ((read.hubReason ?? null) !== (a.hubReason ?? null)) meta.hubWrong.push(`${a.hash} ${read.hubReason} vs ${a.hubReason}`);
     if (read.result.truncated !== a.truncated) meta.truncWrong.push(a.hash);
     const s = L.profileSummary(read.profile);
-    if (!a.control && (s.label !== a.label || !same(s.tags, a.tags) || s.isContract !== a.isContract)) meta.labelWrong.push(a.hash);
+    // the snapshot stores the label policy's view of the profile: no tags, a name only for hubs
+    if (!a.control && (publicLabel(s.label, a.hub) !== a.label || a.tags.length !== 0 || s.isContract !== a.isContract)) meta.labelWrong.push(a.hash);
     if (read.counters && (Number(read.counters.transactions_count) !== a.txCount || Number(read.counters.token_transfers_count) !== a.tokenTransferCount)) meta.countWrong.push(a.hash);
     for (const f of read.result.flows.values()) {
       (jsIds.get(f.id) ?? jsIds.set(f.id, []).get(f.id)).push(f);
@@ -428,7 +430,7 @@ await step('cache replay', async () => {
   const bothBad = both.filter((f) => { const js = jsIds.get(f.id) ?? []; return !js.length || js.reduce((m, x) => L.mergeFlow(m, x), null).count !== f.count; });
   const secs = ((performance.now() - t0) / 1000).toFixed(1);
   record(`cache replay: all ${calls} URLs that readAddress asked for were URLs the crawler fetched (${expanded.length} expanded addresses, ${secs} s)`, missing.length === 0, missing.slice(0, 3).join(' | '));
-  record('cache replay: hub decision, truncation, profile label/tags and counters match the snapshot for every expanded address',
+  record('cache replay: hub decision, truncation, profile label (after the label policy), empty tags and counters match the snapshot for every expanded address',
     !meta.hubWrong.length && !meta.truncWrong.length && !meta.labelWrong.length && !meta.countWrong.length,
     JSON.stringify({ hub: meta.hubWrong.slice(0, 3), truncated: meta.truncWrong.slice(0, 3), label: meta.labelWrong.slice(0, 3), counts: meta.countWrong.slice(0, 3) }));
   record(`cache replay: every flow the JS kept is in the snapshot (${cmp.exact} identical, ${cmp.mergedFromOtherSide} where the other end's read saw more transfers, ${cmp.sameCountOtherView} same count from the other end)`,

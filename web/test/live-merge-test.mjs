@@ -61,7 +61,10 @@ await step('NEW1', async () => {
   record('NEW1: failed, self, creation, dust, spam-token and under-100 stablecoin transfers left nothing behind', absent.length === 0, absent.join());
   const a = store.findAddress(e.hash).address;
   record('NEW1: the address is expanded, truncated (USDT cap hit), live, read live, an ordinary address', a.expanded && a.truncated && a.live && a.liveLookedUp && a.liveAdded && !a.hub && a.txCount === 40 && a.tokenTransferCount === 12, JSON.stringify(a));
-  record('NEW1: counterparty labels from the from/to objects (name, then ENS)', store.findAddress(Object.keys(e.labels)[0]).address.label === Object.values(e.labels)[0] && store.findAddress(Object.keys(e.labels)[1]).address.label === Object.values(e.labels)[1]);
+  const hiddenRows = e.hiddenFor.map((h) => q('MATCH (a:Address {hash: $h}) RETURN a.tags AS tags, a.label AS label', { h })[0]);
+  record('NEW1: the looked-up address and its counterparties store no tags and no non-hub name, although the fixture API served them (label policy)', hiddenRows.length === 3 && hiddenRows.every((r) => r && eq(r.tags, []) && r.label === null), JSON.stringify(hiddenRows));
+  const dump = JSON.stringify(q('MATCH (a:Address) RETURN a {.*} AS a'));
+  record('NEW1: none of the served names or tags is anywhere in the graph', e.hiddenText.every((t) => !dump.includes(t)), e.hiddenText.filter((t) => dump.includes(t)).join());
   const r = store.pathsToFlagged(e.hash, { direction: 'either', maxHops: 4, k: 3 });
   record('NEW1: path found, 2 hops, NEW1 > P1 > F1', r.paths.length === 1 && eq(nodes(r), e.path), JSON.stringify(nodes(r)));
   const r2 = store.pathsToFlagged(e.hash, { direction: 'sent', maxHops: 4, k: 3 });
@@ -118,11 +121,15 @@ await step('NEW2 and one step further', async () => {
   const hub = store.findAddress(e.hubCandidate).address;
   record('NEW2: the very active candidate is now a :Hub, looked up but not expanded', hub.hub && hub.hubReason === 'high-activity' && !hub.expanded && hub.liveLookedUp, JSON.stringify(hub));
   const r = store.pathsToFlagged(e.hash, { direction: 'either', maxHops: 4, k: 3 });
+  const hubNames = e.notCandidates.slice(0, 2).map((h) => store.findAddress(h).address);
+  record('NEW2: a hub counterparty keeps its name (an exchange label, a contract name) and stores no tags', hubNames[0].label === 'FixtureRouter' && hubNames[1].label === 'Kraken Deposit 7' && hubNames.every((a) => a.hub && eq(a.tags, [])), JSON.stringify(hubNames.map((a) => [a.label, a.hubReason])));
   record('NEW2: after one step further, a 3-hop path NEW2 > N2b > P1 > F1', eq(nodes(r), e.path), JSON.stringify(nodes(r)));
   record('NEW2: one step further added its candidates\' new counterparties', e.addedByFurther.every((h) => store.findAddress(h).found) && m.nodesCreated === e.addedByFurther.length);
 });
 
 await step('whole graph', async () => {
+  const policyBreaks = q('MATCH (a:Address) WHERE size(a.tags) > 0 OR (a.label IS NOT NULL AND NOT a.hub) RETURN count(a) AS n')[0].n;
+  record('no address in the enlarged graph has a tag or a non-hub name', policyBreaks === 0, policyBreaks);
   record('every address in the enlarged graph has exactly the role labels its properties call for', roleMismatches() === 0);
   // Dump the graph and compare the engine's path search with the reference BFS.
   const addresses = q(`MATCH (a:Address) RETURN a {.hash, .flagged, .hub} AS a`).map((r) => r.a);

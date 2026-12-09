@@ -1,13 +1,19 @@
 # The Relate store
 
 `data/tracehop.rl` is a persistent [Relate](https://relatedb.ai) database in one file
-(about 8.5 MB). It holds the same graph the Tracehop web page loads into Relate's in-memory
+(about 8.4 MB). It holds the same graph the Tracehop web page loads into Relate's in-memory
 store in the browser, built from the same `data/snapshot.json`: 4,686 `:Address` nodes and
 7,320 `:SENT` relationships. Each address has the label `:Address` plus exactly one of
 `:Flagged` (on the sanctions list), `:Hub` (high-traffic address that paths may not pass
 through) or `:Transit` (everything else). A flagged hub has both `:Flagged` and `:Hub`.
 Property names and values, the uniqueness constraint on `Address.hash` and the whole-second
 UTC timestamps are the same as on the page; see `../SNAPSHOT_FORMAT.md`.
+
+Label policy: every address's `tags` list is empty, and `label` is set only on hubs (and
+never on a hub whose name reads as an accusation or ends in `.eth`); other third-party names
+and tags from the explorer are not stored. Hub status was decided before this and is unchanged.
+You can check it in the store: `MATCH (a:Address) WHERE size(a.tags) > 0 OR (a.label IS NOT NULL AND NOT a.hub) RETURN count(a)`
+returns 0.
 
 One thing is added: a single `(:Snapshot)` node with the snapshot's `meta` (crawl time,
 sanctions list date and URL, ETH price, counts). The page keeps those in JavaScript, not in
@@ -71,78 +77,112 @@ relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Flagged)-[
 
 ### 3. The largest flows into sanctioned addresses
 
+Only the sanctioned (receiving) address is returned, not the sender.
+
 ```python
 import relate
 conn = relate.connect("data/tracehop.rl", read_only=True)
-for row in conn.execute("MATCH (x)-[s:SENT]->(f:Flagged) RETURN x.hash AS sender, f.hash AS sanctioned, s.asset AS asset, s.amount AS amount, s.usd AS usd ORDER BY s.usd DESC LIMIT 5"):
+for row in conn.execute("MATCH (x)-[s:SENT]->(f:Flagged) RETURN f.hash AS sanctioned, s.asset AS asset, s.amount AS amount, s.usd AS usd ORDER BY s.usd DESC LIMIT 5"):
     print(dict(row))
 ```
 
 ```
-relate --database data/tracehop.rl --read-only --mode table "MATCH (x)-[s:SENT]->(f:Flagged) RETURN x.hash AS sender, f.hash AS sanctioned, s.asset AS asset, s.amount AS amount, s.usd AS usd ORDER BY s.usd DESC LIMIT 5"
+relate --database data/tracehop.rl --read-only --mode table "MATCH (x)-[s:SENT]->(f:Flagged) RETURN f.hash AS sanctioned, s.asset AS asset, s.amount AS amount, s.usd AS usd ORDER BY s.usd DESC LIMIT 5"
 ```
 
-| sender | sanctioned | asset | amount | usd |
-|---|---|---|---|---|
-| 0x098b716b8aaf21512996dc57eb0615e2383e2f96 | 0x35fb6f6db4fb05e6a4ce86f2c93691425626d4b1 | ETH | 33568.152 | 48102490.45 |
-| 0x098b716b8aaf21512996dc57eb0615e2383e2f96 | 0xf7b31119c2682c88d88d455dbb9d5932c65cf1be | ETH | 25127.5192 | 36007232.46 |
-| 0x098b716b8aaf21512996dc57eb0615e2383e2f96 | 0x3e37627deaa754090fbfbb8bd226c1ce66d255e9 | ETH | 23528.8 | 33716299.82 |
-| 0x098b716b8aaf21512996dc57eb0615e2383e2f96 | 0x53b6936513e738f44fb50d2b9476730c0ab3bfc1 | ETH | 21629.48215 | 30994615.33 |
-| 0x18b0093664d1eb4b4f795f42053b038bfee89634 | 0xbb69e01921b17cd22080968bcc96ba6115da6062 | USDT | 27104962.641828 | 27104962.64 |
+| sanctioned | asset | amount | usd |
+|---|---|---|---|
+| 0x35fb6f6db4fb05e6a4ce86f2c93691425626d4b1 | ETH | 33568.152 | 48102490.45 |
+| 0xf7b31119c2682c88d88d455dbb9d5932c65cf1be | ETH | 25127.5192 | 36007232.46 |
+| 0x3e37627deaa754090fbfbb8bd226c1ce66d255e9 | ETH | 23528.8 | 33716299.82 |
+| 0x53b6936513e738f44fb50d2b9476730c0ab3bfc1 | ETH | 21629.48215 | 30994615.33 |
+| 0xbb69e01921b17cd22080968bcc96ba6115da6062 | USDT | 27104962.641828 | 27104962.64 |
 
-`usd` is approximate: ETH at the snapshot's price, stablecoins at 1.
+`usd` is approximate: ETH at the snapshot's price, stablecoins at 1. (The command line prints
+strings in double quotes; the tables here leave them out.)
 
-### 4. Shortest path from an address to a sanctioned address
+### 4. Shortest path from a sanctioned address to another
 
 This is the page's path pattern: any shortest path of at most 4 hops, in either direction of
 money flow, that may pass only through `:Transit` addresses and ends at a `:Flagged` one.
 (The page's full query, `pathsQuery` in `web/src/queries.js`, adds the per-hop flow detail.)
-The example address is two hops from two sanctioned addresses.
+It starts from a sanctioned address and returns the number of hops, the sanctioned address
+reached and how many addresses lie in between, but not who they are.
 
 ```python
 import relate
 conn = relate.connect("data/tracehop.rl", read_only=True)
-query = """MATCH (a:Address {hash: $hash})
+query = """MATCH (a:Flagged {hash: $hash})
 MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged)
-RETURN length(p) AS hops, [n IN nodes(p) | n.hash] AS path ORDER BY hops, f.hash LIMIT 3"""
-for row in conn.execute(query, {"hash": "0x03d7a4304a6026d8b7288192c6088f0f720cee55"}):
+RETURN length(p) AS hops, f.hash AS sanctioned, length(p) - 1 AS addresses_between ORDER BY hops, f.hash LIMIT 3"""
+for row in conn.execute(query, {"hash": "0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c"}):
     print(dict(row))
 ```
 
 ```
-relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {hash: '0x03d7a4304a6026d8b7288192c6088f0f720cee55'}) MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged) RETURN length(p) AS hops, [n IN nodes(p) | n.hash] AS path ORDER BY hops, f.hash LIMIT 3"
+relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Flagged {hash: '0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c'}) MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged) RETURN length(p) AS hops, f.hash AS sanctioned, length(p) - 1 AS addresses_between ORDER BY hops, f.hash LIMIT 3"
 ```
 
-| hops | path |
-|---|---|
-| 2 | 0x03d7a4304a6026d8b7288192c6088f0f720cee55, 0x16e38de4952a7c3bba99b7ebcc37814a5d7baf25, 0xbb69e01921b17cd22080968bcc96ba6115da6062 |
-| 2 | 0x03d7a4304a6026d8b7288192c6088f0f720cee55, 0x16e38de4952a7c3bba99b7ebcc37814a5d7baf25, 0xdb2720ebad55399117ddb4c4a4afd9a4ccada8fe |
+| hops | sanctioned | addresses_between |
+|---|---|---|
+| 4 | 0x97b1043abd9e6fc31681635166d430a458d14f9c | 3 |
+| 4 | 0xb6f5ec1a0a9cd1526536d3f0426c429529471f40 | 3 |
 
-### 5. One address's neighbours
+### 5. Neighbours of the most connected sanctioned address
 
-The five largest flows, in either direction, around the most connected sanctioned address.
+The five largest flows, in either direction, around the most connected sanctioned address
+(query 2). Each row says whether that address sent or received, and whether the other side is
+sanctioned, a hub or any other address; the other side's address is not returned.
 
 ```python
 import relate
 conn = relate.connect("data/tracehop.rl", read_only=True)
 query = """MATCH (a:Address {hash: $hash})-[s:SENT]-(b:Address)
-RETURN startNode(s).hash AS sender, endNode(s).hash AS receiver, s.asset AS asset, s.amount AS amount, s.usd AS usd
+RETURN CASE WHEN startNode(s) = a THEN 'sent' ELSE 'received' END AS direction, s.asset AS asset, s.amount AS amount, s.usd AS usd,
+  CASE WHEN b:Flagged THEN 'sanctioned' WHEN b:Hub THEN 'hub' ELSE 'other' END AS counterparty
 ORDER BY s.usd DESC LIMIT 5"""
 for row in conn.execute(query, {"hash": "0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45"}):
     print(dict(row))
 ```
 
 ```
-relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {hash: '0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45'})-[s:SENT]-(b:Address) RETURN startNode(s).hash AS sender, endNode(s).hash AS receiver, s.asset AS asset, s.amount AS amount, s.usd AS usd ORDER BY s.usd DESC LIMIT 5"
+relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {hash: '0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45'})-[s:SENT]-(b:Address) RETURN CASE WHEN startNode(s) = a THEN 'sent' ELSE 'received' END AS direction, s.asset AS asset, s.amount AS amount, s.usd AS usd, CASE WHEN b:Flagged THEN 'sanctioned' WHEN b:Hub THEN 'hub' ELSE 'other' END AS counterparty ORDER BY s.usd DESC LIMIT 5"
 ```
 
-| sender | receiver | asset | amount | usd |
+| direction | asset | amount | usd | counterparty |
 |---|---|---|---|---|
-| 0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45 | 0x2f389ce8bd8ff92de3402ffce4691d17fc4f6535 | USDT | 1350685.5 | 1350685.5 |
-| 0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45 | 0x308ed4b7b49797e1a98d3818bff6fe5385410370 | USDT | 1350000 | 1350000 |
-| 0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45 | 0x19aa5fe80d33a56d56c78e82ea5e50e5d80b4dff | USDT | 1183208 | 1183208 |
-| 0x0de5040a0c2fdaf2f07b3b03631df5ed511925d9 | 0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45 | USDT | 1160505 | 1160505 |
-| 0xd4e85ff43c748493acfafef697e0c7a81588cca9 | 0x67d40ee1a85bf4a4bb7ffae16de985e8427b6b45 | USDT | 850754.727246 | 850754.73 |
+| sent | USDT | 1350685.5 | 1350685.5 | sanctioned |
+| sent | USDT | 1350000 | 1350000 | sanctioned |
+| sent | USDT | 1183208 | 1183208 | sanctioned |
+| received | USDT | 1160505 | 1160505 | other |
+| received | USDT | 850754.727246 | 850754.73 | other |
+
+### 6. The hub names that remain
+
+The only names in the store are those of hubs. This groups them and counts the addresses
+that carry each one (the eight most common).
+
+```python
+import relate
+conn = relate.connect("data/tracehop.rl", read_only=True)
+for row in conn.execute("MATCH (h:Hub) WHERE h.label IS NOT NULL RETURN h.label AS name, count(*) AS addresses ORDER BY addresses DESC, name LIMIT 8"):
+    print(dict(row))
+```
+
+```
+relate --database data/tracehop.rl --read-only --mode table "MATCH (h:Hub) WHERE h.label IS NOT NULL RETURN h.label AS name, count(*) AS addresses ORDER BY addresses DESC, name LIMIT 8"
+```
+
+| name | addresses |
+|---|---|
+| Binance: Deposit Address | 75 |
+| Binance Deposit | 62 |
+| Exchange | 23 |
+| ByBit Deposit | 17 |
+| UniswapV3Pool | 14 |
+| Binance: Hot Wallet | 13 |
+| OKX: Hot Wallet | 12 |
+| Binance | 9 |
 
 The snapshot's own metadata: `MATCH (s:Snapshot) RETURN s.generatedAt, s.ethPriceUsd, s.sanctionsListUpdatedAt` (generatedAt 2026-12-09T08:14:15Z, ETH price 1432.98, list updated 2026-11-20).
 

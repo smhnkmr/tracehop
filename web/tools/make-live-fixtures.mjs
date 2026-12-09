@@ -80,7 +80,8 @@ const fixtures = {};
 // Its rows exercise every exclusion rule: failed, self, contract creation, dust,
 // a spam token that copies a whitelisted symbol, and a stablecoin under 100.
 fixtures[H.NEW1] = {
-  profile: profile(H.NEW1, { has_token_transfers: true }),
+  // A name and a tag of the kind the label policy keeps out of the graph and the page.
+  profile: profile(H.NEW1, { has_token_transfers: true, name: 'Fixture Looked-Up Name', metadata: { tags: [{ name: 'LAUNDERING', slug: 'laundering' }] } }),
   counters: counters(40, 12),
   headers: { counters: { 'x-ratelimit-remaining': '2', 'x-ratelimit-reset': '1200' } }, // nearly used up: the page must wait
   transactions: [
@@ -105,10 +106,10 @@ fixtures[H.NEW1] = {
       page([tok(H.NEW1, H.Y, 300, 'USDT', { day: 1 })]), // beyond the page cap
     ],
     [TOKENS.USDC]: [page([
-      tok(H.X, H.NEW1, 1500, 'USDC', { day: 12, fromInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }] } } }),
-      tok(H.X, H.NEW1, 1000, 'USDC', { day: 11, fromInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }] } } }),
+      tok(H.X, H.NEW1, 1500, 'USDC', { day: 12, fromInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }, { name: 'LAUNDERING', slug: 'laundering' }] } } }),
+      tok(H.X, H.NEW1, 1000, 'USDC', { day: 11, fromInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }, { name: 'LAUNDERING', slug: 'laundering' }] } } }),
     ])],
-    [TOKENS.DAI]: [page([tok(H.NEW1, H.X, 150, 'DAI', { day: 13, toInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }] } } })])],
+    [TOKENS.DAI]: [page([tok(H.NEW1, H.X, 150, 'DAI', { day: 13, toInfo: { name: 'Fixture X', metadata: { tags: [{ name: 'Fixture tag', slug: 'fixture-tag' }, { name: 'LAUNDERING', slug: 'laundering' }] } } })])],
   },
 };
 
@@ -182,7 +183,9 @@ const out = {
         [flowId(H.X, H.NEW1, 'USDC')]: { amount: 2500, count: 2 },
         [flowId(H.NEW1, H.X, 'DAI')]: { amount: 150, count: 1 },
       },
-      labels: { [H.X]: 'Fixture X', [H.Y]: 'fixture-y.eth' },
+      // names and tags the fixture API serves for these, none of which may reach the graph or the page (label policy)
+      hiddenFor: [H.NEW1, H.X, H.Y],
+      hiddenText: ['Fixture Looked-Up Name', 'Fixture X', 'fixture-y.eth', 'Fixture tag', 'LAUNDERING'],
       path: [H.NEW1, P.P1, P.F1], truncated: true,
       notRequested: [`/api/v2/addresses/${H.NEW1}/transactions?sort=value&order=desc&page=2`, `token=${TOKENS.USDT}&page=3`],
     },

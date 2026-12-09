@@ -7,6 +7,9 @@ import json
 import os
 import re
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crawl_logic as L  # noqa: E402  (label policy)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data", "snapshot.json")
 
@@ -69,6 +72,9 @@ def main():
               "ethOrder": "largest-first", "tokenOrder": "newest-first"}
     for k, v in expect.items():
         check_type(rules, k, lambda x, v=v: x == v, str(v), "meta.rules")
+    check_type(rules, "labelPolicy", lambda x: s(x) and x.strip() != "", "non-empty string", "meta.rules")
+    if isinstance(meta.get("limitations"), list) and L.LABEL_LIMITATION not in meta["limitations"]:
+        err("meta.limitations does not state the label policy")
     toks = rules.get("tokens", {})
     if set(toks) != {"USDT", "USDC", "DAI"}:
         err(f"meta.rules.tokens keys {sorted(toks)}")
@@ -97,6 +103,11 @@ def main():
         check_type(a, "tags", lambda x: isinstance(x, list) and all(s(t) for t in x), "list of strings", w)
         for k in ("txCount", "tokenTransferCount"):
             check_type(a, k, lambda x: (isinstance(x, int) and not isinstance(x, bool) and x >= 0) or x is None, "int or null", w)
+        # label policy (SNAPSHOT_FORMAT.md): no tags; a name only on hubs, and not an accusation or an ENS name
+        if a.get("tags"):
+            err(f"{w}: tags must be empty, got {a.get('tags')!r}")
+        if s(a.get("label")) and L.public_label(a["label"], a.get("hub") is True) != a["label"]:
+            err(f"{w}: label {a['label']!r} breaks the label policy (hub={a.get('hub')})")
         if a.get("hub") != (a.get("hubReason") is not None):
             err(f"{w}: hub={a.get('hub')} but hubReason={a.get('hubReason')}")
         if a.get("flagged") and a.get("hop") != 0:
