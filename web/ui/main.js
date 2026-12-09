@@ -16,6 +16,7 @@ import { h, fill, $ } from './dom.js';
 import * as F from './format.js';
 import { renderResult, renderInvalid, renderError, addressLink } from './route.js';
 import { renderNeighbourhood } from './neighbours.js';
+import { releaseDetachedGraphs } from './graph.js';
 import { setupConsole } from './console.js';
 import { pickExamples, renderExamples } from './examples.js';
 import { renderAbout } from './about.js';
@@ -277,6 +278,7 @@ function runFromHash() {
 
 function showResult(el, { reveal = false } = {}) {
   fill(els.results, el);
+  releaseDetachedGraphs(); // the graph of the result this one replaced
   els.results.dataset.run = String(++state.renders);
   if (reveal) {
     const r = els.results.getBoundingClientRect();
@@ -286,9 +288,15 @@ function showResult(el, { reveal = false } = {}) {
 
 function openInConsole(statement, params) { state.console.open(statement, params); }
 
+// How many counterparties the graph draws around an address ("Show its counterparties",
+// and the drawing of an address with no path).
+const GRAPH_COUNTERPARTIES = 8;
+
 const resultCtx = () => ({
   meta: state.meta,
   onNeighbours: (hash) => showNeighbours(hash),
+  onSearch: (hash) => { els.q.value = hash; runSearch(hash); },
+  fetchCounterparties: (hash) => db.neighbourhood(hash, { limit: GRAPH_COUNTERPARTIES }),
   onEdit: openInConsole,
   onMore: () => state.last && runSearch(state.last.hash, { k: 10 }),
   onDirection: (direction) => {
@@ -367,9 +375,15 @@ async function runSearch(raw, { k = 3, reveal = true, fromLive = false } = {}) {
       } catch { liveNext = null; }
       if (run !== state.run) return;
     }
+    // No path: the graph shows what is around the address instead (the Neighbours query).
+    let around = null;
+    if (res && !res.paths.length && found.counterparties > 0) {
+      try { around = await db.neighbourhood(found.hash, { limit: GRAPH_COUNTERPARTIES }); } catch { around = null; }
+      if (run !== state.run) return;
+    }
     state.last = { hash: found.hash, opts };
     updateHash(found.hash, opts);
-    showResult(renderResult({ found, res, opts, roundTripMs, compare, liveNext }, resultCtx()), { reveal });
+    showResult(renderResult({ found, res, opts, roundTripMs, compare, liveNext, around }, resultCtx()), { reveal });
     announce(!found.found ? 'This address is not in the snapshot.'
       : res.paths.length ? `${res.paths.length === 1 ? 'Path found' : `${res.paths.length} paths found`}. The nearest is ${F.plural(res.paths[0].hops, 'hop')}.`
         : 'No path in this snapshot.');

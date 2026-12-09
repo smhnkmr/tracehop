@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "copy-engine": "node tools/copy-engine.mjs",
+    "copy-cytoscape": "node tools/copy-cytoscape.mjs",
     "copy-snapshot": "node tools/copy-snapshot.mjs",
     "screenshots": "node tools/screenshots.mjs",
     "make-synthetic": "node tools/make-synthetic.mjs",
@@ -21,6 +22,7 @@
     "test:live": "node test/run-live-test.mjs"
   },
   "dependencies": {
-    "@relate/relate-wasm": "1.6.0"
+    "@relate/relate-wasm": "1.6.0",
+    "cytoscape": "3.35.0"
   }
 }

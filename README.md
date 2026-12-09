@@ -21,7 +21,14 @@ The answer is a path, so the question needs a graph. A list of an address's own
 transfers cannot show that it received funds from an address that received funds from
 a sanctioned one.
 
-![One path, drawn hop by hop](web/screenshots/desktop-light-route.png)
+![The paths drawn as one graph](web/screenshots/graph-4f47-270c-desktop-light.png)
+
+Every result is drawn as a graph: the address you searched, the sanctioned addresses,
+the addresses in between, and an arrow for each flow of money with its approximate
+value. Click an address to see its details or pull its largest counterparties into
+the drawing. Click an arrow to jump to that hop's transfers in the list underneath.
+
+![One path, listed hop by hop with amounts, dates and evidence](web/screenshots/desktop-light-route.png)
 
 A path shows that funds **could** have moved along that route. It does not show that
 they did, and being near a sanctioned address is not evidence of wrongdoing. Tracehop
@@ -50,7 +57,8 @@ a control address with no path.
 
 ## How Relate is used
 
-Relate does the path search. JavaScript only draws the result.
+Relate does the path search. JavaScript only draws the result, and the drawing is
+built from exactly what the queries return.
 
 **Model.** Addresses are nodes and combined money flows are relationships:
 
@@ -188,8 +196,8 @@ All browser tests run in headless Edge and need no network.
 | Command (in `web/`) | What it checks | Result |
 |---|---|---|
 | `npm run test:node` | Database layer, live-lookup rules and merge, under Node | 61, 71 and 27 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers | 67 and 109 passed |
-| `npm run test:real` | The page on the real snapshot | 20 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers | 67 and 140 passed |
+| `npm run test:real` | The page on the real snapshot | 34 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed |
 
 In `crawler/`: `python test_crawl.py` runs 27 unit tests on the cleaning, combining,
@@ -204,9 +212,12 @@ Three checks are worth knowing about:
   cases, and reproduces all 7,320 snapshot flows from the crawler's cached responses.
 - A test asserts that the page makes no request to another site unless live lookup is
   pressed.
+- The graph view is checked against the query results: the addresses and arrows drawn
+  equal the union of the returned paths, and arrows point the way the money moved.
 
-The database layer and the page were tested in Edge and Chrome. The live-lookup
-checks were run in Edge only. Nothing was tested in Firefox or Safari.
+Tested in Edge and Chrome. Nothing was tested in Firefox or Safari, and touch was
+tested with the browser's emulation, not on a phone. The drawing itself cannot be
+navigated by keyboard; the text summary and the list below it carry the same content.
 
 ## Layout
 
@@ -217,6 +228,7 @@ web/index.html      the page
 web/ui/             page modules: search, path drawing, neighbours, console, live lookup
 web/src/            Relate client, worker, Cypher, time-order check, live-lookup logic
 web/vendor/relate/  the Relate WebAssembly engine, version 1.6.0
+web/vendor/cytoscape/  Cytoscape.js 3.35.0, used to draw the graph view
 web/data/           the snapshot the page loads
 web/test/           browser and Node tests
 web/tools/          static server, screenshot and fixture tools
@@ -229,7 +241,9 @@ SNAPSHOT_FORMAT.md  the data contract between crawler and page
   (`@relate/relate-wasm`), Apache-2.0.
 - Blockscout's public API for Ethereum data.
 - The OFAC address lists extracted by 0xB10C's tool (MIT).
-- No framework, no build step, no other runtime dependency.
+- [Cytoscape.js](https://js.cytoscape.org) 3.35.0 (MIT) for the graph drawing, copied
+  into the repository and loaded only when a result is shown.
+- No framework and no build step.
 
 Most of the code was written with Claude Code, an AI coding assistant, and reviewed
 and tested as described above.
@@ -239,5 +253,6 @@ and tested as described above.
 MIT. See [`LICENSE`](LICENSE).
 
 The Relate engine in `web/vendor/relate/` is a separate work under the Apache License
-2.0; see the notice and licence text in that folder. The sanctions list in
+2.0, and Cytoscape.js in `web/vendor/cytoscape/` is MIT; see the notice and licence
+text in each folder. The sanctions list in
 `data/sources/` is US government data, extracted with 0xB10C's MIT-licensed tool.

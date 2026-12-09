@@ -116,6 +116,15 @@ export async function runLiveChecks({ apiBase }) {
     check('the result has a live notice, with the requests made and what was added', res.notices.includes('live') && /Read by live lookup at/.test(res.text) && /7 requests in/.test(res.text) && /added 3 addresses and 4 flows/.test(res.text) && /more transfers than a lookup reads/.test(res.text), res.text.slice(0, 400));
     const after = counts();
     check('the header counts change: +3 addresses, +4 flows, and say what live lookup added', after.addresses === before.addresses + 3 && after.flows === before.flows + 4 && num('live-addresses') === 3 && num('live-flows') === 4 && /until you reload/.test($('[data-stat="live"]').textContent), { before, after });
+    // the graph is drawn again from the new result, with the live marks
+    await waitFor(() => $('#results .gx')?.dataset.graph === 'ready' && Number($('#results .gx').dataset.draws) >= 1, { what: 'graph after the lookup' });
+    const gs = (await import('../ui/graph.js')).graphState();
+    const gNew = gs.nodes.find((n) => n.hash === e.hash);
+    const gLive = gs.edges.filter((x) => x.live);
+    const listLive = $$('.path .flow[data-live]', res.el).map((f) => f.closest('.hop'));
+    check('the graph is drawn again after the lookup: the looked-up address is in it, marked as read by live lookup, and the arrows of its live flows are marked live',
+      gNew?.start && gNew.live === 'read' && gLive.length >= 1 && gLive.every((x) => x.from === e.hash || x.to === e.hash) && gs.nodes.length === e.path.length
+      && gs.legend.includes('live') && gs.nodes.filter((n) => n.live).length === 1 && listLive.length >= 1, { node: gNew, liveArrows: gLive.length });
     const how = $$('.notice-live ~ .answered .statement pre', res.el).map((p) => p.textContent);
     check('"How the live data was added" shows the MERGE statements that ran', how.some((s) => /MERGE \(a:Address \{hash: c\.hash\}\)/.test(s)) && how.some((s) => /MERGE \(a\)-\[s:SENT \{id: r\.id\}\]->\(b\)/.test(s)), how.length);
     // excluded transfers left nothing behind
@@ -183,6 +192,10 @@ export async function runLiveChecks({ apiBase }) {
     r = await pressAndWait($('[data-action="live-lookup"]', r.el), 'NEW2');
     const round1 = await since(n0);
     check('NEW2: first round, 3 requests, then "No path in this snapshot"', round1.length === e.requests && r.status === 'none' && r.heading === 'No path in this snapshot', `${round1.length} ${r.heading}`);
+    await waitFor(() => $('#results .gx')?.dataset.graph === 'ready', { what: 'graph of NEW2' });
+    const g2 = (await import('../ui/graph.js')).graphState();
+    check('NEW2: with no path, the graph shows it and its largest counterparties, the ones the lookup added marked "added by live lookup"',
+      g2.mode === 'around' && g2.nodes.find((n) => n.start)?.live === 'read' && g2.nodes.filter((n) => n.live === 'added').length >= 1 && g2.edges.length >= 1 && g2.edges.every((x) => x.live) && g2.legend.includes('live') && g2.overlaps.length === 0, { nodes: g2.nodes.length, added: g2.nodes.filter((n) => n.live === 'added').length });
     const further = $('[data-live-further]', r.el);
     const cands = $$('.live-candidates li', further).map((li) => li.dataset.hash);
     const fbtn = $('[data-action="live-further"]', further);

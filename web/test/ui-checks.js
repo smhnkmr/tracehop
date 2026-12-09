@@ -24,6 +24,7 @@ async function waitFor(fn, { timeout = 20000, interval = 20, what = 'condition' 
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const nodesEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function readResult() {
   const r = $('#results .result');
@@ -75,6 +76,182 @@ async function click(el, what) {
   const before = $('#results').dataset.run;
   el.click();
   return nextResult(before, what);
+}
+
+// ------------------------------------------------------------------ graph helpers
+// ui/graph.js is the page's own module (same URL, same instance): graphState()
+// returns what the canvas draws as plain data, graphPoint(id) where it is.
+
+const G = () => import('../ui/graph.js');
+
+/** Waits until the current result's graph has drawn (at least `minDraws` times). */
+async function graphDrawn(minDraws = 1) {
+  const g = await G();
+  await waitFor(() => {
+    const el = $('#results .gx');
+    return el && ['ready', 'error'].includes(el.dataset.graph) && Number(el.dataset.draws) >= minDraws;
+  }, { what: 'the graph to draw' });
+  return g.graphState();
+}
+
+/** A real click on the canvas, at the element's position: mousedown and mouseup, as Cytoscape reads them. */
+async function canvasClick(id) {
+  const g = await G();
+  // let any scroll event reach Cytoscape first: it caches where its canvas is on screen
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const p = g.graphPoint(id);
+  if (!p) throw new Error(`nothing drawn with id ${id}`);
+  const target = $('#results .gx-cy canvas:last-of-type') ?? $('#results .gx-cy');
+  const o = { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, button: 0, view: window };
+  target.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+  target.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 }));
+  await sleep(30);
+  return g.graphState();
+}
+
+/** Presses a button in the graph section and waits for the drawing to change. */
+async function graphPress(btn) {
+  const draws = Number($('#results .gx').dataset.draws);
+  btn.click();
+  return graphDrawn(draws + 1);
+}
+
+/** The union of returned paths: every address, and every (from, to) pair with the flow ids on it. */
+function unionOf(paths) {
+  const nodes = new Set();
+  const arrows = new Map();
+  for (const p of paths) {
+    for (const n of p.nodes) nodes.add(n.hash);
+    for (const s of p.steps) {
+      for (const f of s.flows) {
+        const k = `${f.from}>${f.to}`;
+        if (!arrows.has(k)) arrows.set(k, { ids: new Set(), usd: 0 });
+        const a = arrows.get(k);
+        if (!a.ids.has(f.id)) { a.ids.add(f.id); a.usd += f.usd; }
+      }
+    }
+  }
+  return { nodes: [...nodes].sort(), arrows };
+}
+
+/**
+ * Compares the drawing with the paths Relate returns for the same search (the
+ * page's own client, same options): addresses, arrows, flows per arrow, and
+ * the direction of every flow. Returns a list of problems (empty when equal).
+ */
+function graphMismatch(s, res) {
+  const want = unionOf(res.paths);
+  const bad = [];
+  const drawnNodes = s.nodes.map((n) => n.hash).sort();
+  if (JSON.stringify(drawnNodes) !== JSON.stringify(want.nodes)) bad.push(`addresses: drawn ${drawnNodes.length}, returned ${want.nodes.length}`);
+  if (new Set(drawnNodes).size !== drawnNodes.length) bad.push('an address is drawn twice');
+  const drawnArrows = s.edges.map((e) => `${e.from}>${e.to}`).sort();
+  if (JSON.stringify(drawnArrows) !== JSON.stringify([...want.arrows.keys()].sort())) bad.push(`arrows: drawn ${drawnArrows.join(',').replace(/0x(\w{4})\w+(\w{4})/g, '$1..$2')} vs returned ${[...want.arrows.keys()].join(',').replace(/0x(\w{4})\w+(\w{4})/g, '$1..$2')}`);
+  for (const e of s.edges) {
+    const w = want.arrows.get(`${e.from}>${e.to}`);
+    if (!w) continue;
+    if (JSON.stringify([...e.flows].sort()) !== JSON.stringify([...w.ids].sort())) bad.push(`flows on ${e.from.slice(0, 6)}>${e.to.slice(0, 6)}`);
+    if (!e.flows.every((id) => id.startsWith(`${e.from}-${e.to}-`))) bad.push(`direction of ${e.from.slice(0, 6)}>${e.to.slice(0, 6)}`);
+    if (Math.abs(e.usd - w.usd) > 0.01) bad.push(`USD on ${e.from.slice(0, 6)}>${e.to.slice(0, 6)}`);
+    if (e.kind !== 'path') bad.push(`arrow ${e.from.slice(0, 6)}>${e.to.slice(0, 6)} is drawn as ${e.kind}`);
+  }
+  if (s.nodes.some((n) => n.kind !== 'path')) bad.push('an address outside the paths is drawn');
+  return bad;
+}
+
+// The graph on the real snapshot, for four addresses picked for their shapes.
+const REAL = {
+  flagged: '0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c', // on the list; four-hop paths with mixed directions
+  oneHop: '0x18b0093664d1eb4b4f795f42053b038bfee89634', // one hop either way, two paths
+  twoHop: '0x1195775cb9c7f8981d86f9b5d93ac5ff5d03bd22', // two hops either way (a shared address), four hops received from
+  control: '0x94182a29f2c3d28435b32c3898fba7f498ff13a4', // a control address, no path
+};
+
+async function realGraphChecks({ check, step, facts }) {
+  const g = await G();
+  const along = (s, n) => (s.orientation === 'top-to-bottom' ? n.y : n.x);
+  const pos = (s) => Object.fromEntries(s.nodes.map((n) => [n.hash, along(s, n)]));
+  const shapes = {};
+  await step('real: graph content', async () => {
+    const cases = [
+      ['flagged', REAL.flagged, {}], ['oneHop', REAL.oneHop, {}], ['twoHop', REAL.twoHop, {}], ['twoHopReceived', REAL.twoHop, { direction: 'received' }],
+    ];
+    const bad = [], overlaps = [];
+    for (const [key, hash, o] of cases) {
+      const r = await search(hash, o);
+      const s = await graphDrawn();
+      const res = await db.pathsToFlagged(hash, { direction: o.direction ?? 'either', maxHops: 4, k: 3 });
+      const m = graphMismatch(s, res);
+      if (m.length) bad.push(`${key}: ${m.join('; ')}`);
+      if (s.overlaps.length) overlaps.push(`${key}: ${s.overlaps.slice(0, 3).join('; ')}`);
+      shapes[key] = { r, s, res };
+    }
+    facts.graphReal = Object.fromEntries(Object.entries(shapes).map(([k, x]) => [k, { paths: x.res.paths.map((p) => p.hops), addresses: x.s.nodes.length, arrows: x.s.edges.length, zoom: Math.round(x.s.zoom * 100) / 100, canvas: x.s.size }]));
+    check('real: for the four searches the drawn addresses and arrows equal the union of the paths Relate returned, with every arrow pointing the way its money moved', bad.length === 0, bad.slice(0, 4).join(' | '));
+    check('real: no label overlaps another label or an address marker in these drawings', overlaps.length === 0, overlaps.slice(0, 3).join(' | '));
+
+    const f = shapes.flagged;
+    if (f) {
+      const p = pos(f.s);
+      const toward = f.s.edges.filter((e) => p[e.to] < p[e.from]).length, away = f.s.edges.filter((e) => p[e.to] > p[e.from]).length;
+      check('real: 0x4f47…270c, on the list itself: drawn as the searched address and a red square, two four-hop paths (9 addresses, 8 arrows), with arrows pointing both toward and away from it',
+        f.res.paths.length === 2 && f.res.paths.every((x) => x.hops === 4) && f.s.nodes.length === 9 && f.s.edges.length === 8
+        && f.s.nodes.find((n) => n.start)?.role === 'flagged' && toward > 0 && away > 0, { toward, away });
+    }
+    const o = shapes.oneHop;
+    if (o) {
+      const p = pos(o.s);
+      const ends = o.s.nodes.filter((n) => n.role === 'flagged');
+      check('real: 0x18b0…9634: two paths, one hop and two hops (4 addresses, 3 arrows); both addresses on the list at the far end',
+        nodesEq(o.res.paths.map((x) => x.hops), [1, 2]) && o.s.nodes.length === 4 && o.s.edges.length === 3 && ends.length === 2 && ends.every((n) => p[n.hash] === Math.max(...Object.values(p))), o.res.paths.map((x) => x.hops));
+    }
+    const t = shapes.twoHop;
+    if (t) {
+      const shared = t.res.paths[0].nodes.slice(1, -1).map((n) => n.hash).filter((h) => t.res.paths[1]?.nodes.some((n) => n.hash === h));
+      const two = t.s.edges.filter((e) => e.from === REAL.twoHop || e.to === REAL.twoHop);
+      check('real: 0x1195…bd22 either way: two paths through one shared address, drawn once; money moved both ways on the first hop, so two arrows',
+        nodesEq(t.res.paths.map((x) => x.hops), [2, 4]) && shared.length === 1 && t.s.nodes.filter((n) => n.hash === shared[0]).length === 1 && t.s.nodes.length === 6
+        && two.length === 2 && two.every((e) => e.from === shared[0] || e.to === shared[0]) && two[0].from === two[1].to, { shared: shared.map((h) => h.slice(0, 8)), arrows: two.length });
+    }
+    const rc = shapes.twoHopReceived;
+    if (rc) {
+      const p = pos(rc.s);
+      check('real: 0x1195…bd22 received from: one four-hop path, every arrow pointing toward the searched address',
+        rc.res.paths.length === 1 && rc.res.paths[0].hops === 4 && rc.s.nodes.length === 5 && rc.s.edges.length === 4 && rc.s.edges.every((e) => p[e.to] < p[e.from]), rc.s.edges.length);
+    }
+  });
+
+  await step('real: graph interaction', async () => {
+    const r = await search(REAL.flagged);
+    let s = await graphDrawn();
+    const p0 = r.paths[0].nodes;
+    const third = s.edges.find((e) => e.refs.some(([p, hop]) => p === 0 && hop === 2));
+    const id = `${third?.from}>${third?.to}`;
+    s = await canvasClick(id);
+    const linked = $$('#results .hop.is-linked');
+    check('real: clicking an arrow highlights the matching hop (path 1, hop 3) in the list', linked.length === 1 && linked[0] === $('#results .path[data-path-index="0"] .hop[data-hop="3"]') && s.edges.find((e) => `${e.from}>${e.to}` === id)?.selected, linked.length);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const before = s.nodes.length;
+    s = await canvasClick(p0[1]);
+    s = await graphPress($('#results .gx-card [data-gx="counterparties"]'));
+    const ctx = s.nodes.filter((n) => n.kind === 'context');
+    check('real: "Show its counterparties" on an address of the path adds its largest counterparties as context, without overlapping labels',
+      ctx.length > 0 && ctx.every((n) => n.contextOf === p0[1]) && s.nodes.length === before + ctx.length && s.overlaps.length === 0, { added: ctx.length, overlaps: s.overlaps.slice(0, 2) });
+    s = await graphPress($('#results .gx [data-gx="reset"]'));
+    check('real: "Reset view" takes them away again', s.nodes.length === before, s.nodes.length);
+
+    await search(REAL.oneHop);
+    s = await graphDrawn();
+    s = await graphPress($('#results .gx [data-show="1"]'));
+    check('real: 0x18b0…9634, "Path 2" alone: 3 addresses, 2 arrows', s.nodes.length === 3 && s.edges.length === 2 && /^Graph of path 2 of 2/.test(s.summary), s.summary);
+
+    const nr = await search(REAL.control);
+    s = await graphDrawn();
+    const nb = await db.neighbourhood(REAL.control, { limit: 8 });
+    check('real: the control address 0x9418…13a4 has no path, and the graph shows it with its eight largest counterparties',
+      nr.status === 'none' && s.mode === 'around' && s.nodes.length === 1 + nb.counterparties.length && nb.counterparties.length === 8
+      && nodesEq(s.nodes.map((n) => n.hash).sort(), [REAL.control, ...nb.counterparties.map((c) => c.address.hash)].sort()) && s.overlaps.length === 0, s.summary);
+  });
 }
 
 export async function runUiChecks({ mode = 'synthetic' } = {}) {
@@ -187,6 +364,7 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
       const small = [F.amount(snapshot.meta.rules.minEth, 'ETH'), F.amount(snapshot.meta.rules.minStable, 'USDT'), F.amount(60123.456, 'ETH'), F.usd(0.4)];
       check('real: amounts at the thresholds and at size read plainly', JSON.stringify(small) === JSON.stringify(['0.05 ETH', '100 USDT', '60,123.46 ETH', 'under $1']), small);
     });
+    await realGraphChecks({ check, step, facts });
     return { checks, facts };
   }
 
@@ -348,6 +526,144 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     const r = await nextResult(before, 'picked suggestion');
     check('Enter picks a suggestion and searches it', r.paths.length === 0 || r.notices.includes('flagged'), r.status);
+  });
+
+  // ---------------------------------------------------------------- the graph (ui/graph.js)
+  const g = await G();
+  const short = (h) => `${h.slice(0, 6)}…${h.slice(-4)}`;
+  await step('graph: content', async () => {
+    const cases = [
+      ['S1 P1', P.P1, {}], ['S2 P2', P.P2, {}], ['S4 P4', P.P4, {}], ['S5 P5 either', P.P5, {}], ['S5 P5 sent', P.P5, { direction: 'sent' }],
+      ['S6 P6 mixed', P.P6, {}], ['S7 P7', P.P7, {}], ['S9 P9', P.P9, {}], ['V9 shared', P.V9, {}], ['Z9', P.Z9, {}],
+      ['S10 P10 five hops', P.P10, { hops: 5 }], ['S11 P11 in time order', P.P11, { direction: 'sent', ordered: true }],
+    ];
+    const bad = [], overlaps = [];
+    let arrows = 0, both = 0;
+    for (const [name, hash, o] of cases) {
+      await search(hash, o);
+      const s = await graphDrawn();
+      const res = await db.pathsToFlagged(hash, { direction: o.direction ?? 'either', maxHops: o.hops ?? 4, k: 3, requireTimeOrder: !!o.ordered });
+      const m = graphMismatch(s, res);
+      if (m.length) bad.push(`${name}: ${m.join('; ')}`);
+      if (s.overlaps.length) overlaps.push(`${name}: ${s.overlaps.slice(0, 3).join('; ')}`);
+      arrows += s.edges.length;
+      both += s.edges.filter((e) => s.edges.some((x) => x.from === e.to && x.to === e.from)).length / 2;
+    }
+    facts.graphCases = { cases: cases.length, arrows, bothWayPairs: both };
+    check(`graph: for ${cases.length} planted searches the drawn addresses and arrows equal the union of the paths Relate returned, one arrow per (from, to) pair with every flow of that pair`, bad.length === 0, bad.slice(0, 4).join(' | '));
+    check('graph: every arrow points the way its money moved (each flow on it runs from its tail to its head), and pairs that traded both ways get two arrows', bad.every((b) => !/direction/.test(b)) && both > 0, `${both} two-way pairs`);
+    check('graph: no label overlaps another label or an address marker in any of these drawings', overlaps.length === 0, overlaps.slice(0, 3).join(' | '));
+  });
+
+  await step('graph: shared address', async () => {
+    const r = await search(P.V9);
+    const s = await graphDrawn();
+    const inList = r.paths.flatMap((p) => p.nodes);
+    const drawn = s.nodes.map((n) => n.hash);
+    check('graph: an address on two paths is drawn once (V9: W9 and P9 are on paths 2 and 3; 3 paths, 10 stations in the list, 7 addresses drawn)',
+      r.paths.length === 3 && inList.filter((x) => x === P.W9).length === 2 && inList.filter((x) => x === P.P9).length === 2
+      && drawn.filter((x) => x === P.W9).length === 1 && drawn.filter((x) => x === P.P9).length === 1 && drawn.length === new Set(inList).size && drawn.length === 7, { list: inList.length, drawn: drawn.length });
+    const start = s.nodes.find((n) => n.start);
+    const ends = s.nodes.filter((n) => n.role === 'flagged');
+    const along = (n) => (s.orientation === 'top-to-bottom' ? n.y : n.x);
+    check('graph: the searched address is at one end and the addresses on the list at the other, left to right on a wide screen',
+      s.orientation === 'left-to-right' && start?.hash === P.V9 && ends.length === 3 && ends.every((n) => along(n) === Math.max(...s.nodes.map(along))) && s.nodes.every((n) => along(n) >= along(start)), s.nodes.map((n) => `${n.hash.slice(-2)}:${Math.round(along(n))}`));
+    const pos = Object.fromEntries(s.nodes.map((n) => [n.hash, along(n)]));
+    check('graph: addresses between are placed by hop position (V9 0, W9 1, P9 2, Z9 3)', pos[P.V9] < pos[P.W9] && pos[P.W9] < pos[P.P9] && pos[P.P9] < pos[P.Z9] && pos[P.Z9] < pos[P.F9b], pos);
+    check('graph: the text alternative says what is drawn, and the canvas is an image labelled by it',
+      s.summary.startsWith('Graph of 3 paths: 7 addresses, 7 arrows.') && /The list below gives every address and transfer/.test(s.summary)
+      && $('#results .gx-cy').getAttribute('role') === 'img' && document.getElementById($('#results .gx-cy').getAttribute('aria-labelledby'))?.textContent === s.summary, s.summary);
+    const ctl = $$('#results .gx button');
+    check('graph: every graph control is a real button', ctl.length >= 7 && ctl.every((b) => b.tagName === 'BUTTON' && b.type === 'button') && $$('#results .gx [role="button"], #results .gx div[onclick]').length === 0, ctl.map((b) => b.textContent).join(', '));
+    check('graph: the legend names the marks that are drawn', ['start', 'flagged', 'plain', 'arrow'].every((k) => s.legend.includes(k)) && !s.legend.includes('live') && !s.legend.includes('context'), s.legend);
+  });
+
+  await step('graph: hub shortcut', async () => {
+    await search(P.P4);
+    const s = await graphDrawn();
+    const hubs = new Set(Object.values(expected.hubs));
+    check('graph: the hub-shortcut case (S4) draws the longer path P4 > A4 > B4 > F4 and no hub',
+      nodesEq(s.nodes.map((n) => n.hash).sort(), [P.P4, P.A4, P.B4, P.F4].sort()) && !s.nodes.some((n) => hubs.has(n.hash) || n.role === 'hub')
+      && nodesEq(s.edges.map((e) => `${e.from}>${e.to}`).sort(), [`${P.P4}>${P.A4}`, `${P.A4}>${P.B4}`, `${P.B4}>${P.F4}`].sort()), s.edges.map((e) => `${short(e.from)}>${short(e.to)}`));
+  });
+
+  await step('graph: arrows and hops', async () => {
+    await search(P.P4);
+    let s = await graphDrawn();
+    const id = `${P.A4}>${P.B4}`;
+    s = await canvasClick(id);
+    const linked = $$('#results .hop.is-linked');
+    const hop2 = $('#results .path[data-path-index="0"] .hop[data-hop="2"]');
+    check('graph: clicking an arrow highlights it and highlights, focuses and scrolls to the matching hop in the list',
+      s.edges.find((e) => `${e.from}>${e.to}` === id)?.selected && linked.length === 1 && linked[0] === hop2 && document.activeElement === hop2 && s.card?.kind === 'edge' && /8,000 DAI/.test(s.card.text), `${linked.length} linked; card ${s.card?.text.slice(0, 80)}`);
+    const hop1 = $('#results .path[data-path-index="0"] .hop[data-hop="1"]');
+    hop1.querySelector('.hop-head').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    s = g.graphState();
+    const lit = s.edges.filter((e) => e.linked).map((e) => `${e.from}>${e.to}`);
+    check('graph: hovering a hop in the list highlights its arrow', nodesEq(lit, [`${P.P4}>${P.A4}`]), lit);
+    $('#results .paths').dispatchEvent(new MouseEvent('mouseleave'));
+    hop2.querySelector('a.tx')?.focus();
+    s = g.graphState();
+    const lit2 = s.edges.filter((e) => e.linked).map((e) => `${e.from}>${e.to}`);
+    check('graph: focusing a link inside a hop highlights its arrow', nodesEq(lit2, [id]), lit2);
+    document.activeElement?.blur();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  await step('graph: counterparties', async () => {
+    await search(P.P4);
+    let s = await graphDrawn();
+    s = await canvasClick(P.P4);
+    const btn = () => $('#results .gx-card [data-gx="counterparties"]');
+    check('graph: clicking an address opens a card with the full address, copy, the Blockscout link and its actions',
+      s.card?.kind === 'node' && s.card.text.includes(P.P4) && !!$('#results .gx-card button.copy') && $('#results .gx-card a[href$="/address/' + P.P4 + '"]') && !!btn(), s.card?.text.slice(0, 120));
+    const before = s.nodes.length;
+    s = await graphPress(btn());
+    const ctx = s.nodes.filter((n) => n.kind === 'context');
+    const nb = await db.neighbourhood(P.P4, { limit: 8 });
+    const howText = $$('#results > .result > .answered .statement').map((x) => x.textContent).join('\n');
+    check('graph: "Show its counterparties" adds the address\'s counterparties from the neighbourhood query, marked as context (P4: the hub it also traded with)',
+      s.nodes.length > before && ctx.length === nb.counterparties.filter((c) => ![P.A4].includes(c.address.hash)).length && ctx.some((n) => n.hash === expected.hubs.HUB_A && n.role === 'hub' && n.contextOf === P.P4)
+      && s.edges.some((e) => e.kind === 'context') && btn().getAttribute('aria-pressed') === 'true' && s.legend.includes('context') && /added for context/.test(s.summary), { before, after: s.nodes.length, ctx: ctx.map((n) => short(n.hash)) });
+    check('graph: "How this was answered" then also shows the statement that fetched them', /Counterparties of 0xfeed…0009, added to the graph/.test(howText) && /OPTIONAL MATCH \(a\)-\[s:SENT\]-\(b:Address\)/.test(howText), howText.slice(-200));
+    check('graph: an added address is not drawn as part of a path, and no added arrow carries an amount label', s.nodes.filter((n) => n.kind === 'context').every((n) => !s.edges.some((e) => e.kind === 'path' && (e.from === n.hash || e.to === n.hash))) && s.edges.filter((e) => e.kind === 'context').every((e) => !e.label), '');
+    s = await graphPress(btn());
+    check('graph: pressing it again removes them, and their statement', s.nodes.length === before && !s.nodes.some((n) => n.kind === 'context') && !/added to the graph/.test($$('#results > .result > .answered').map((x) => x.textContent).join('')), s.nodes.length);
+    s = await graphPress(btn());
+    const added = s.nodes.length;
+    s = await graphPress($('#results .gx [data-gx="reset"]'));
+    check('graph: "Reset view" removes added counterparties too', added > before && s.nodes.length === before && s.expanded.length === 0 && !s.card, { added, after: s.nodes.length });
+    s = await canvasClick(P.A4);
+    const find = $('#results .gx-card [data-gx="search"]');
+    const r = find ? await click(find, 'Find paths from here (graph card)') : null;
+    check('graph: "Find paths from here" in an address card searches from that address', r?.paths[0]?.nodes[0] === P.A4 && $('#q').value === P.A4, r?.paths[0]?.nodes);
+  });
+
+  await step('graph: one path at a time', async () => {
+    const r = await search(P.P9);
+    let s = await graphDrawn();
+    const all = s.nodes.length;
+    const btns = $$('#results .gx [data-show]');
+    check('graph: with several paths there is a control for all paths or one at a time', btns.length === 4 && btns[0].getAttribute('aria-pressed') === 'true' && btns[0].textContent === 'All three paths', btns.map((b) => b.textContent));
+    s = await graphPress(btns[2]);
+    const want = r.paths[1].nodes;
+    check('graph: "Path 2" draws path 2 alone, and says so', nodesEq(s.nodes.map((n) => n.hash).sort(), [...want].sort()) && s.edges.every((e) => e.refs.every(([p]) => p === 1)) && /^Graph of path 2 of 3:/.test(s.summary) && btns[2].getAttribute('aria-pressed') === 'true', s.summary);
+    s = await graphPress(btns[0]);
+    check('graph: "All three paths" draws the union again', s.nodes.length === all && all === 7, s.nodes.length);
+  });
+
+  await step('graph: no path', async () => {
+    const r = await search(P.C1);
+    const s = await graphDrawn();
+    const nb = await db.neighbourhood(P.C1, { limit: 8 });
+    const want = [P.C1, ...nb.counterparties.map((c) => c.address.hash)].sort();
+    const how = $$('#results .answered .statement h4').map((x) => x.textContent);
+    check('graph: an address with no path draws itself and its largest counterparties (the Neighbours query), under "No path in this snapshot"',
+      r.status === 'none' && /No path in this snapshot/.test(r.heading) && s.mode === 'around' && nodesEq(s.nodes.map((n) => n.hash).sort(), want)
+      && s.nodes.find((n) => n.start)?.hash === P.C1 && s.edges.length >= nb.counterparties.length && s.overlaps.length === 0 && /^Graph of 0xc0de…0029 and its seven largest counterparties/.test(s.summary), s.summary);
+    check('graph: …and "How this was answered" shows the statement that fetched them', how.some((t) => /largest counterparties, drawn in the graph/.test(t)), how);
+    await search('0x' + '12'.repeat(20));
+    check('graph: an address not in the snapshot gets no graph', !$('#results .gx'));
   });
 
   // Last: the engine restart. The test hook blocks the worker like a runaway

@@ -7,6 +7,7 @@ import { h, icon, copyButton } from './dom.js';
 import { answered } from './cypher.js';
 import * as F from './format.js';
 import { liveTag, flowLiveMark, renderOffer, renderFurther, liveNotice } from './live.js';
+import { renderGraph } from './graph.js';
 
 /** A link to the address on Blockscout, showing the short form. */
 export function addressLink(hash) {
@@ -88,7 +89,8 @@ function hop(step, i) {
   const dirs = new Set(step.flows.map((f) => (f.from === step.from ? 'down' : 'up')));
   const dir = dirs.size === 2 ? 'both' : dirs.has('down') ? 'down' : 'up';
   const dirWords = { down: 'money moved down the route', up: 'money moved up the route', both: 'money moved both ways' }[dir];
-  return h('li.hop', { dataset: { hop: i + 1, dir } },
+  // tabindex -1: the graph moves focus here when its arrow for this hop is clicked
+  return h('li.hop', { dataset: { hop: i + 1, dir }, tabindex: '-1' },
     h('span.rail', { 'aria-hidden': 'true' }, h('span.hop-arrow', null, icon(dir))),
     h('div.hop-body', null,
       h('p.hop-head', null,
@@ -124,7 +126,7 @@ function pathArticle(p, idx, total, ctx) {
     route.append(station(n, i === 0 ? 'start' : i === p.nodes.length - 1 ? 'end' : 'mid', ctx));
     if (i < p.steps.length) route.append(hop(p.steps[i], i));
   });
-  return h('article.path', { dataset: { hops: p.hops, target: target.hash, timeOrdered: String(p.timeOrdered) } },
+  return h('article.path', { dataset: { hops: p.hops, target: target.hash, timeOrdered: String(p.timeOrdered), pathIndex: idx } },
     h('header.path-head', null,
       h('h3', null,
         total > 1 ? `Path ${idx + 1}: ` : '',
@@ -221,7 +223,20 @@ export function renderResult(r, ctx) {
   const note = others.length
     ? `For the direction comparison, the same statement also ran with direction ${others.map(([d, x]) => `“${d}” (${F.ms(x.engineMs)})`).join(' and ')}, nearest path only.`
     : null;
-  const how = answered({ steps, roundTripMs: r.roundTripMs, onEdit: ctx.onEdit, open: true, note });
+  // No path: the graph draws the address's largest counterparties, from this statement.
+  const around = !res?.paths.length && r.around?.found && r.around.counterparties.length ? r.around : null;
+  if (around) steps.push(...(around.cypher ?? []).map((c) => ({ ...c, title: 'Its largest counterparties, drawn in the graph' })));
+  // The graph adds statements here when counterparties are added to the drawing.
+  let how = answered({ steps, roundTripMs: r.roundTripMs, onEdit: ctx.onEdit, open: true, note });
+  let extraKey = '[]';
+  const onCypher = (extra) => {
+    const key = JSON.stringify(extra.map((s) => [s.title, s.statement, s.params]));
+    if (key === extraKey) return;
+    extraKey = key;
+    const fresh = answered({ steps: [...steps, ...extra], roundTripMs: r.roundTripMs, onEdit: ctx.onEdit, open: how.open, note });
+    how.replaceWith(fresh);
+    how = fresh;
+  };
 
   const live = ctx.live;
   if (!found.found) {
@@ -239,6 +254,12 @@ export function renderResult(r, ctx) {
   const ctxPaths = { ...ctx, direction: opts.direction };
   const paths = res.paths;
   const head = h('header.result-head', null);
+  // The graph: the union of the paths, or what is around an address with no path.
+  const graph = paths.length || around
+    ? renderGraph({ start: a, paths, around, direction: opts.direction }, {
+      onSearch: ctx.onSearch, fetchCounterparties: ctx.fetchCounterparties, onCypher,
+    })
+    : null;
   // the searched address, with its own Neighbours button, whatever the result
   const who = h('div.result-address', null,
     h('div.addr-line', null, addressLink(found.hash), copyButton(found.hash),
@@ -256,6 +277,7 @@ export function renderResult(r, ctx) {
     if (res.reachableFlagged > paths.length && opts.k < 10 && ctx.onMore) {
       head.append(h('p', null, h('button.btn.btn-quiet', { type: 'button', onclick: ctx.onMore, dataset: { action: 'more' } }, `Show up to ${Math.min(10, res.reachableFlagged)} paths`)));
     }
+    head.append(graph.el);
   } else {
     head.append(
       h('h2', null, 'No path in this snapshot'),
@@ -277,6 +299,7 @@ export function renderResult(r, ctx) {
     head.append(renderFurther({ hash: found.hash, candidates: r.liveNext.candidates, cypher: r.liveNext.cypher, cfg: live.cfg, R: live.rules, busy: live.busy, onStart: live.onFurther }));
   }
   if (paths.length) head.append(h('p.caveat', null, CAVEAT));
+  else if (graph) head.append(graph.el);
 
   const legend = paths.length
     ? h('p.legend', null,
@@ -286,10 +309,12 @@ export function renderResult(r, ctx) {
     : null;
 
   const status = paths.length ? 'paths' : 'none';
+  const list = paths.length ? h('div.paths', null, paths.map((p, i) => pathArticle(p, i, paths.length, ctxPaths))) : null;
+  if (list && graph) graph.attachList(list);
   return h('div.result', { dataset: { status, hash: found.hash, flagged: String(!!a.flagged), hub: String(!!a.hub), live: a.live ? 'true' : null } },
     head,
     legend,
-    paths.length ? h('div.paths', null, paths.map((p, i) => pathArticle(p, i, paths.length, ctxPaths))) : null,
+    list,
     how);
 }
 

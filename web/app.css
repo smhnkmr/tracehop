@@ -362,6 +362,75 @@ a.hash:hover { color: var(--route); text-decoration-color: currentColor; }
 
 .pick-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 
+/* ------------------------------------------------------------ result graph (ui/graph.js)
+   The same marks as the route above: ring, dot, red square, ochre diamond.
+   The drawing itself takes its colours from these custom properties too. */
+
+.gx { margin: 14px 0 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px 10px; min-width: 0; }
+@media (max-width: 600px) { .gx { padding: 12px 10px 8px; margin-inline: 0; } }
+.gx-head { margin-bottom: 8px; }
+.gx-title { font-size: 19px; margin-bottom: 2px; }
+.gx-summary { font-size: 14.5px; color: var(--ink-2); margin: 0; max-width: 80ch; }
+.gx-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 8px 0; }
+.gx-seg, .gx-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.gx-tools { margin-left: auto; }
+.gx-btn {
+  font: inherit; font-size: 14px; line-height: 1.25; cursor: pointer; min-height: 32px; min-width: 32px;
+  padding: 4px 11px; color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius);
+}
+.gx-btn:hover { border-color: var(--route); }
+.gx-btn[aria-pressed="true"] { background: var(--route); border-color: var(--route); color: var(--on-route); font-weight: 600; }
+.gx-btn[data-gx^="zoom"] { font-size: 18px; padding: 0 8px; font-weight: 600; }
+.gx-stage { position: relative; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); overflow: hidden; }
+.gx-cy { width: 100%; height: 300px; }
+.gx-status[hidden] { display: none; }
+.gx-status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: var(--ink-2); font-size: 15px; }
+.gx-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px; margin-top: 8px; }
+.gx-hint { font-size: 13.5px; color: var(--ink-2); margin: 0; max-width: 60ch; }
+.gx-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--ink-2); }
+.gx-key { display: inline-flex; align-items: center; gap: 6px; }
+
+.gx-sw { flex: none; display: inline-block; position: relative; }
+.sw-start { width: 15px; height: 15px; border-radius: 50%; border: 4px solid var(--route); background: var(--sheet); }
+.sw-start-hub { border-color: var(--ochre); }
+.sw-start-flagged { border-radius: 0; border-width: 3px; background: var(--red); }
+.sw-flagged { width: 12px; height: 12px; background: var(--red); }
+.sw-plain, .sw-other { width: 10px; height: 10px; border-radius: 50%; background: var(--route); }
+.sw-other { background: var(--ink-2); }
+.sw-hub { width: 10px; height: 10px; margin: 0 2px; background: var(--ochre); transform: rotate(45deg); }
+.sw-arrow, .sw-arrow-other, .sw-context, .sw-live { width: 26px; height: 10px; }
+.sw-arrow::before, .sw-arrow-other::before, .sw-context::before, .sw-live::before { content: ""; position: absolute; left: 0; right: 7px; top: 4px; border-top: 3px solid var(--route); }
+.sw-arrow::after, .sw-arrow-other::after, .sw-context::after, .sw-live::after { content: ""; position: absolute; right: 0; top: 0; border-style: solid; border-width: 5.5px 0 5.5px 9px; border-color: transparent transparent transparent var(--route); }
+.sw-arrow-other::before, .sw-context::before { border-top-color: var(--ink-2); }
+.sw-arrow-other::after, .sw-context::after { border-left-color: var(--ink-2); }
+.sw-context { opacity: 0.7; }
+.sw-context::before { border-top-width: 2px; }
+.sw-live::before { border-top: 2px dashed var(--live); }
+.sw-live::after { border-left-color: var(--live); }
+
+.gx-card { position: relative; margin-top: 10px; padding: 10px 44px 10px 14px; background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--radius); font-size: 14.5px; }
+.gx-card p { margin: 0 0 4px; }
+.gx-close { position: absolute; top: 6px; right: 6px; font-size: 20px; line-height: 1; }
+.gx-card-kind { font-weight: 600; color: var(--ink-2); font-size: 13.5px; }
+.gx-card-addr { display: flex; align-items: center; gap: 4px; }
+.gx-card-addr .mono { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.gx-card .who { margin: 4px 0 6px; }
+.gx-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gx-card-note { font-size: 14px; color: var(--ink-2); margin-top: 6px !important; }
+.gx-card-note:empty { display: none; }
+.gx-flows { list-style: none; margin: 4px 0; padding: 0; color: var(--ink-2); }
+.gx-flows li { padding: 1px 0; }
+.gx-flows strong { color: var(--ink); }
+.gx-flows .flow-live { margin-left: 4px; }
+
+/* a hop the graph points at, and the hop under the pointer */
+.hop { border-radius: var(--radius); }
+.hop:focus { outline: none; }
+.hop:focus-visible .hop-body { outline: 3px solid var(--route); outline-offset: 1px; }
+.paths .hop:hover .hop-body { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.hop.is-linked .hop-body { background: var(--route-soft); box-shadow: inset 0 0 0 2px var(--route); }
+
 /* ------------------------------------------------------------ how this was answered */
 
 .answered { margin-top: 18px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 10px; min-width: 0; }

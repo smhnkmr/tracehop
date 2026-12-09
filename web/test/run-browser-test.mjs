@@ -140,11 +140,55 @@ async function runUi(name, mode) {
     const r = await page.evaluate(`import(${JSON.stringify(`${url}test/ui-checks.js`)}).then((m) => m.runUiChecks({ mode: ${JSON.stringify(mode)} }))`, { timeout: TIMEOUT_MS });
     report.checks.push(...r.checks);
     report.facts = r.facts;
+    // The graph takes its colours from the page's custom properties and restyles when the scheme changes.
+    const graphState = `import(${JSON.stringify(`${url}ui/graph.js`)}).then((g) => g.graphState())`;
+    const rgb = (hex) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim()); return m ? `rgb(${m.slice(1).map((x) => parseInt(x, 16)).join(',')})` : String(hex); };
+    const same = (a, b) => String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
+    // Real wheel input over the graph (trusted events through the browser's input pipeline):
+    // a plain wheel scrolls the page and leaves the graph alone; Ctrl + wheel zooms the graph only.
+    const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+    const centre = '(() => { const r = document.querySelector("#results .gx-cy").getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()';
+    await page.evaluate('document.querySelector("#results .gx-cy").scrollIntoView({ block: "center", behavior: "instant" })');
+    await pause(400);
+    let at = await page.evaluate(centre);
+    const z0 = (await page.evaluate(graphState))?.zoom, y0 = await page.evaluate('scrollY');
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: at.x, y: at.y, deltaX: 0, deltaY: 240 });
+    await pause(600);
+    const z1 = (await page.evaluate(graphState))?.zoom, y1 = await page.evaluate('scrollY');
+    at = await page.evaluate(centre);
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y, modifiers: 2 });
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: at.x, y: at.y, deltaX: 0, deltaY: -240, modifiers: 2 });
+    await pause(600);
+    const z2 = (await page.evaluate(graphState))?.zoom, y2 = await page.evaluate('scrollY');
+    report.checks.push({
+      name: 'graph: a plain mouse wheel over the graph scrolls the page and does not zoom; Ctrl + wheel zooms the graph and does not scroll the page',
+      ok: z0 > 0 && y1 > y0 && z1 === z0 && z2 > z1 && y2 === y1, detail: JSON.stringify({ z0, z1, z2, y0, y1, y2 }),
+    });
+    await page.evaluate('window.scrollTo({ top: 0, behavior: "instant" })');
+    const light = await page.evaluate(graphState);
+    await page.setColorScheme('dark');
+    await new Promise((res) => setTimeout(res, 500));
+    const dark = await page.evaluate(graphState);
+    await page.setColorScheme('light');
+    await new Promise((res) => setTimeout(res, 300));
+    const back = await page.evaluate(graphState);
+    const schemeOk = light && dark && back && same(rgb(light.colors.cssInk), light.colors.drawnLabel) && same(rgb(dark.colors.cssInk), dark.colors.drawnLabel) && !same(light.colors.drawnLabel, dark.colors.drawnLabel)
+      && same(back.colors.drawnLabel, light.colors.drawnLabel) && (light.colors.drawnRoute === null || (same(rgb(dark.colors.cssRoute), dark.colors.drawnRoute) && !same(light.colors.drawnRoute, dark.colors.drawnRoute)));
+    report.checks.push({ name: 'graph: drawn in the page\'s own colours, and restyled when the colour scheme changes to dark and back', ok: !!schemeOk, detail: JSON.stringify({ light: light?.colors, dark: dark?.colors }) });
     // Phone width: no horizontal page scroll with a result, the neighbours panel and a console table open.
     await page.setViewport({ width: 360, height: 780, dsf: 2, mobile: true });
     await new Promise((res) => setTimeout(res, 400));
     const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     report.checks.push({ name: 'no horizontal page scroll at 360 px wide (result, neighbours and a console table open)', ok: overflow <= 0, detail: `${overflow}px` });
+    const narrow = await page.evaluate(graphState);
+    const gxOverflow = await page.evaluate('(() => { const g = document.querySelector("#results .gx"); return g ? g.scrollWidth - g.clientWidth : null; })()');
+    report.checks.push({
+      name: 'graph: at 360 px it is re-fitted to the column (paths top to bottom), with everything drawn inside the canvas and a sensible height',
+      ok: !!narrow && (narrow.mode === 'around' || narrow.orientation === 'top-to-bottom') && gxOverflow <= 0 && narrow.extent.x1 >= -1 && narrow.extent.x2 <= narrow.size.w + 1
+        && narrow.extent.y1 >= -1 && narrow.extent.y2 <= narrow.size.h + 1 && narrow.size.w <= 330 && narrow.size.h >= 200 && narrow.size.h <= 780 * 0.75 && narrow.overlaps.length === 0,
+      detail: JSON.stringify({ mode: narrow?.mode, orientation: narrow?.orientation, size: narrow?.size, extent: narrow?.extent, overlaps: narrow?.overlaps }),
+    });
     await new Promise((res) => setTimeout(res, 300));
     const origin = new URL(url).origin;
     const foreign = page.requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
