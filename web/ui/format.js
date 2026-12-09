@@ -79,10 +79,3 @@ export const HUB_REASON = {
   'high-activity': 'very high activity',
 };
 export const hubReasonText = (r) => HUB_REASON[r] ?? 'high traffic';
-
-/** Plain words for the three search directions. */
-export const DIRECTION = {
-  either: { short: 'Either way', hint: 'Transfers in either direction count, and the hops on one path may point different ways.' },
-  received: { short: 'Received from', hint: 'Money that could have moved from a sanctioned address to this one, hop by hop.' },
-  sent: { short: 'Sent to', hint: 'Money that could have moved from this address to a sanctioned address, hop by hop.' },
-};

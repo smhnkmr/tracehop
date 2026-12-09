@@ -5,7 +5,6 @@
 // to four hops), so a button never promises a result it does not give.
 
 import { h } from './dom.js';
-import { answered } from './cypher.js';
 import * as F from './format.js';
 
 export const CHECK = { direction: 'either', maxHops: 4, k: 1 };
@@ -89,24 +88,25 @@ export async function pickExamples(db) {
   return { oneHop, multiHop, control, steps };
 }
 
-export function renderExamples(container, ex, onPick, onEdit) {
+/** The statements that picked the examples, titled for the query bar. */
+export const exampleSteps = (ex) => ex.steps.map((s) => ({ ...s, title: 'Candidates for an example' }));
+
+/**
+ * The example buttons. Returns null when none could be picked.
+ * @param {object} ex pickExamples() result
+ * @param {(hash: string) => void} onPick
+ */
+export function renderExamples(ex, onPick) {
   const items = [];
   const btn = (key, title, e) => h('li', null, h('button.example', { type: 'button', dataset: { example: key, hash: e.hash, hops: e.hops }, onclick: () => onPick(e.hash) },
     h('span.example-title', null, title),
     h('span.example-hash', null, F.shortHash(e.hash))));
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   if (ex.oneHop) items.push(btn('one-hop', 'One hop from a sanctioned address', ex.oneHop));
-  if (ex.multiHop) items.push(btn('multi-hop', `${cap(F.word(ex.multiHop.hops))} hops away`, ex.multiHop));
-  if (ex.control) items.push(btn('control', 'A control address, no path', ex.control));
-  if (!items.length) { container.hidden = true; return; }
-  const how = answered({ steps: ex.steps.map((s) => ({ ...s, title: 'Candidates for an example' })), onEdit, open: false });
-  how.classList.add('answered-quiet');
-  how.querySelector('.answered-title').textContent = 'How these were picked';
-  how.querySelector('.answered-intro')?.append(' Each candidate was then checked with the path search, either way, up to four hops, before its button was shown.');
-  container.replaceChildren(
-    h('p.examples-lead', null, 'Or try an address from this snapshot. Examples search either way, up to four hops.'),
-    h('ul.examples-list', null, items),
-    how,
-  );
-  container.hidden = false;
+  if (ex.multiHop) items.push(btn('multi-hop', `${cap(F.word(ex.multiHop.hops))} hops from one`, ex.multiHop));
+  if (ex.control) items.push(btn('control', 'A control address with no route', ex.control));
+  return items.length ? h('ul.examples', null, items) : null;
 }
+
+/** The intro for the query bar when it shows how the examples were picked. */
+export const EXAMPLES_INTRO = 'Relate picked the example addresses with these statements, against the graph in this page. Each candidate was then checked with the route search, in either direction, up to four hops, before its button was shown.';

@@ -1,31 +1,39 @@
-// What the result graph draws, and where. Plain functions, no DOM and no
+// What the graph on the canvas draws, and where. Plain functions, no DOM and no
 // drawing library, so the content and the positions can be read and tested
-// on their own. ui/graph.js turns the result into Cytoscape elements.
+// on their own. ui/graph.js turns them into Cytoscape elements.
 //
 // Content. Everything comes from what Relate returned; nothing here searches.
-//   paths mode:  the union of the returned paths (shapePath objects from
-//                src/flow-time.js). An address on two paths is one node. Every
-//                flow on every hop is grouped by (from, to): one arrow per pair,
-//                in the direction the money moved, so a pair that traded both
-//                ways gets two arrows. Flows are de-duplicated by id, so a hop
-//                that two paths share is not counted twice.
-//   around mode: no path was found; the searched address and its largest
-//                counterparties (the neighbourhood query).
-//   expansions:  "Show its counterparties" on an address adds that address's
-//                largest counterparties (the neighbourhood query) as context.
+//   paths mode:  the union of the routes of all three answers (shapePath objects
+//                from src/flow-time.js, grouped by direction: received, sent,
+//                shared). An address on two routes is one node. Every flow on
+//                every hop is grouped by (from, to): one arrow per pair, in the
+//                direction the money moved, so a pair that traded both ways gets
+//                two arrows. Flows are de-duplicated by id, so a hop that two
+//                routes share is not counted twice. Each node and arrow records
+//                the directions whose routes it is on (`dirs`), and each arrow
+//                the directions in which it is a leg whose dates do not fit
+//                (`late`, from ui/answer.js lateLegs).
+//   around mode: no route in any direction; the searched address and its
+//                largest counterparties (the neighbourhood query).
+//   expansions:  counterparties added on request (from the side panel), as
+//                context: [{hash, n}], n a neighbourhood result or a part of one.
 //
 // Layout. Deterministic, computed here, no simulation. Positions are worked
 // out on two axes, "along" (hop position) and "across" (lane), then mapped to
 // x/y: along runs left to right on wide containers and top to bottom on
-// narrow ones.
-//   paths mode:  the searched address is at hop position 0 and every address on
-//                the sanctions list at the end of a path is at the last
-//                position (the longest drawn path's hop count). Every other
-//                address is at its hop position on its path. Each path gets a
-//                lane, in prefix-tree order so paths that share a beginning sit
-//                next to each other; an address is placed at the mean lane of
-//                the drawn paths through it, and addresses at the same hop
-//                position are then pushed apart to at least one lane.
+// narrow ones, so money flows left to right (or downwards) where it can.
+//   paths mode:  the searched address is at position 0. Routes on which money
+//                comes in (Received from, and shared routes that run that way or
+//                start with money coming in) go to the left, at negative
+//                positions; routes on which money goes out go to the right. On
+//                each side every address on the sanctions list at the end of a
+//                route is at that side's last position, every other address at
+//                its hop position, each route on a lane in prefix-tree order, an
+//                address at the mean lane of the routes through it, and
+//                addresses at the same position pushed apart to at least one
+//                lane. A route that joins both sides (a shared route through
+//                addresses already placed on the left and on the right) puts its
+//                other addresses on a new lane above, between its neighbours.
 //   around mode: the searched address in the middle, counterparties that sent
 //                it more than they received on the left (or above), the others
 //                on the right (or below), largest first from the middle out.
@@ -33,7 +41,10 @@
 //                address they belong to, centred on it, senders before
 //                receivers, so they never sit on a lane.
 
+import { lateLegs, moneyOf } from './answer.js';
+
 export const NAME_CHARS = { wide: 16, narrow: 14 };
+export const DIRECTIONS = ['received', 'sent', 'shared'];
 
 /** "$1.52M", "$15.2K", "$9,450", "under $1": three significant figures above $10,000. */
 export function usdShort(n) {
@@ -60,23 +71,24 @@ export const edgeId = (from, to) => `${from}>${to}`;
  * Builds the content of the drawing.
  * @param {object} spec
  *   start       the searched address (address object with hash, flagged, hub, label, live fields)
- *   paths       every path of the result, in result order (may be empty)
- *   show        'all' or the index of the one path to draw
+ *   routes      {received: path[], sent: path[], shared: path[]}: the routes each answer shows
+ *               (any may be empty or missing). `paths` alone is read as shared routes.
  *   around      neighbourhood result for the searched address (around mode), or null
  *   expansions  [{hash, n}] counterparties added on request, in the order asked; n is a
- *               neighbourhood result
- * @returns {{mode, nodes: Map, edges: Map, paths: Array<{index, hashes}>, expansions: Array, skipped: string[]}}
+ *               neighbourhood result (or one with only some of its counterparties)
+ * @returns {{mode, nodes: Map, edges: Map, paths: Array<{dir, index, hashes, side}>, expansions: Array, skipped: string[]}}
  */
-export function buildGraph({ start, paths = [], show = 'all', around = null, expansions = [] }) {
+export function buildGraph({ start, routes = null, paths = [], around = null, expansions = [] }) {
+  const byDir = routes ?? { shared: paths };
   const nodes = new Map();
   const edges = new Map();
-  const mode = paths.length ? 'paths' : 'around';
+  const mode = DIRECTIONS.some((d) => byDir[d]?.length) ? 'paths' : 'around';
   const node = (a, kind, extra = {}) => {
     let n = nodes.get(a.hash);
     if (!n) {
       n = {
         id: a.hash, hash: a.hash, address: a, role: roleOf(a), kind, start: a.hash === start.hash,
-        live: a.live ? (a.liveLookedUp ? 'read' : 'added') : null, contextOf: null, ...extra,
+        live: a.live ? (a.liveLookedUp ? 'read' : 'added') : null, contextOf: null, dirs: new Set(), ...extra,
       };
       nodes.set(a.hash, n);
     }
@@ -85,21 +97,36 @@ export function buildGraph({ start, paths = [], show = 'all', around = null, exp
   const flow = (f, kind, ref) => {
     const id = edgeId(f.from, f.to);
     let e = edges.get(id);
-    if (!e) { e = { id, from: f.from, to: f.to, kind, flows: [], refs: [] }; edges.set(id, e); }
-    else if (kind === 'context' && e.kind !== 'context') return false; // already drawn as part of the result
+    if (!e) { e = { id, from: f.from, to: f.to, kind, flows: [], refs: [], dirs: new Set(), late: new Set() }; edges.set(id, e); }
+    else if (kind === 'context' && e.kind !== 'context') return false; // already drawn as part of a route
     if (!e.flows.some((x) => flowKey(x) === flowKey(f))) e.flows.push(f);
-    if (ref && !e.refs.some((r) => r.path === ref.path && r.hop === ref.hop)) e.refs.push(ref);
+    if (ref) {
+      e.dirs.add(ref.dir);
+      if (!e.refs.some((r) => r.dir === ref.dir && r.path === ref.path && r.hop === ref.hop)) e.refs.push(ref);
+    }
     return true;
   };
 
   const visible = [];
   if (mode === 'paths') {
-    const which = show === 'all' || !paths[show] ? paths.map((_, i) => i) : [show];
-    for (const pi of which) {
-      const p = paths[pi];
-      p.nodes.forEach((a) => node(a, 'path'));
-      p.steps.forEach((st, hi) => { for (const f of st.flows) flow(f, 'path', { path: pi, hop: hi }); });
-      visible.push({ index: pi, hashes: p.nodes.map((a) => a.hash) });
+    for (const dir of DIRECTIONS) {
+      (byDir[dir] ?? []).forEach((p, pi) => {
+        p.nodes.forEach((a) => node(a, 'path').dirs.add(dir));
+        p.steps.forEach((st, hi) => { for (const f of st.flows) flow(f, 'path', { dir, path: pi, hop: hi }); });
+        // legs whose dates do not fit, on the arrow the money would have taken
+        const money = moneyOf(p, dir);
+        const late = lateLegs(p, money);
+        const hashes = p.nodes.map((a) => a.hash);
+        for (const i of late?.keys() ?? []) {
+          const id = money === 'sent' ? edgeId(hashes[i], hashes[i + 1]) : edgeId(hashes[i + 1], hashes[i]);
+          edges.get(id)?.late.add(dir);
+        }
+        // which side of the searched address the route is drawn on: money coming in on the left
+        const first = p.steps[0]?.flows ?? [];
+        const outFirst = first.some((f) => f.from === hashes[0]);
+        const side = money === 'received' ? -1 : money === 'sent' ? 1 : outFirst ? 1 : -1;
+        visible.push({ dir, index: pi, hashes, side });
+      });
     }
   } else if (around?.found) {
     node(around.center ?? start, 'around');
@@ -153,8 +180,8 @@ export function laneOrder(hashLists) {
   return out;
 }
 
-/** Half the width of a label in the graph's 11 px monospace font, in pixels. */
-export const labelHalf = (text) => Math.max(...String(text).split('\n').map((l) => l.length)) * 3.35 + 4;
+/** Half the width of a label in the graph's 11.5 px monospace font, in pixels. */
+export const labelHalf = (text) => Math.max(...String(text).split('\n').map((l) => l.length)) * 3.45 + 4;
 
 /**
  * Spacing in CSS pixels at zoom 1, by container width. `nodeHalf` and
@@ -168,7 +195,7 @@ export function metricsFor(width, mode, { nodeHalf = 56, edgeHalf = 34, contextH
   const aroundAlong = Math.round(Math.max(narrow ? 132 : 170, 2 * (nodeHalf + edgeHalf + 4)));
   const aroundAcross = (narrow ? 62 : 74) + (twoLine ? 12 : 0);
   if (!narrow) {
-    const along = Math.round(Math.min(196, Math.max(160, 2 * (nodeHalf + edgeHalf + 8))));
+    const along = Math.round(Math.min(200, Math.max(172, 2 * (nodeHalf + edgeHalf + 12))));
     // added counterparties: one row, each just wider than its label
     const bandStep = Math.round(Math.min(132, Math.max(92, 2 * contextHalf + 12)));
     return { narrow, flip: false, along, across: 92, bandStep, perRow: 8, aroundAlong, aroundAcross };
@@ -183,32 +210,86 @@ export function metricsFor(width, mode, { nodeHalf = 56, edgeHalf = 34, contextH
  * Positions for every node of `g`.
  * @returns {{pos: Map<string, {x, y}>, flip: boolean, bands: Array}}
  */
+/**
+ * Columns and lanes for one side's routes (the layout of a single result before
+ * there were three answers): the searched address at column 0, flagged ends at
+ * the last column, a lane per route in prefix-tree order, nodes at the mean lane
+ * of their routes, pushed apart within a column. Writes {col, lane} into `out`
+ * (columns multiplied by `sign`), with the searched address's lane at 0; returns
+ * the flagged ends moved to the last column.
+ */
+function placeSide(paths, g, sign, out) {
+  const pushed = new Set();
+  if (!paths.length) return pushed;
+  const order = laneOrder(paths.map((p) => p.hashes));
+  const laneOf = new Map(order.map((k, l) => [k, l]));
+  const last = Math.max(...paths.map((p) => p.hashes.length - 1));
+  const col = new Map(), lanes = new Map(), firstLane = new Map();
+  paths.forEach((p, k) => p.hashes.forEach((hash, i) => {
+    const end = i === p.hashes.length - 1 && g.nodes.get(hash)?.role === 'flagged';
+    const c = i === 0 ? 0 : end ? last : i;
+    if (end && i !== last) pushed.add(hash);
+    col.set(hash, Math.min(col.get(hash) ?? Infinity, c));
+    if (!lanes.has(hash)) lanes.set(hash, []);
+    lanes.get(hash).push(laneOf.get(k));
+    firstLane.set(hash, Math.min(firstLane.get(hash) ?? Infinity, laneOf.get(k)));
+  }));
+  const ideal = new Map([...lanes].map(([hash, ls]) => [hash, ls.reduce((s, x) => s + x, 0) / ls.length]));
+  const byCol = new Map();
+  for (const [hash, c] of col) { if (!byCol.has(c)) byCol.set(c, []); byCol.get(c).push(hash); }
+  const placed = new Map();
+  for (const [c, hs] of byCol) {
+    hs.sort((x, y) => ideal.get(x) - ideal.get(y) || firstLane.get(x) - firstLane.get(y) || (x < y ? -1 : 1));
+    const v = [];
+    hs.forEach((x, j) => { v[j] = j === 0 ? ideal.get(x) : Math.max(ideal.get(x), v[j - 1] + 1); });
+    const shift = hs.reduce((s, x, j) => s + (v[j] - ideal.get(x)), 0) / hs.length;
+    hs.forEach((x, j) => placed.set(x, { col: c * sign, lane: v[j] - shift }));
+  }
+  const zero = placed.get(paths[0].hashes[0])?.lane ?? 0; // the searched address sits on lane 0 on both sides
+  for (const [hash, p] of placed) if (!out.has(hash)) out.set(hash, { col: p.col, lane: p.lane - zero });
+  for (const hash of [...pushed]) if (col.get(hash) !== last) pushed.delete(hash);
+  return pushed;
+}
+
 export function layoutGraph(g, m) {
   const P = new Map(); // id -> {a: along, c: across}, in pixels
   const across = g.mode === 'around' && m.aroundAcross ? m.aroundAcross : m.across;
+  let pushed = new Set();
   if (g.mode === 'paths') {
-    const order = laneOrder(g.paths.map((p) => p.hashes));
-    const laneOf = new Map(order.map((k, l) => [k, l]));
-    const last = Math.max(...g.paths.map((p) => p.hashes.length - 1));
-    const col = new Map(), lanes = new Map(), firstLane = new Map();
-    g.paths.forEach((p, k) => p.hashes.forEach((hash, i) => {
-      const end = i === p.hashes.length - 1 && g.nodes.get(hash)?.role === 'flagged';
-      const c = i === 0 ? 0 : end ? last : i;
-      col.set(hash, Math.min(col.get(hash) ?? Infinity, c));
-      if (!lanes.has(hash)) lanes.set(hash, []);
-      lanes.get(hash).push(laneOf.get(k));
-      firstLane.set(hash, Math.min(firstLane.get(hash) ?? Infinity, laneOf.get(k)));
-    }));
-    const ideal = new Map([...lanes].map(([hash, ls]) => [hash, ls.reduce((s, x) => s + x, 0) / ls.length]));
-    const byCol = new Map();
-    for (const [hash, c] of col) { if (!byCol.has(c)) byCol.set(c, []); byCol.get(c).push(hash); }
-    for (const [c, hs] of byCol) {
-      hs.sort((x, y) => ideal.get(x) - ideal.get(y) || firstLane.get(x) - firstLane.get(y) || (x < y ? -1 : 1));
-      const v = [];
-      hs.forEach((x, j) => { v[j] = j === 0 ? ideal.get(x) : Math.max(ideal.get(x), v[j - 1] + 1); });
-      const shift = hs.reduce((s, x, j) => s + (v[j] - ideal.get(x)), 0) / hs.length;
-      hs.forEach((x, j) => P.set(x, { a: c * m.along, c: (v[j] - shift) * across }));
+    // one copy of each route (a shared route is often a directed one again)
+    const seen = new Set();
+    const uniq = g.paths.filter((p) => { const k = p.hashes.join(); if (seen.has(k)) return false; seen.add(k); return true; });
+    const side = new Map(); // address -> -1 (left) or 1 (right), the searched address excepted
+    const groups = new Map([[-1, []], [1, []]]);
+    const bridging = [];
+    for (const p of uniq) {
+      const inner = p.hashes.slice(1);
+      const sides = new Set(inner.map((x) => side.get(x)).filter((s) => s !== undefined));
+      let s = p.side;
+      if (sides.size === 2 || (p.dir !== 'shared' && sides.size === 1 && !sides.has(p.side))) { bridging.push(p); continue; }
+      if (sides.size === 1) s = [...sides][0];
+      groups.get(s).push(p);
+      for (const x of inner) if (!side.has(x)) side.set(x, s);
     }
+    const out = new Map([[g.start, { col: 0, lane: 0 }]]);
+    for (const [s, paths] of groups) for (const x of placeSide(paths, g, s, out)) pushed.add(x);
+    // routes that join the two sides: their other addresses on new lanes above, between their neighbours
+    for (const p of bridging) {
+      const lanes = [...out.values()].map((v) => v.lane);
+      let lane = Math.min(...lanes) - 1;
+      const idx = p.hashes.map((x, i) => (out.has(x) ? i : -1)).filter((i) => i >= 0);
+      p.hashes.forEach((x, i) => {
+        if (out.has(x)) return;
+        const prev = Math.max(...idx.filter((j) => j < i));
+        const next = idx.filter((j) => j > i)[0];
+        const cp = out.get(p.hashes[prev]).col;
+        const c = next === undefined ? cp + p.side * (i - prev) : cp + (out.get(p.hashes[next]).col - cp) * (i - prev) / (next - prev);
+        const col = Math.round(c);
+        while ([...out.values()].some((v) => v.col === col && Math.abs(v.lane - lane) < 1)) lane -= 1;
+        out.set(x, { col, lane });
+      });
+    }
+    for (const [hash, v] of out) P.set(hash, { a: v.col * m.along, c: v.lane * across });
   } else {
     const center = [...g.nodes.values()].find((n) => n.kind === 'around' && n.start) ?? [...g.nodes.values()][0];
     P.set(center.id, { a: 0, c: 0 });
@@ -270,7 +351,8 @@ export function layoutGraph(g, m) {
   const pos = new Map();
   for (const [id, p] of P) pos.set(id, m.flip ? { x: p.c, y: p.a } : { x: p.a, y: p.c });
   // sides: for added counterparties, -1 above (or left of) the lanes, 1 below (or right of) them
-  return { pos, flip: !!m.flip, bands, sides: sideOf };
+  // pushed: addresses on the list moved out to their side's last position (arrows to them may bend)
+  return { pos, flip: !!m.flip, bands, sides: sideOf, pushed };
 }
 
 /** The node label: short address, and the name on a second line when there is one. */
@@ -285,17 +367,21 @@ export function nodeLabel(a, narrow) {
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const word = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? n.toLocaleString('en-US');
 
+const DIR_WORDS = { received: 'Received from', sent: 'Sent to', shared: 'Shared counterparties' };
+
 /** The text alternative: what is drawn, in one or two sentences. */
-export function describeGraph(g, { totalPaths = g.paths.length, short = (h) => h } = {}) {
+export function describeGraph(g, { dir = null, short = (h) => h } = {}) {
   const count = g.nodes.size, arrows = g.edges.size;
   const ctx = [...g.nodes.values()].filter((n) => n.kind === 'context').length;
   const ctxText = ctx
     ? ` It also shows ${plural(ctx, 'counterparty', 'counterparties')} added for context, around ${g.expansions.filter((x) => x.added.length).map((x) => short(x.hash)).join(' and ')}.`
     : '';
   if (g.mode === 'paths') {
-    const which = g.paths.length < totalPaths ? `path ${g.paths[0].index + 1} of ${totalPaths}` : plural(g.paths.length, 'path');
-    return `Graph of ${which}: ${plural(count, 'address', 'addresses')}, ${plural(arrows, 'arrow')}. Arrows point the way the money moved.${ctxText} The list below gives every address and transfer.`;
+    const by = Object.fromEntries(DIRECTIONS.map((d) => [d, g.paths.filter((p) => p.dir === d).length]));
+    const parts = DIRECTIONS.filter((d) => by[d]).map((d) => `${DIR_WORDS[d]} ${by[d]}`);
+    const lit = dir ? ` ${DIR_WORDS[dir]} is highlighted${by[dir] ? '' : ', and has no route'}.` : '';
+    return `Graph of the routes of all three answers (${parts.join(', ')}): ${plural(count, 'address', 'addresses')}, ${plural(arrows, 'arrow')}. Arrows point the way the money moved.${lit}${ctxText} The side panel lists every address and transfer of the highlighted answer.`;
   }
   const cps = [...g.nodes.values()].filter((n) => n.kind === 'around' && !n.start).length;
-  return `Graph of ${short(g.start)} and its ${cps === 1 ? 'one counterparty' : `${word(cps)} largest counterparties`} by approximate USD: ${plural(count, 'address', 'addresses')}, ${plural(arrows, 'arrow')}. Arrows point the way the money moved.${ctxText} Neighbours lists every transfer.`;
+  return `Graph of ${short(g.start)} and its ${cps === 1 ? 'one counterparty' : `${word(cps)} largest counterparties`} by approximate USD: ${plural(count, 'address', 'addresses')}, ${plural(arrows, 'arrow')}. Arrows point the way the money moved.${ctxText} Select an address to list its transfers in the side panel.`;
 }

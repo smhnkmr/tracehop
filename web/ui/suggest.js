@@ -3,7 +3,7 @@
 // addresses whose hash starts with, or whose label contains, the text.
 
 import { h } from './dom.js';
-import { roleTags } from './route.js';
+import { roleChips, mark } from './inspector.js';
 import * as F from './format.js';
 
 export function setupSuggest(input, list, db, onPick) {
@@ -49,7 +49,7 @@ export function setupSuggest(input, list, db, onPick) {
       id: `suggestion-${i}`, role: 'option', 'aria-selected': 'false', dataset: { hash: a.hash },
       onmousedown: (e) => e.preventDefault(), // keep focus in the input
       onclick: () => pick(i),
-    }, h('span.mono', null, F.shortHash(a.hash)), a.label ? h('span.suggestion-label', null, a.label) : null, roleTags(a))));
+    }, mark(a), h('span.mono', null, F.shortHash(a.hash)), a.label ? h('span.suggestion-label', null, a.label) : null, roleChips(a))));
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     setActive(-1);

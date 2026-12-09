@@ -75,10 +75,10 @@ export function renderOffer({ hash, address, cfg, R, busy, onStart }) {
   let lead;
   if (!address) {
     lead = [h('strong', null, 'You can read this address\'s own transfers live. '),
-      'Tracehop fetches its largest ETH and stablecoin transfers from the Blockscout explorer, applies the same thresholds as the snapshot, adds them to the graph in this browser, and searches again. If one of its counterparties is in the snapshot, a path may appear.'];
+      'Tracehop fetches its largest ETH and stablecoin transfers from the Blockscout explorer, applies the same thresholds as the snapshot, adds them to the graph in this browser, and searches again. If one of its counterparties is in the snapshot, a route may appear.'];
   } else if (address.hub) {
     lead = [h('strong', null, 'The crawler never reads the transfers of a hub, so this address\'s own counterparties are not in the snapshot. '),
-      'You can read its largest transfers live from the Blockscout explorer, with the same thresholds as the snapshot. Paths will still never pass through it.'];
+      'You can read its largest transfers live from the Blockscout explorer, with the same thresholds as the snapshot. Routes will still never pass through it.'];
   } else {
     lead = [h('strong', null, 'The crawler did not read this address\'s own transfers. '),
       'It is in the snapshot only because addresses the crawler did read traded with it, so some of its counterparties are missing. You can read them live from the Blockscout explorer, with the same thresholds as the snapshot, and search again.'];
@@ -135,10 +135,10 @@ export function renderProgress({ hash, mode, candidates = [], cfg, R, onStop }) 
   const list = h('ol.load-steps.live-steps', null, tasks);
   const count = h('span.live-count-n', null, '0 requests so far');
   const waiting = h('span.live-wait');
-  const stop = h('button.btn', { type: 'button', dataset: { action: 'live-stop' }, onclick: () => { stop.disabled = true; onStop(); } }, 'Stop');
-  const el = h('div.result.live-progress', { dataset: { status: 'live-running', hash, mode } },
-    h('header.result-head', null,
-      h('h2', null, mode === 'further' ? `Going one step further from ${short(hash)}` : `Looking up ${short(hash)} on Blockscout`),
+  const stop = h('button.btn', { type: 'button', dataset: { action: 'live-stop' }, onclick: () => { stop.disabled = true; onStop(); } }, 'Stop the lookup');
+  const el = h('section.insp-view.live-progress', { dataset: { view: 'live-running', hash, mode } },
+    h('header.insp-head', null,
+      h('h2', { tabindex: '-1' }, mode === 'further' ? `Going one step further from ${short(hash)}` : `Looking up ${short(hash)} on Blockscout`),
       h('p', null, `Reading from ${cfg.host}, one request at a time and no more than two a second. Nothing is added to the graph until every step has finished, so stopping part-way changes nothing.`)),
     list,
     h('p.live-count', { 'aria-live': 'polite' }, count, waiting),
@@ -177,7 +177,7 @@ export function renderProgress({ hash, mode, candidates = [], cfg, R, onStop }) 
     address(i) { current = i; set(`a${i}`, 'active', 'starting'); },
     addressDone(i, read) { set(`a${i}`, 'done', read.expanded ? `read: ${F.plural(read.result.top.length, 'counterparty', 'counterparties')} kept` : `a hub (${F.hubReasonText(read.hubReason)}): not read`); },
     request(n) { count.textContent = `${F.plural(n, 'request')} so far`; waiting.textContent = ''; },
-    wait(ms) { waiting.textContent = ` · waiting ${(ms / 1000).toFixed(1)} s, as Blockscout's rate-limit headers ask`; },
+    wait(ms) { waiting.textContent = `, then waiting ${(ms / 1000).toFixed(1)} s, as Blockscout's rate-limit headers ask`; },
   };
 }
 
@@ -218,10 +218,10 @@ export function renderLiveError(err, { hash, requests, cfg, mode, onRetry, busy 
       title = 'Live lookup stopped: the data could not be added';
       body = `Everything was fetched (${n}), but Relate could not add it to the graph: ${err?.message ?? err}.`;
   }
-  return h('div.result.live-ended', { dataset: { status: 'live-error', kind: err?.kind ?? 'merge', hash } },
-    h('header.result-head', null,
-      h('h2', null, title),
-      h('p.result-summary', null, body),
+  return h('section.insp-view.live-ended', { dataset: { view: 'live-error', kind: err?.kind ?? 'merge', hash } },
+    h('header.insp-head', null,
+      h('h2', { tabindex: '-1' }, title),
+      h('p.insp-lead', null, body),
       h('p', null, h('strong', null, 'Nothing was added to the graph. '),
         'A lookup is added only when every request has succeeded, so the graph is exactly as it was before.')),
     h('div.live-offer-row', null,
@@ -234,10 +234,10 @@ export function renderLiveError(err, { hash, requests, cfg, mode, onRetry, busy 
 export function renderNothing(read, { hash, requests, cfg, R, addressLink }) {
   const unknown = read.profile === null && read.counters === null;
   const tx = Number(read.counters?.transactions_count ?? 0), tt = Number(read.counters?.token_transfers_count ?? 0);
-  return h('div.result.live-ended', { dataset: { status: 'live-empty', hash } },
-    h('header.result-head', null,
-      h('h2', null, unknown ? 'Blockscout has no record of this address' : 'Nothing to add'),
-      h('p.result-summary', null, addressLink(hash), unknown
+  return h('section.insp-view.live-ended', { dataset: { view: 'live-empty', hash } },
+    h('header.insp-head', null,
+      h('h2', { tabindex: '-1' }, unknown ? 'Blockscout has no record of this address' : 'Nothing to add'),
+      h('p.insp-lead', null, addressLink(hash), unknown
         ? ` is not known to ${cfg.host}: it answered “not found”, which usually means the address has never sent or received a transaction.`
         : ` has ${F.plural(tx, 'transaction')} and ${F.plural(tt, 'token transfer')} on ${cfg.host}, but none of its ETH or stablecoin transfers meets the snapshot's thresholds (${R.minEth} ETH, ${F.count(R.minStable)} of a stablecoin), so there was nothing to add.`),
       h('p', null, `The graph is unchanged. ${F.plural(requests, 'request')} ${requests === 1 ? 'was' : 'were'} made.`)));
@@ -257,7 +257,7 @@ export function liveNotice(a, info, { cfg, R }) {
     const m = info?.merged;
     parts.push(`Tracehop read this address's own transfers from ${cfg.host}${info ? ` (${F.plural(info.requests, 'request')} in ${took(info.ms)})` : ''}, under the snapshot's thresholds, and kept its ${F.count(R?.topCounterparties ?? 15)} largest counterparties`);
     parts.push(m ? `: that added ${F.plural(m.nodesCreated, 'address', 'addresses')} and ${F.plural(m.flowsCreated, 'flow')} to the graph${m.flowsReplaced ? `, and updated ${F.plural(m.flowsReplaced, 'flow')} it saw more transfers of` : ''}${m.flowsKept ? `; ${F.plural(m.flowsKept, 'flow')} ${were(m.flowsKept)} already in the snapshot and ${m.flowsKept === 1 ? 'was' : 'were'} kept as ${m.flowsKept === 1 ? 'it was' : 'they were'}` : ''}.` : '.');
-    if (a.hub) parts.push(` It is a hub (${F.hubReasonText(a.hubReason)}), which the crawler does not read; it was read because you asked for it. Paths still never pass through it.`);
+    if (a.hub) parts.push(` It is a hub (${F.hubReasonText(a.hubReason)}), which the crawler does not read; it was read because you asked for it. Routes still never pass through it.`);
     if (a.truncated) parts.push(` It has more transfers than a lookup reads (${R?.ethPages ?? 4} pages of ETH, ${R?.tokenPages ?? 2} per stablecoin), so smaller or older ones may be missing.`);
   } else if (a.liveLookedUp) {
     parts.push(h('strong', null, `Checked by live lookup at ${t}. `), `Its profile and activity counts make it a hub (${F.hubReasonText(a.hubReason)}), so, as in the crawl, its transfers were not read.`);
