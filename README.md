@@ -41,7 +41,8 @@ Then open http://127.0.0.1:8080/. The Relate engine and the data snapshot are al
 in the repository, so nothing has to be installed or downloaded first.
 
 The hosted copy at https://tracehop.vercel.app is the `web/` folder served as static
-files by Vercel, with no build step (see `web/vercel.json` and `web/.vercelignore`).
+files by Vercel, with no build step (see `web/vercel.json` and `.vercelignore`). Every
+push to `main` deploys it.
 
 Try the three example buttons under the search box. They are picked from the loaded
 graph each time: an address one hop from a sanctioned address, one two hops away, and
