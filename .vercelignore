@@ -1,0 +1,16 @@
+# The Vercel project's Root Directory is web/. Only the page, its modules, the
+# Relate engine and the snapshot are deployed. web/.vercelignore lists the same
+# exclusions relative to web/, for whichever of the two files a deployment reads.
+/crawler
+/data
+/SNAPSHOT_FORMAT.md
+/README.md
+/LICENSE
+node_modules
+/web/package.json
+/web/package-lock.json
+/web/test
+/web/test-data
+/web/tools
+/web/screenshots
+/web/spike.html

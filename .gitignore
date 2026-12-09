@@ -10,3 +10,5 @@ data/*.log
 # headless browser profiles and per-run test reports
 web/test-data/.profile-*/
 web/test-data/*-report-*.json
+
+.vercel
