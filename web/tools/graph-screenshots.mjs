@@ -48,7 +48,7 @@ const b = await launchBrowser({ exe, profile: join(WEB_ROOT, 'test-data', `.prof
 let failed = 0;
 try {
   for (const v of VIEWS) {
-    const page = await b.newPage({ width: v.width, height: v.height, dsf: v.dsf, mobile: v.mobile, colorScheme: 'dark' });
+    const page = await b.newPage({ width: v.width, height: v.height, dsf: v.dsf, mobile: v.mobile, colorScheme: 'light' });
     await page.goto(`${url}index.html${args.synthetic ? '?data=synthetic' : ''}`);
     await page.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });
     for (const address of addresses) {

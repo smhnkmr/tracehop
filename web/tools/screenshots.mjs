@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screenshots of index.html in headless Edge (or Chrome), at desktop and phone
-// width, dark (the page has no light scheme). Writes PNGs to web/screenshots/.
+// width, light (the page has no dark scheme). Writes PNGs to web/screenshots/.
 //
 //   node tools/screenshots.mjs                      # real snapshot (data/snapshot.json)
 //   node tools/screenshots.mjs --synthetic          # synthetic test data instead
@@ -80,7 +80,7 @@ async function shot(page, v, name, opts = {}) {
 
 try {
   for (const v of VIEWS) {
-    const page = await b.newPage({ width: v.width, height: v.height, dsf: v.dsf, mobile: v.mobile, colorScheme: 'dark' });
+    const page = await b.newPage({ width: v.width, height: v.height, dsf: v.dsf, mobile: v.mobile, colorScheme: 'light' });
     if (api) {
       await page.goto(`${url}index.html?data=synthetic&liveApi=${encodeURIComponent(api.url)}`);
       await page.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });

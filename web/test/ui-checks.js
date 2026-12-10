@@ -459,11 +459,20 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
   await step('look', async () => {
     const cs = getComputedStyle(document.documentElement);
     const body = getComputedStyle(document.body);
-    check('dark only: color-scheme dark, the canvas colour behind the page, light text', cs.colorScheme === 'dark' && body.backgroundColor === 'rgb(16, 28, 38)' && body.color === 'rgb(229, 237, 242)', `${cs.colorScheme} ${body.backgroundColor} ${body.color}`);
+    check('light only: color-scheme light, the canvas paper behind the page, ink text', cs.colorScheme === 'light' && body.backgroundColor === 'rgb(237, 240, 241)' && body.color === 'rgb(19, 31, 56)', `${cs.colorScheme} ${body.backgroundColor} ${body.color}`);
     await document.fonts.ready;
     const loaded = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/"/g, '')} ${f.weight}`);
-    check('the interface is set in IBM Plex Sans Condensed and hashes in IBM Plex Mono, both loaded from this site', /IBM Plex Sans Condensed/.test(body.fontFamily) && loaded.includes('IBM Plex Sans Condensed 400') && loaded.some((f) => f.startsWith('IBM Plex Mono'))
-      && !document.querySelector('link[href*="fonts.googleapis"], link[href*="fonts.gstatic"]'), loaded.join(', '));
+    const fontFiles = performance.getEntriesByType('resource').filter((r) => /\.woff2$/.test(r.name)).map((r) => r.name);
+    check('the interface is set in Public Sans and hashes in IBM Plex Mono, both loaded from this site and no other',
+      /^"?Public Sans"?,/.test(body.fontFamily) && loaded.includes('Public Sans 400') && loaded.some((f) => f.startsWith('IBM Plex Mono'))
+      && fontFiles.length > 0 && fontFiles.every((u) => new URL(u).origin === location.origin && /\/vendor\/fonts\//.test(u))
+      && !document.querySelector('link[href*="fonts.googleapis"], link[href*="fonts.gstatic"]'), `${loaded.join(', ')} | ${fontFiles.map((u) => u.split('/').pop()).join(', ')}`);
+    // contrast of text on the surfaces it sits on, from the computed colours (WCAG relative luminance)
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const muted = getComputedStyle($('.cv-tip')).color, panel = getComputedStyle($('#inspector')).backgroundColor, canvasBg = getComputedStyle($('#canvas')).backgroundColor;
+    const pairs = { mutedOnPanel: ratio(muted, panel), mutedOnCanvas: ratio(muted, canvasBg), inkOnPanel: ratio(body.color, panel) };
+    check('muted text has a contrast of at least 4.5 to 1 on the panels and on the canvas', pairs.mutedOnPanel >= 4.5 && pairs.mutedOnCanvas >= 4.5 && pairs.inkOnPanel >= 7, Object.fromEntries(Object.entries(pairs).map(([k, v]) => [k, v.toFixed(2)])));
     check('two skip links (to the search and to the answer) and a live region for announcements', $$('a.skip').map((a) => a.getAttribute('href')).join() === '#q,#inspector' && $('#live')?.getAttribute('aria-live') === 'polite');
   });
 
@@ -848,6 +857,15 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     const rgb = (hex) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim()); return m ? `rgb(${m.slice(1).map((x) => parseInt(x, 16)).join(',')})` : String(hex); };
     const same = (a, b) => String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
     check('canvas: drawn in the page\'s own colours: route blue, dim for other answers, readable labels in both', same(rgb(c.cssRoute), c.drawnRoute) && same(rgb(c.cssDim), c.drawnDim) && same(rgb(c.cssText), c.drawnLabel) && same(rgb(c.cssMuted), c.drawnDimLabel), c);
+    // the selected answer in the side panel is a checked box, the others empty boxes: a mark, not only a colour
+    const rows = $$('#inspector .dir'), mark = (b) => getComputedStyle(b, '::before');
+    check('side panel: the three answers are boxes; only the selected one is pressed and only it shows the check mark',
+      rows.length === 3 && rows.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && $('#inspector .dir[aria-pressed="true"]')?.dataset.dir === 'received'
+      && rows.every((b) => mark(b).content !== 'none' && parseFloat(mark(b).width) >= 12 && mark(b).borderTopStyle === 'solid'
+        && (b.getAttribute('aria-pressed') === 'true') === /svg/.test(mark(b).backgroundImage)),
+      rows.map((b) => `${b.dataset.dir} ${b.getAttribute('aria-pressed')} ${mark(b).backgroundImage.slice(0, 30)}`));
+    const legs = $$('#inspector .legs'), legNo = legs.flatMap((ol) => $$('.leg', ol)).map((li) => getComputedStyle(li, '::before').content);
+    check('side panel: the legs of each route are numbered lines (a counter that starts again for each route)', legs.length > 0 && legNo.length > 0 && legNo.every((x) => x === 'counter(leg)') && legs.every((ol) => getComputedStyle(ol).counterReset === 'leg 0'), legNo);
   });
 
   await step('canvas: hub shortcut', async () => {

@@ -58,7 +58,7 @@ const helper = `${url}test/investigator-checks.js`;
 let failed = 0;
 
 async function open(view) {
-  const page = await b.newPage({ ...view, colorScheme: 'dark' });
+  const page = await b.newPage({ ...view, colorScheme: 'light' });
   await page.goto(pageUrl);
   await page.waitFor('document.body && document.body.dataset.state === "ready" && document.body.dataset.relay !== "pending"', { timeout: 180000 });
   const call = (fn, ...a) => page.evaluate(`import(${JSON.stringify(helper)}).then((m) => m.${fn}(${a.map((x) => JSON.stringify(x)).join(', ')}))`, { timeout: 600000 });

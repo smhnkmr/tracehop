@@ -3,7 +3,7 @@
 // (test/run-browser-test.mjs --suite ui) and by tools/screenshots.mjs.
 //
 //   const b = await launchBrowser({ exe, profile });
-//   const page = await b.newPage({ width: 1280, height: 900, colorScheme: 'dark' });
+//   const page = await b.newPage({ width: 1280, height: 900, colorScheme: 'light' });
 //   await page.goto(url);
 //   await page.waitFor('document.body.dataset.state === "ready"');
 //   const value = await page.evaluate('1 + 1');

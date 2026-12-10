@@ -12,7 +12,7 @@
 //   layer  test/browser-test.html: the database layer (src/db.js) on the synthetic snapshot
 //   ui     index.html?data=synthetic driven through the DevTools protocol by
 //          test/ui-checks.js, checked against the planted scenarios, plus the
-//          workbench layout, the wheel, dark only, no console errors and the
+//          workbench layout, the wheel, light only, no console errors and the
 //          phone layout; then live lookup (test/live-checks.js) against the
 //          fixture API that tools/serve.mjs serves on a second origin
 //          (?liveApi=), the outside-request checks, and shared links in more tabs;
@@ -173,17 +173,17 @@ async function runUi(name, mode) {
         && parts.canvas[0] === askW && Math.abs(askW + parts.canvas[2] + parts.insp[1] - parts.w) <= 1 && parts.query[1] <= parts.h + 1 && parts.canvas[1] >= parts.bar - 1 && parts.canvas[3] > 400,
       detail: JSON.stringify(parts),
     });
-    // Dark only: the page and the graph keep their colours whatever the browser asks for.
-    const dark = await page.evaluate(graphState);
-    const bg0 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
-    await page.setColorScheme('light');
-    await pause(400);
+    // Light only: the page and the graph keep their colours whatever the browser asks for.
     const light = await page.evaluate(graphState);
-    const bg1 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
+    const bg0 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
     await page.setColorScheme('dark');
-    const schemeOk = dark && light && same(rgb(dark.colors.cssText), dark.colors.drawnLabel) && same(rgb(dark.colors.cssRoute), dark.colors.drawnRoute ?? rgb(dark.colors.cssRoute))
-      && same(dark.colors.drawnLabel, light.colors.drawnLabel) && bg0 === bg1 && bg0 === 'rgb(16, 28, 38)';
-    report.checks.push({ name: 'dark only: the graph is drawn in the page\'s own colours, and neither page nor graph changes when the browser prefers a light scheme', ok: !!schemeOk, detail: JSON.stringify({ dark: dark?.colors, light: light?.colors, bg0, bg1 }) });
+    await pause(400);
+    const dark = await page.evaluate(graphState);
+    const bg1 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
+    await page.setColorScheme('light');
+    const schemeOk = dark && light && same(rgb(light.colors.cssText), light.colors.drawnLabel) && same(rgb(light.colors.cssRoute), light.colors.drawnRoute ?? rgb(light.colors.cssRoute))
+      && same(dark.colors.drawnLabel, light.colors.drawnLabel) && bg0 === bg1 && bg0 === 'rgb(237, 240, 241)';
+    report.checks.push({ name: 'light only: the graph is drawn in the page\'s own colours, and neither page nor graph changes when the browser prefers a dark scheme', ok: !!schemeOk, detail: JSON.stringify({ light: light?.colors, dark: dark?.colors, bg0, bg1 }) });
     // Phone width: the page scrolls, nothing scrolls sideways, the graph is re-fitted.
     await page.setViewport({ width: 360, height: 780, dsf: 2, mobile: true });
     await pause(600);
