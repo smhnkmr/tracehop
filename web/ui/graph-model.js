@@ -183,14 +183,17 @@ export function laneOrder(hashLists) {
 /** Half the width of a label in the graph's 11.5 px monospace font, in pixels. */
 export const labelHalf = (text) => Math.max(...String(text).split('\n').map((l) => l.length)) * 3.45 + 4;
 
+/** Below this container width routes run top to bottom (graph.js can raise it: setNarrowBelow). */
+export const NARROW_BELOW = 560;
+
 /**
  * Spacing in CSS pixels at zoom 1, by container width. `nodeHalf` and
  * `edgeHalf` are the widest node and arrow labels (labelHalf): left to right,
  * the gap between hop positions is just wide enough for an arrow label to sit
  * between two node labels, so short labels give a more compact drawing.
  */
-export function metricsFor(width, mode, { nodeHalf = 56, edgeHalf = 34, contextHalf = 45, twoLine = true } = {}) {
-  const narrow = width < 560;
+export function metricsFor(width, mode, { nodeHalf = 56, edgeHalf = 34, contextHalf = 45, twoLine = true, narrowBelow = NARROW_BELOW } = {}) {
+  const narrow = width < narrowBelow;
   // around mode: the amount sits half way, between the two node labels
   const aroundAlong = Math.round(Math.max(narrow ? 132 : 170, 2 * (nodeHalf + edgeHalf + 4)));
   const aroundAcross = (narrow ? 62 : 74) + (twoLine ? 12 : 0);

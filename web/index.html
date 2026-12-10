@@ -68,7 +68,19 @@
       </div>
     </div>
 
-    <main id="main" class="work">
+    <main id="main" class="work" data-ask="off">
+      <!-- "Ask Claude" (ui/investigator.js): shown only once the relay says it is available -->
+      <aside id="ask" class="ask" aria-labelledby="ask-title" hidden>
+        <div class="ask-head">
+          <div class="ask-names">
+            <h2 id="ask-title" class="ask-title" tabindex="-1">Ask Claude</h2>
+            <p id="ask-about" class="ask-about"></p>
+          </div>
+          <button id="ask-hide" class="btn btn-quiet btn-small ask-hide" type="button" aria-controls="ask" aria-expanded="true">Hide<span class="vh"> the Ask Claude panel</span></button>
+        </div>
+        <div id="ask-body" class="ask-body"></div>
+      </aside>
+      <button id="ask-show" class="btn ask-show" type="button" aria-controls="ask" aria-expanded="false" hidden>Ask Claude</button>
       <section id="canvas" class="canvas" aria-label="Graph" data-view="loading" data-graph="empty">
         <div class="cv-stage">
           <div class="cv-cy" role="img" aria-labelledby="cv-summary"></div>

@@ -1,13 +1,30 @@
-/* The investigator ("Ask about this address", ui/investigator.js), in the
-   workbench's own palette (app.css). Route blue for what is confirmed, red
-   only for what could not be confirmed, muted for what is not checked. */
+/* "Ask Claude" (ui/investigator.js), in the workbench's own palette (app.css).
+   A sibling of the side panel: the same background, rules, headings and
+   padding. Route blue for what is confirmed, red only for what could not be
+   confirmed, muted for what is not checked. */
 
-.inv { margin: 22px 0 0; padding-top: 4px; border-top: 1px solid var(--rule); }
-/* the button near the top of the answer that leads to the panel; hidden when the relay is off */
-.inv-jump { margin: 10px 0 0; }
-.insp-view:has(.inv[data-state="unavailable"]) .inv-jump { display: none; }
-.inv-title { margin-top: 14px; }
-.inv-title:focus { outline: none; }
+:root { --ask-w: 340px; }
+
+/* ------------------------------------------------------------ the column */
+
+.ask { position: relative; background: var(--panel); padding: 18px 18px 24px; min-width: 0; }
+.ask-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.ask-names { min-width: 0; }
+.ask-title { font-size: 1.25rem; margin: 0 0 2px; }
+.ask-title:focus { outline: none; }
+.ask-about { margin: 0; font-size: 13.5px; color: var(--muted); }
+.ask-about:empty { display: none; }
+.ask-about .mono { font-size: 12.5px; color: var(--text); }
+.ask-hide { flex: none; margin: -2px -6px 0 0; }
+.ask-show { white-space: nowrap; }
+
+.inv-intro { font-size: 14.5px; margin: 0 0 12px; }
+.inv-examples { margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+.inv-examples li::marker { color: var(--rule-strong); }
+.inv-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ------------------------------------------------------------ the question, the run, the findings */
+
 .inv-privacy { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
 .inv-row { display: flex; gap: 8px; }
 .inv-input {
@@ -17,7 +34,7 @@
 .inv-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .inv-form + .hint { margin-top: 6px; }
 .inv-suggest { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
-.inv-suggestion { text-align: left; white-space: normal; line-height: 1.35; }
+.inv-suggestion { text-align: left; white-space: normal; line-height: 1.35; margin-left: -10px; }
 
 .inv-question { margin: 0 0 8px; font-size: 14.5px; overflow-wrap: anywhere; }
 .inv-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
@@ -60,3 +77,37 @@
 .inv-summary { margin: 0; font-size: 14.5px; }
 .inv-method, .inv-usage { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .inv-again { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+
+/* ------------------------------------------------------------ the workbench
+   Wide (graph.js WIDE): its own scroll, and the "Ask Claude" button that brings
+   it back sits in the canvas's top-left corner. From 1200 px it is a column of
+   the grid; below that it opens over the canvas. */
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .work { position: relative; }
+  .ask { overflow: auto; min-height: 0; border-right: 1px solid var(--rule); overscroll-behavior: contain; scrollbar-gutter: stable; }
+  /* the title, the address and Hide stay in view while a long run scrolls under them */
+  .ask-head { position: sticky; top: -18px; z-index: 2; background: var(--panel); margin: -18px -18px 12px; padding: 18px 18px 10px; border-bottom: 1px solid var(--rule); }
+  .ask-show { position: absolute; left: 12px; top: 10px; z-index: 6; }
+  .work[data-ask="closed"] .cv-tip { left: 132px; }
+}
+@media (min-width: 1200px) and (min-height: 560px) {
+  .work[data-ask="open"] { grid-template-columns: var(--ask-w) minmax(0, 1fr) var(--insp-w); }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) and (min-height: 560px) {
+  .ask { position: absolute; z-index: 12; left: 0; top: 0; bottom: 0; width: var(--ask-w); box-shadow: 16px 0 32px -16px rgb(0 0 0 / 0.7); }
+  .work[data-ask="open"] .cv-tip { visibility: hidden; } /* it would peek out beside the panel */
+}
+
+/* Stacked (phones and short windows): under the canvas, above the side panel, compact. */
+@media not ((min-width: 900px) and (min-height: 560px)) {
+  .work { display: flex; flex-direction: column; }
+  .canvas { order: 1; }
+  .ask, .ask-show { order: 2; }
+  .inspector { order: 3; }
+  .ask { border-top: 1px solid var(--rule); padding: 14px 16px 18px; }
+  .ask-head { margin-bottom: 6px; }
+  .ask-title { font-size: 1.15rem; }
+  .inv-intro { font-size: 14px; margin-bottom: 10px; }
+  .ask-show { align-self: flex-start; margin: 10px 16px; }
+}

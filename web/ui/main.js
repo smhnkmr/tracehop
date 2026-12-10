@@ -2,8 +2,9 @@
 // src/db.js), and answers every search three ways at once, with Cypher:
 // money received from a sanctioned address, money sent to one, and shared
 // counterparties. The canvas (ui/graph.js) draws all three answers' routes, the
-// side panel (ui/inspector.js) shows what is selected, and the query bar
-// (ui/querybar.js) the statements behind it.
+// side panel (ui/inspector.js) shows what is selected, the query bar
+// (ui/querybar.js) the statements behind it, and "Ask Claude"
+// (ui/investigator.js), left of the canvas when its relay is there, takes questions.
 //
 // URL options
 //   ?data=synthetic        always use the synthetic test snapshot
@@ -81,12 +82,14 @@ const canvas = setupCanvas(els.canvas, {
   onReset: () => { if (state.sel && !canvas.has(state.sel.id)) select(null); },
 });
 const bar = setupQueryBar($('#query'), db);
-// "Ask about this address": Claude through this site's relay; every step runs here (ui/investigator.js).
+// "Ask Claude", the column left of the canvas: Claude through this site's relay; every step runs here (ui/investigator.js).
 const investigator = setupInvestigator({
   db, bar, canvas, announce, addSteps: (steps) => addExtra(steps), meta: () => state.meta,
+  ui: { work: $('#main'), aside: $('#ask'), body: $('#ask-body'), about: $('#ask-about'), hide: $('#ask-hide'), show: $('#ask-show') },
   live: { cfg: () => state.liveCfg, rules: () => state.rules, busy: () => !!state.liveBusy, done: (hash, info) => { state.live.set(hash, info); refreshHeader(); } },
   onRetrace: (hash) => { els.q.value = hash; runSearch(hash, { focus: true }); },
 });
+investigator.setAnswer(null); // its introduction, until an address is traced
 
 // ------------------------------------------------------------------ loading
 
@@ -298,7 +301,6 @@ const panelCtx = () => ({
   onMore: (d) => moreRoutes(d),
   start: state.answer?.hash,
   live: liveCtx(),
-  investigator: () => investigator.panel(state.answer),
 });
 
 function renderAnswerView({ focus = false } = {}) {
@@ -552,6 +554,7 @@ async function runSearch(raw, { k = 3, fromLive = false, dir: want = null, focus
       if (matches.length !== 1) {
         state.answer = null;
         state.sel = null;
+        investigator.setAnswer(null);
         canvasView('message', matches.length ? 'Several addresses match. Pick one in the side panel.' : 'Nothing to draw: that is not an Ethereum address.');
         showView(I.renderInvalid(text, matches, (hash) => { els.q.value = hash; runSearch(hash, { focus: true }); }), { focus });
         showExampleSteps();
@@ -569,6 +572,7 @@ async function runSearch(raw, { k = 3, fromLive = false, dir: want = null, focus
     state.canvasExtra = [];
     if (!found.found) {
       state.answer = { found, hash: found.hash, maxHops, steps, roundTripMs: performance.now() - t0, dirs: null };
+      investigator.setAnswer(state.answer);
       canvasView('message', 'Nothing to draw: this address is not in the snapshot.');
       showView(I.renderNotFound(found.hash, { meta: state.meta, live: liveCtx() }), { focus });
       updateBar(); updateQuery(); updateHash();
@@ -606,6 +610,7 @@ async function runSearch(raw, { k = 3, fromLive = false, dir: want = null, focus
     }
     const dir = want && DIRS.includes(want) ? want : defaultDirection(dirs);
     state.answer = { found, hash: found.hash, maxHops, dirs, dir, chosen: !!want, steps, roundTripMs: performance.now() - t0, around, liveNext };
+    investigator.setAnswer(state.answer);
     canvasView('graph');
     canvas.show({ start: found.address, routes: { received: dirs.received.paths, sent: dirs.sent.paths, shared: dirs.shared.paths }, around, dir });
     renderAnswerView({ focus });
@@ -614,6 +619,7 @@ async function runSearch(raw, { k = 3, fromLive = false, dir: want = null, focus
   } catch (err) {
     if (run !== state.run) return;
     state.answer = null;
+    investigator.setAnswer(null);
     canvasView('message', 'Nothing to draw: the search did not finish.');
     showView(I.renderError(err), { focus });
     updateBar();

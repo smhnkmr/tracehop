@@ -13,7 +13,7 @@
 
 import { h } from './dom.js';
 import * as F from './format.js';
-import { buildGraph, layoutGraph, metricsFor, nodeLabel, labelHalf, describeGraph, usdShort, edgeWidth, edgeId } from './graph-model.js';
+import { buildGraph, layoutGraph, metricsFor, NARROW_BELOW, nodeLabel, labelHalf, describeGraph, usdShort, edgeWidth, edgeId } from './graph-model.js';
 
 const LIB_URL = new URL('../vendor/cytoscape/cytoscape.esm.min.js', import.meta.url).href;
 let lib = null;
@@ -105,7 +105,7 @@ export function setupCanvas(root, ctx) {
   const tip = root.querySelector('.cv-tip');
   const tools = root.querySelector('.cv-tools');
   const wide = matchMedia(WIDE);
-  const state = { spec: null, dir: 'received', expansions: [], sel: null, linked: [], g: null, layout: null, metrics: null, draws: 0, status: 'empty', width: 0, height: 0 };
+  const state = { spec: null, dir: 'received', expansions: [], sel: null, linked: [], g: null, layout: null, metrics: null, draws: 0, status: 'empty', width: 0, height: 0, narrowBelow: NARROW_BELOW };
   let cy = null, mounting = null;
 
   const tool = (action, text, label, onclick) => h('button.cv-btn', { type: 'button', dataset: { cv: action }, 'aria-label': label ?? null, title: label ?? null, onclick }, text);
@@ -141,7 +141,7 @@ export function setupCanvas(root, ctx) {
   /** Spacing for this container and these labels (context addresses do not move the rest). */
   function metricsOf(g) {
     const w = stage.clientWidth || 800;
-    const narrow = metricsFor(w, g.mode).narrow;
+    const narrow = metricsFor(w, g.mode, { narrowBelow: state.narrowBelow }).narrow;
     let nodeHalf = 0, edgeHalf = 0, contextHalf = 0, twoLine = false;
     for (const n of g.nodes.values()) {
       const half = labelHalf(nodeLabel(n.address, narrow));
@@ -149,7 +149,7 @@ export function setupCanvas(root, ctx) {
       else { nodeHalf = Math.max(nodeHalf, half); twoLine ||= !!n.address.label; }
     }
     for (const e of g.edges.values()) if (e.kind !== 'context') edgeHalf = Math.max(edgeHalf, labelHalf(`≈ ${usdShort(e.usd)}`));
-    return metricsFor(w, g.mode, { nodeHalf, edgeHalf, contextHalf, twoLine });
+    return metricsFor(w, g.mode, { nodeHalf, edgeHalf, contextHalf, twoLine, narrowBelow: state.narrowBelow });
   }
 
   function elementsFor(g, layout, m) {
@@ -398,12 +398,11 @@ export function setupCanvas(root, ctx) {
   function onResize() {
     const w = stage.clientWidth, hgt = stage.clientHeight;
     if (!w || !hgt || (w === state.width && hgt === state.height)) return;
-    const before = state.width;
     state.width = w; state.height = hgt;
     if (!cy || !state.g) return;
     cy.resize();
     // switching between left to right and top to bottom needs new positions
-    if (before && metricsFor(before, state.g.mode).narrow !== metricsFor(w, state.g.mode).narrow) draw();
+    if (state.metrics && state.metrics.narrow !== metricsFor(w, state.g.mode, { narrowBelow: state.narrowBelow }).narrow) draw();
     else fit();
   }
   new ResizeObserver(() => onResize()).observe(stage);
@@ -471,6 +470,17 @@ export function setupCanvas(root, ctx) {
       return added;
     },
     fit,
+    /**
+     * The container width below which routes run top to bottom. The page raises it
+     * while the Ask Claude column narrows the canvas, where a long route left to
+     * right would be drawn too small to read.
+     */
+    setNarrowBelow(px) {
+      if (px === state.narrowBelow) return;
+      state.narrowBelow = px;
+      const w = stage.clientWidth;
+      if (cy && state.g && state.metrics && w && state.metrics.narrow !== metricsFor(w, state.g.mode, { narrowBelow: px }).narrow) { cy.resize(); draw(); }
+    },
     get dir() { return state.dir; },
     get mode() { return state.g?.mode ?? null; },
     snapshot, point,

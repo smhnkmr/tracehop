@@ -1,5 +1,8 @@
-// The investigator: "Ask about this address", in the answer view. The visitor
-// asks a question in plain words; Claude answers it in visible steps, each a
+// The investigator: "Ask Claude", a panel of its own to the left of the canvas
+// (a column of the workbench, index.html #ask). It belongs to the current
+// search: the page tells it the answer (setAnswer), and a new answer resets it.
+// Selecting things on the canvas or in the side panel leaves it alone. The
+// visitor asks a question in plain words; Claude answers it in visible steps, each a
 // tool call that this page runs against Relate in the tab (src/investigator-tools.js).
 // The query bar follows each step's Cypher, the canvas highlights what each step
 // touched, and the step list grows as it goes. Claude finishes with typed
@@ -12,6 +15,7 @@
 // page sends leave the browser.
 
 import { h, fill } from './dom.js';
+import { NARROW_BELOW } from './graph-model.js';
 import * as F from './format.js';
 import { MAX_TURNS, LOOKUP_BUDGET, firstMessage, echoContent, toolCalls, checkToolInput } from '../src/investigator-spec.js';
 import { createTools, describeCall, ToolError } from '../src/investigator-tools.js';
@@ -28,6 +32,22 @@ const SUGGESTED = [
 ];
 
 const MAX_QUESTION = 500;
+
+export const INTRO = [
+  'Trace an address, then ask a question about it in plain words.',
+  'Claude reads the graph step by step, and every step runs here in this browser, in Relate.',
+  'Every finding is checked against the graph before it is shown.',
+];
+
+// Three columns (Ask Claude, canvas, side panel) from this width; between the
+// workbench's own breakpoint (graph.js WIDE) and this one the panel opens over the
+// canvas instead, and starts closed. The canvas keeps at least 1200 - 340 - 372 = 488 px.
+export const ASK_COLUMNS = '(min-width: 1200px) and (min-height: 560px)';
+const ASK_OVERLAY = '(min-width: 900px) and (max-width: 1199.98px) and (min-height: 560px)';
+const STORE = 'tracehop.ask'; // "open" or "closed", for this session
+// With the column open the canvas is 488 to about 760 px wide on common screens:
+// there routes run top to bottom, which draws a long route larger than left to right.
+const NARROW_WITH_ASK = 760;
 
 const STOPS = {
   unavailable: 'The investigator is not available on this copy of Tracehop: its relay is switched off, or the page is served without it. Everything else on the page works as before.',
@@ -60,32 +80,74 @@ const short = F.shortHash;
  * @param {{cfg: Function, rules: Function, busy: Function, done: Function}} o.live live lookup settings and a callback after a merge
  * @param {Function} o.onRetrace traces the address again (to redraw after lookups)
  * @param {string} [o.endpoint] the relay's URL
+ * @param {object} o.ui the panel's elements in index.html: {work, aside, body, about, hide, show}
  */
-export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, onRetrace, meta, endpoint = new URL('api/investigate', document.baseURI).href }) {
+export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, onRetrace, meta, ui, endpoint = new URL('api/investigate', document.baseURI).href }) {
   let available = null; // null: not asked yet; then true or false
-  let probing = null;
   let cur = null; // the investigation for the current answer: {answer, el, ...}
+  const overlay = matchMedia(ASK_OVERLAY);
+  const columns = matchMedia(ASK_COLUMNS);
 
-  function probe() {
-    probing ??= fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"probe":true}' })
-      .then(async (r) => r.ok && (await r.json().catch(() => ({}))).status === 'available')
-      .catch(() => false)
-      .then((ok) => { available = ok; if (cur && !cur.started) renderIdle(cur); return ok; });
-    return probing;
+  // Asked once, at start-up: nothing of the panel takes room until the relay says it is there.
+  document.body.dataset.relay = 'pending';
+  const probing = fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"probe":true}' })
+    .then(async (r) => r.ok && (await r.json().catch(() => ({}))).status === 'available')
+    .catch(() => false)
+    .then((ok) => {
+      available = ok;
+      document.body.dataset.relay = ok ? 'available' : 'unavailable';
+      layout();
+      if (cur && !cur.started) renderIdle(cur);
+      return ok;
+    });
+
+  // ---------------------------------------------------------- the column: open, closed or absent
+
+  const stored = () => { try { return sessionStorage.getItem(STORE); } catch { return null; } };
+  const store = (v) => { try { sessionStorage.setItem(STORE, v); } catch { /* the choice lasts until reload */ } };
+  const isOpen = () => available === true && (stored() ? stored() === 'open' : !overlay.matches);
+
+  function layout() {
+    const open = isOpen();
+    ui.work.dataset.ask = available !== true ? 'off' : open ? 'open' : 'closed';
+    ui.aside.hidden = !open;
+    ui.show.hidden = available !== true || open;
+    canvas.setNarrowBelow?.(open && columns.matches ? NARROW_WITH_ASK : NARROW_BELOW);
   }
+
+  ui.hide.addEventListener('click', () => { store('closed'); layout(); ui.show.focus(); announce('The Ask Claude panel is hidden.'); });
+  ui.show.addEventListener('click', () => {
+    store('open');
+    layout();
+    (ui.aside.querySelector('#inv-q') ?? ui.hide).focus();
+  });
+  // over the canvas (middle widths), Escape closes it
+  ui.aside.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.matches) { e.preventDefault(); ui.hide.click(); } });
+  overlay.addEventListener('change', layout);
+  columns.addEventListener('change', layout);
 
   const link = (ids) => canvas.link((ids ?? []).filter((id) => canvas.has(id)));
 
-  /** The panel for this answer: the same element while the answer stands, a fresh one after a new search. */
-  function panel(answer) {
-    if (!answer?.found?.found) return null;
-    if (cur?.answer !== answer) {
-      cancel('search');
-      cur = { answer, el: h('section.inv', { 'aria-labelledby': 'inv-title', dataset: { state: 'idle' } }), started: false };
+  /**
+   * The answer the panel is about: an answer with a found address gives a fresh
+   * question field (the same panel while that answer stands); anything else
+   * (no search yet, an address not in the snapshot, an error) the introduction.
+   * A running investigation for another answer is stopped.
+   */
+  function setAnswer(answer) {
+    const found = answer?.found?.found ? answer : null;
+    if (found && cur?.answer === found) return;
+    cancel('search');
+    if (found) {
+      cur = { answer: found, el: h('div.inv', { dataset: { state: 'idle' } }), started: false };
       renderIdle(cur);
-      if (available === null) probe();
+      fill(ui.about, h('span.mono', { title: found.hash }, short(found.hash)), `, up to ${F.plural(found.maxHops, 'hop')}`);
+      fill(ui.body, cur.el);
+    } else {
+      cur = null;
+      fill(ui.about);
+      fill(ui.body, renderIntro());
     }
-    return cur.el;
   }
 
   function cancel(reason = 'user') {
@@ -96,11 +158,20 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
 
   // ---------------------------------------------------------- views
 
-  function head(inv) {
-    return [
-      h('h3.insp-sub.inv-title', { id: 'inv-title', tabindex: '-1' }, 'Ask about this address'),
-      h('p.inv-privacy', null, PRIVACY),
-    ];
+  /** Before an address is traced: what the panel does, with the field shown but not usable yet. */
+  function renderIntro() {
+    return h('div.inv', { dataset: { state: 'intro' } },
+      h('p.inv-intro', null, INTRO.join(' ')),
+      h('div.inv-row', null,
+        h('label.vh', { for: 'inv-q-wait' }, 'Your question, once you have traced an address'),
+        h('input.inv-input', { id: 'inv-q-wait', type: 'text', disabled: true, placeholder: 'Trace an address first' }),
+        h('button.btn.btn-go.inv-go', { type: 'button', disabled: true }, 'Ask')),
+      h('p.inv-sub', null, 'Questions you could ask'),
+      h('ul.inv-examples', null, SUGGESTED.map((q) => h('li', null, q))));
+  }
+
+  function head() {
+    return [h('p.inv-privacy', null, PRIVACY)];
   }
 
   function renderIdle(inv) {
@@ -373,18 +444,18 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
     const facts = checked.results.map((r, i) => [r, i]).filter(([r]) => r.status !== 'unchecked');
     const opinions = checked.results.map((r, i) => [r, i]).filter(([r]) => r.status === 'unchecked');
     fill(inv.endEl,
-      h('h4.inv-head', { tabindex: '-1' }, 'Findings'),
+      h('h3.inv-head', { tabindex: '-1' }, 'Findings'),
       checked.notConfirmed
         ? h('p.inv-alert', { role: 'alert', dataset: { kind: 'not-confirmed' } }, `${checked.notConfirmed} of ${F.plural(checkable, 'checkable finding')} could not be confirmed against the graph. ${checked.notConfirmed === 1 ? 'It is' : 'They are'} marked below and ${checked.notConfirmed === 1 ? 'is' : 'are'} not shown as fact.`)
         : checkable ? h('p.inv-ok', null, `All ${F.plural(checkable, 'checkable finding')} were confirmed against the graph.`) : null,
       facts.length ? h('ol.inv-findings', { dataset: { kind: 'checked' } }, facts.map(([r, i]) => item(r, i))) : h('p.insp-lead', null, 'Claude made no claim that the page could check.'),
-      opinions.length ? [h('h4.inv-sub', null, 'Interpretation, not checked'), h('ul.inv-findings', { dataset: { kind: 'interpretation' } }, opinions.map(([r, i]) => item(r, i)))] : null,
-      facts.length && input.summary ? [h('h4.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary', null, input.summary)] : null,
+      opinions.length ? [h('h3.inv-sub', null, 'Interpretation, not checked'), h('ul.inv-findings', { dataset: { kind: 'interpretation' } }, opinions.map(([r, i]) => item(r, i)))] : null,
+      facts.length && input.summary ? [h('h3.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary', null, input.summary)] : null,
       h('p.inv-method', null, `How the page checks: a route must have a flow the right way on every leg, no hub between its ends, a sanctioned address at the far end, the claimed hop count and the claimed date fit. A flow must exist in that asset with the same first and last dates, an amount within ${AMOUNT_TOLERANCE.relative * 100}% or ${AMOUNT_TOLERANCE.absolute} units, and the stated transaction hash among the up to three stored. An absence is checked by running the page's own route search again. Select a finding to highlight its evidence.`),
       usageLine(inv), again(inv));
     inv.endEl.querySelector('.inv-head')?.focus();
     announce(`Findings: ${checked.confirmed} confirmed, ${checked.notConfirmed} not confirmed, ${checked.unchecked} not checked.`);
   }
 
-  return { panel, cancel, probe, get state() { return cur?.state ?? 'idle'; } };
+  return { setAnswer, cancel, probe: () => probing, get state() { return cur?.state ?? 'idle'; } };
 }
