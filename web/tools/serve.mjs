@@ -204,7 +204,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { url } = await startServer({ port: Number(args.port ?? 8080), base: args.base ?? '/', wasmType: args['wasm-type'] ?? 'application/wasm', relay: relay.handler });
   console.log(`serving ${WEB_ROOT} at ${url}`);
   console.log(`  investigator relay: ${args['fake-model'] ? 'scripted model (no key, no network)' : process.env.INVESTIGATOR_ENABLED === '1' && process.env.ANTHROPIC_API_KEY ? 'Claude API (key from ANTHROPIC_API_KEY)' : 'not available (set INVESTIGATOR_ENABLED=1 and ANTHROPIC_API_KEY)'}`);
-  console.log(`  spike page:  ${url}spike.html`);
   console.log(`  test page:   ${url}test/browser-test.html`);
   if (args.fixtures) {
     const api = await startFixtureApi({ file: resolve(args.fixtures), port: Number(args['fixtures-port'] ?? 0) });
