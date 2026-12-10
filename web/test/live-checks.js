@@ -7,6 +7,7 @@
 // is read back from that server's log (/__log): what reached it, and when.
 
 import * as db from '../src/db.js'; // the page's own client: same module URL, same instance
+import { lastRequestStarts } from '../src/live-lookup.js'; // the same instance too
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitFor(fn, { timeout = 30000, interval = 25, what = 'condition' } = {}) {
@@ -109,6 +110,9 @@ export async function runLiveChecks({ apiBase }) {
   const counts = () => ({ addresses: num('addresses'), flows: num('flows') });
   const q = async (statement, params = null) => (await db.query(statement, params)).rows;
   const gaps = (entries) => entries.slice(1).map((e, i) => Math.round(e.t - entries[i].t));
+  // The page's promise, measured where it is kept: the start of each request, on the page's monotonic clock.
+  const startGaps = () => { const s = lastRequestStarts(); return s.slice(1).map((t, i) => t - s[i]); };
+  const fixed = (list) => list.map((x) => x.toFixed(1));
   const graph = async () => (await import('../ui/graph.js')).graphState();
 
   // ---------------------------------------------------------------- before any press
@@ -145,7 +149,11 @@ export async function runLiveChecks({ apiBase }) {
       && eq(reqs.map((x) => `${x.endpoint}${x.token ? ':' + x.token.slice(0, 6) : ''}:${x.page}`), ['profile:1', 'counters:1', 'transactions:1', 'tokens:0xdac1:1', 'tokens:0xdac1:2', 'tokens:0xa0b8:1', 'tokens:0x6b17:1']), reqs.map((x) => x.path));
     check('it stopped reading ETH at the page that reached the dust threshold, and USDT at the page cap', !reqs.some((x) => e.notRequested.some((p) => x.path.includes(p))));
     const g = gaps(reqs);
-    check('requests were paced about two a second (at least 450 ms apart)', g.every((x) => x >= 450), g);
+    const sg = startGaps();
+    check('the page started its requests at least 500 ms apart (two a second at most), on its own clock', sg.length === reqs.length - 1 && sg.every((x) => x >= 500), fixed(sg));
+    // At the fixture server a gap can look shorter than the page's: one request can take
+    // longer than the next to arrive. 400 ms leaves room for that and still catches no pacing.
+    check('the fixture server saw them at least 400 ms apart', g.every((x) => x >= 400), g);
     check('after x-ratelimit-remaining 2, it waited x-ratelimit-reset (1.2 s) + 0.3 s before the next request', g[1] >= 1450, g);
     const tag = $('#inspector .chips .tag-live');
     check('the looked-up address is marked "Read by live lookup at hh:mm"', tag?.dataset.live === 'read' && /Read by live lookup at \d{2}:\d{2}/.test(tag.textContent), tag?.textContent);
@@ -258,7 +266,9 @@ export async function runLiveChecks({ apiBase }) {
     check('after one step further: a route of 3 hops, NEW2 > N2b > P1 > F1, is one of the answers', !!found, found?.dir);
     check(`one step further made ${e.furtherRequests} requests, only for the 5 candidates; the hub among them stopped after its counters`,
       reqs.length === e.furtherRequests && reqs.every((x) => e.candidates.includes(x.hash)) && reqs.filter((x) => x.hash === e.hubCandidate).length === 2, facts.further);
-    check('one step further was paced too (at least 450 ms apart)', gaps(reqs).every((x) => x >= 450), gaps(reqs));
+    const sg = startGaps();
+    check('one step further was paced too: started at least 500 ms apart on the page\'s clock, and at least 400 ms apart at the server (see above)',
+      sg.length === reqs.length - 1 && sg.every((x) => x >= 500) && gaps(reqs).every((x) => x >= 400), { page: fixed(sg), server: gaps(reqs) });
     const hub = (await q('MATCH (a:Address {hash: $h}) RETURN labels(a) AS l, a.expanded AS expanded, a.liveLookedUp AS looked', { h: e.hubCandidate }))[0];
     check('the candidate that turned out to be a hub is now :Hub, looked up, not expanded', eq([...hub.l].sort(), ['Address', 'Hub']) && !hub.expanded && hub.looked, hub);
   });

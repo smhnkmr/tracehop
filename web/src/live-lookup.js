@@ -35,6 +35,10 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
   signal?.addEventListener('abort', onAbort, { once: true });
 });
 
+let latestStarts = [];
+/** Read-only, for the tests: the start times (ms, monotonic) of the latest client's requests. */
+export const lastRequestStarts = () => [...latestStarts];
+
 /**
  * One request at a time, at least `intervalMs` apart (500 ms: two a second).
  * Obeys the x-ratelimit-* headers like the crawler: when the remaining budget
@@ -55,6 +59,8 @@ export class BlockscoutClient {
     this.remaining = null;
     this.resetMs = null;
     this.log = []; // {url, status, ms}
+    this.starts = []; // now() at each request start
+    latestStarts = this.starts;
   }
 
   noteHeaders(headers) {
@@ -70,8 +76,9 @@ export class BlockscoutClient {
    */
   async get(url, { accept404 = false, list = false } = {}) {
     if (!url.startsWith(this.base + '/')) throw new Error(`refusing to fetch outside the API base: ${url}`);
-    const gap = this.intervalMs - (this.now() - this.last);
-    if (gap > 0) await this.wait(gap, this.signal);
+    // Measured on the monotonic clock and checked again after each timer: a
+    // timer can fire a little early, and the gap is between request starts.
+    for (let gap; (gap = this.intervalMs - (this.now() - this.last)) > 0;) await this.wait(gap, this.signal);
     if (this.remaining !== null && this.remaining <= this.lowRemaining) {
       const ms = (this.resetMs ?? 3000) + 300;
       if (ms > this.maxWaitMs) throw new LiveError('rate-limit-wait', `the rate limit asks for a wait of ${Math.round(ms / 1000)} s`, { resetMs: this.resetMs, requests: this.requests });
@@ -81,6 +88,7 @@ export class BlockscoutClient {
     }
     if (this.signal?.aborted) throw new LiveError('aborted', 'stopped', { requests: this.requests });
     this.last = this.now();
+    this.starts.push(this.last);
     this.requests++;
     this.onRequest({ url, n: this.requests });
     const t0 = this.now();

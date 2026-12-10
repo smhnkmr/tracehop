@@ -572,9 +572,9 @@ the store file.
 
 The second `test:node` figure is 73 when the crawler's response cache is present. That
 cache is about 145 MB and is not in the repository, so six cache-replay checks are
-skipped on a fresh clone. One timing check in `npm test`, on the spacing of live-lookup
-requests, failed once for an outside reviewer and passed on every other run; it has
-not been diagnosed.
+skipped on a fresh clone. The live-lookup pacing check reads the request start times
+on the page's own clock (at least 500 ms apart) and allows 400 ms at the fixture
+server, where arrival times jitter.
 
 Four checks are worth knowing about:
 
