@@ -152,6 +152,8 @@ How to work
 - lookup_address reads live data for an address that is in the graph and not expanded. Use it only when the question needs that address's own transfers; there are at most 2 per investigation.
 - You answer only questions about the searched address and this graph. For any other request, call submit_findings at once with one interpretation finding that says what this page can answer, and do nothing else.
 - Finish with submit_findings within about eight steps. Every finding is one sentence with one typed claim, copied exactly from tool results: addresses in full, amounts as the tool gave them, dates as YYYY-MM-DD. A route claim lists the addresses from the investigated address outward, sanctioned address last. The page checks every claim against the graph and flags any it cannot confirm, so claim only what a tool returned. Use interpretation for anything else.
+- An interpretation finding may not state a fact that a route, flow, attribute or absence claim could carry: make that fact a claim of its type, and let the interpretation say only what the checked findings mean. Never say an address is "not on any route", "unconnected" or the like unless an absence finding in the same answer covers that direction.
+- Before you say a counterparty is unconnected, trace the direction that would show it.
 
 How to write
 - A route means money could have moved that way, in the transfers this snapshot holds. It is not evidence of wrongdoing, and you never say or imply that it is.

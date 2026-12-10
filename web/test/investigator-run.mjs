@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startServer, makeRelay, WEB_ROOT } from '../tools/serve.mjs';
 import { DEFAULT_MODEL, EFFORT, MAX_TURNS } from '../src/investigator-spec.js';
-import { PRIVACY, INTRO } from '../ui/investigator.js';
+import { PRIVACY, INTRO, SUMMARY_NOTE } from '../ui/investigator.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,9 +92,9 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
       check('normal run: the query bar follows the steps, and "How this was answered" lists the investigator\'s statements',
         r.barKey === 'investigator' && /MATCH/.test(r.bar) && (r.how.match(/Investigator:/g) ?? []).length >= 5 && /Check:/.test(r.how), { bar: r.bar.slice(0, 80), key: r.barKey });
       const st = r.findings.map((f) => f.status);
-      check('normal run: four checkable findings confirmed, one interpretation shown apart as not checked, the summary shown with them, no warning',
+      check('normal run: four checkable findings confirmed, one interpretation shown apart as not checked, the summary shown with them under "Claude\'s summary" and a line saying the page does not check it, no warning',
         st.join() === 'confirmed,confirmed,confirmed,confirmed,unchecked' && r.findings.map((f) => f.claim).join() === 'route,flow,attribute,absence,interpretation'
-        && !r.alerts.includes('not-confirmed') && r.summary && /Interpretation, not checked/.test(r.findings[4].text) && r.findings.every((f) => f.button === 'BUTTON'), { st, alerts: r.alerts });
+        && !r.alerts.includes('not-confirmed') && r.summary && r.summaryNote === SUMMARY_NOTE && SUMMARY_NOTE === 'Written by Claude from the findings above. The page does not check this text.' && /Interpretation, not checked/.test(r.findings[4].text) && r.findings.every((f) => f.button === 'BUTTON'), { st, alerts: r.alerts });
       const said = await call('heard', 'Findings: 4 confirmed, 0 not confirmed, 1 not checked');
       check('normal run: progress and the result are announced to screen readers', !!said, said);
       const hl = await call('clickFinding', 0);

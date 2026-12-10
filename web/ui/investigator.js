@@ -23,6 +23,8 @@ import { checkFindings, AMOUNT_TOLERANCE } from '../src/investigator-check.js';
 import { buildMergePayload } from '../src/live-logic.js';
 import { BlockscoutClient, readAddress, nowIso } from '../src/live-lookup.js';
 
+export const SUMMARY_NOTE = 'Written by Claude from the findings above. The page does not check this text.';
+
 export const PRIVACY = 'Your question and the graph rows the model reads are sent through this site\'s relay to Anthropic\'s Claude. The database and every query run in this browser.';
 
 const SUGGESTED = [
@@ -473,7 +475,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
         : checkable ? h('p.inv-ok', null, `All ${F.plural(checkable, 'checkable finding')} were confirmed against the graph.`) : null,
       facts.length ? h('ol.inv-findings', { dataset: { kind: 'checked' } }, facts.map(([r, i]) => item(r, i))) : h('p.insp-lead', null, 'Claude made no claim that the page could check.'),
       opinions.length ? [h('h3.inv-sub', null, 'Interpretation, not checked'), h('ul.inv-findings', { dataset: { kind: 'interpretation' } }, opinions.map(([r, i]) => item(r, i)))] : null,
-      facts.length && input.summary ? [h('h3.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary', null, withAddresses(input.summary))] : null,
+      facts.length && input.summary ? [h('h3.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary-note', null, SUMMARY_NOTE), h('p.inv-summary', null, withAddresses(input.summary))] : null,
       h('p.inv-method', null, `How the page checks: a route must have a flow the right way on every leg, no hub between its ends, a sanctioned address at the far end, the claimed hop count and the claimed date fit. A flow must exist in that asset with the same first and last dates, an amount within ${AMOUNT_TOLERANCE.relative * 100}% or ${AMOUNT_TOLERANCE.absolute} units, and the stated transaction hash among the up to three stored. An absence is checked by running the page's own route search again. Select a finding to highlight its evidence.`),
       usageLine(inv), again(inv));
     inv.endEl.querySelector('.inv-head')?.focus();

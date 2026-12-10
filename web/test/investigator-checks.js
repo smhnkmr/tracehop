@@ -201,6 +201,7 @@ export function read() {
     alerts: $$('.inv-alert', el).map((a) => a.dataset.kind),
     alertText: $$('.inv-alert', el).map((a) => a.textContent).join(' '),
     summary: $('.inv-summary', el)?.textContent ?? null,
+    summaryNote: $('.inv-summary-note', el)?.textContent ?? null,
     usage: $('.inv-usage', el)?.textContent ?? null,
     retrace: !!$('[data-action="retrace"]', el),
     bar: $('#q-line').textContent,
