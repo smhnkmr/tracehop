@@ -35,10 +35,12 @@ export function candidateStatement(hops, direction) {
   return lines.join('\n');
 }
 
-// Controls with the most flows first: "no route" means more when there are neighbours.
+// Controls with the most ordinary (:Transit) counterparties first, then the most
+// flows: a route could pass through a Transit address, not through a hub, so
+// "no route" means more when it has Transit neighbours.
 const CONTROLS = `MATCH (a:Address {control: true})
-RETURN a.hash AS hash, COUNT { (a)-[:SENT]-() } AS flows
-ORDER BY flows DESC, hash
+RETURN a.hash AS hash, COUNT { MATCH (a)-[:SENT]-(t:Transit) RETURN DISTINCT t } AS transit, COUNT { (a)-[:SENT]-() } AS flows
+ORDER BY transit DESC, flows DESC, hash
 LIMIT 10`;
 
 async function candidates(db, statement, steps) {

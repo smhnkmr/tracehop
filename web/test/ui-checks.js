@@ -501,6 +501,9 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
       const r = await press(ctl, 'control example');
       facts.examples.control = { hash: ctl.dataset.hash, verdict: r.verdict };
       check('example "control": no route in any direction, said in words, with the control note', DIRS.every((d) => r.dirs[d]?.status === 'none') && r.verdict === 'No route to a sanctioned address within 4 hops in this snapshot.' && r.notices.includes('control') && /not proof that no connection exists/.test(r.text), r.verdict);
+      const transit = (await db.query('MATCH (a:Address {hash: $h}) RETURN COUNT { MATCH (a)-[:SENT]-(t:Transit) RETURN DISTINCT t } AS n', { h: ctl.dataset.hash })).rows[0].n;
+      facts.examples.control.transit = transit;
+      check('example "control": it has ordinary (Transit) counterparties, so a route could have passed through them', transit > 0, `${transit}`);
     }
   });
 
