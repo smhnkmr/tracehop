@@ -561,6 +561,183 @@
      "stop_reason": "tool_use"
     }
    ]
+  },
+  {
+   "name": "dropped",
+   "match": "Scripted: dropped once",
+   "turns": [
+    {
+     "drop": "stream",
+     "drops": 1,
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-d1-0"
+      },
+      {
+       "type": "text",
+       "text": "I will describe the address."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_d10",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-d1-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_d11",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "This address is not on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xfeed000000000000000000000000000000000003",
+           "attribute": "sanctioned",
+           "value": false
+          }
+         }
+        ],
+        "summary": "It is not on the list."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "upstream",
+   "match": "Scripted: upstream drop",
+   "turns": [
+    {
+     "drop": "upstream",
+     "drops": 1,
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-u1-0"
+      },
+      {
+       "type": "text",
+       "text": "I will describe the address."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_u10",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-u1-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_u11",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "This address is not on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xfeed000000000000000000000000000000000003",
+           "attribute": "sanctioned",
+           "value": false
+          }
+         }
+        ],
+        "summary": "It is not on the list."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "dropped twice",
+   "match": "Scripted: dropped twice",
+   "turns": [
+    {
+     "drop": "stream",
+     "drops": 2,
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-d2-0"
+      },
+      {
+       "type": "text",
+       "text": "I will describe the address."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_d20",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-d2-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_d21",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "This address is not on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xfeed000000000000000000000000000000000003",
+           "attribute": "sanctioned",
+           "value": false
+          }
+         }
+        ],
+        "summary": "It is not on the list."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
   }
  ]
 }

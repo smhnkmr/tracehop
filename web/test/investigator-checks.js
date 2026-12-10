@@ -67,6 +67,14 @@ export async function heard(pattern, timeout = 5000) {
 
 export function stop() { $('.inv-stop').click(); }
 
+/** Starts keeping everything said in the live region, for said(). */
+let saidLog = null;
+export function listen() {
+  saidLog = [];
+  new MutationObserver(() => { const t = $('#live').textContent; if (t) saidLog.push(t); }).observe($('#live'), { childList: true, characterData: true, subtree: true });
+}
+export const said = () => saidLog ?? [];
+
 /** Changes the hop limit as a visitor would, and waits for the new answer. */
 export async function changeHops(hops) {
   const before = $('#inspector').dataset.run;
@@ -202,6 +210,7 @@ export function read() {
     alertText: $$('.inv-alert', el).map((a) => a.textContent).join(' '),
     summary: $('.inv-summary', el)?.textContent ?? null,
     summaryNote: $('.inv-summary-note', el)?.textContent ?? null,
+    retryNotes: $$('.inv-note[data-kind="retry"]', el).map((n) => n.textContent),
     usage: $('.inv-usage', el)?.textContent ?? null,
     retrace: !!$('[data-action="retrace"]', el),
     bar: $('#q-line').textContent,

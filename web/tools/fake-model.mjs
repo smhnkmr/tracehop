@@ -10,7 +10,11 @@
 //   {content: [...blocks], stop_reason, delayMs?, error?: {status}}
 // and "{turn}" inside any string of it is replaced by the turn number, so a
 // repeated turn has fresh tool_use ids. {"repeat": true} on a scenario repeats
-// its last turn for ever.
+// its last turn for ever. A turn with {drop: "stream"|"upstream", drops: n} fails
+// its first n requests (counted for the life of this upstream) after its first
+// block has started: "stream" ends the relay's stream with no final message, as a
+// lost connection does; "upstream" fails as the SDK does when its connection to
+// the API drops, so the relay sends {"t":"error","kind":"network"}.
 //
 // It also checks what the page sent back: every earlier assistant message must
 // equal what this script sent for that turn, after the fallback echo rule
@@ -38,6 +42,7 @@ class ApiError extends Error {
 export function fakeUpstream({ file, log = [] }) {
   const data = JSON.parse(readFileSync(file, 'utf8'));
   const pick = (params) => data.scenarios.find((s) => firstText(params.messages[0]).includes(s.match)) ?? null;
+  const dropped = new Map(); // "scenario:turn" -> failed requests so far
   const turnOf = (s, n) => {
     const t = s.turns[n] ?? (s.repeat ? s.turns.at(-1) : null);
     return t ? fill(t, n) : null;
@@ -75,6 +80,17 @@ export function fakeUpstream({ file, log = [] }) {
         if (t.error) fail(t.error.status, 'scripted error');
         content = t.content;
         final = t.stop_reason;
+        const key = `${s.name}:${n}`;
+        if (t.drop && (dropped.get(key) ?? 0) < (t.drops ?? 1)) {
+          dropped.set(key, (dropped.get(key) ?? 0) + 1);
+          entry.dropped = t.drop;
+          yield { type: 'message_start', message: { id: `msg_fake_${n}`, type: 'message', role: 'assistant', model: params.model, content: [], stop_reason: null, usage: { input_tokens: 0, output_tokens: 0 } } };
+          yield { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } };
+          yield { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Partial text that never finishes. ' } };
+          throw t.drop === 'upstream'
+            ? Object.assign(new Error('Connection error.'), { name: 'APIConnectionError' })
+            : Object.assign(new Error('dropped'), { name: 'AbortError' }); // the relay ends the stream and sends nothing more
+        }
       }
       yield { type: 'message_start', message: { id: `msg_fake_${n}`, type: 'message', role: 'assistant', model: params.model, content: [], stop_reason: null, usage: { input_tokens: 0, output_tokens: 0 } } };
       for (let i = 0; i < content.length; i++) {

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startServer, makeRelay, WEB_ROOT } from '../tools/serve.mjs';
 import { DEFAULT_MODEL, EFFORT, MAX_TURNS } from '../src/investigator-spec.js';
-import { PRIVACY, INTRO, SUMMARY_NOTE } from '../ui/investigator.js';
+import { PRIVACY, INTRO, SUMMARY_NOTE, RETRY_NOTE } from '../ui/investigator.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -191,6 +191,31 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
       await pause(800);
       check('a hop-limit change cancels a running investigation: the new answer has a fresh, idle question field and the old run sends nothing more',
         r.state === 'idle' && r.field && r.steps.length === 0 && logOf('stop').length === n, { state: r.state, n, after: logOf('stop').length });
+    });
+
+    // ---- a dropped connection is tried once more; a second drop ends the run
+    await call('listen');
+    for (const [name, question, how] of [['dropped', 'Scripted: dropped once.', 'the stream from the relay ends before the final message'], ['upstream', 'Scripted: upstream drop.', 'the relay reports that its connection to Claude dropped']]) {
+      await step(`retry ${name}`, async () => {
+        await call('search', S.P2, 4);
+        await call('ask', question);
+        const r = await call('settle');
+        const log = logOf(name);
+        const heard = await call('said');
+        check(`retry: when ${how}, the page says "${RETRY_NOTE}", sends the same request once more, runs each tool once, and finishes`,
+          r.state === 'done' && r.retryNotes.length === 1 && r.retryNotes[0] === RETRY_NOTE && heard.includes(RETRY_NOTE) && log.length === 3 && log[0].dropped && !log[1].dropped && log[0].turn === 0 && log[1].turn === 0
+          && r.steps.map((s) => s.tool).join() === 'describe_address,submit_findings' && r.findings[0]?.status === 'confirmed' && !r.alerts.length && /2 requests to Claude/.test(r.usage ?? ''),
+          { state: r.state, notes: r.retryNotes, turns: log.map((e) => `${e.turn}${e.dropped ? ' dropped' : ''}`), steps: r.steps.map((s) => s.tool), alerts: r.alerts, usage: r.usage });
+      });
+    }
+    await step('retry twice', async () => {
+      await call('search', S.P2, 4);
+      await call('ask', 'Scripted: dropped twice.');
+      const r = await call('settle');
+      const log = logOf('dropped twice');
+      check('retry: when the connection drops again on the second try, the run ends with the lost-connection message, after exactly two requests and no tool run',
+        r.state === 'error' && r.end === 'network' && r.retryNotes.length === 1 && /connection to the relay was lost/.test(r.alertText) && log.length === 2 && log.every((e) => e.dropped && e.turn === 0) && r.steps.length === 0,
+        { state: r.state, end: r.end, notes: r.retryNotes, n: log.length, steps: r.steps.length });
     });
 
     // ---- refusal, step limit, fallback

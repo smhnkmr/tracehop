@@ -219,7 +219,7 @@ export function errorKind(err) {
 
 async function sdkUpstream(env) {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 240_000 });
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 240_000 });
   return { stream: (params, { signal }) => client.beta.messages.stream(params, { signal }) };
 }
 

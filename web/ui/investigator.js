@@ -58,6 +58,7 @@ const STOPS = {
   step_limit: `The investigation reached its limit of ${MAX_TURNS} steps without finishing, so it has no findings. The steps above show what it read.`,
   max_tokens: 'Claude\'s reply was cut off before it finished, so its last step was not run.',
   network: 'The connection to the relay was lost. Check the connection and try again.',
+  upstream_network: 'The relay\'s connection to Claude dropped. Try again in a minute.',
   overloaded: 'Claude is busy right now. Try again in a minute.',
   upstream: 'Claude returned an error. Try again in a minute.',
   bad_output: 'Claude\'s reply could not be read, twice. Try again.',
@@ -69,6 +70,19 @@ const STOPS = {
 class RelayError extends Error {
   constructor(kind, message) { super(message ?? kind); this.kind = kind; }
 }
+
+// A dropped connection, between the page and the relay or the relay and Claude,
+// is tried once more: the relay keeps nothing, and the page sends the whole
+// conversation each time, so the same request can be sent again. Tools run only
+// after a complete assistant message, so a retry cannot run one twice.
+export const RETRY_NOTE = 'The connection dropped. Trying once more.';
+const RETRY_AFTER_MS = 1000;
+const DROPPED = new Set(['network', 'upstream_network']);
+const pause = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal.aborted) { reject(new RelayError('stopped')); return; }
+  const t = setTimeout(resolve, ms);
+  signal.addEventListener('abort', () => { clearTimeout(t); reject(new RelayError('stopped')); }, { once: true });
+});
 
 const short = F.shortHash;
 
@@ -282,7 +296,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
       let ev;
       try { ev = JSON.parse(l); } catch { return; }
       if (ev.t === 'message') message = ev.message;
-      else if (ev.t === 'error') throw new RelayError(ev.kind === 'unavailable' ? 'unavailable' : ev.kind);
+      else if (ev.t === 'error') throw new RelayError(ev.kind === 'network' ? 'upstream_network' : ev.kind);
       else onEvent(ev);
     };
     try {
@@ -338,7 +352,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
     const signal = inv.ac.signal;
     const tools = createTools({ access: db, lookup: async (hash, o) => { const r = await lookup(hash, o); inv.added ||= !!r.merged; return r; } });
     const messages = [{ role: 'user', content: [{ type: 'text', text: firstMessage({ address: a.hash, maxHops: a.maxHops, synthetic: !!meta()?.synthetic, question }) }] }];
-    let nudged = false, retried = false, stepNo = 0;
+    let nudged = false, retried = false, reconnected = false, stepNo = 0;
     try {
       for (;;) {
         if (inv.turns >= MAX_TURNS) throw new RelayError('step_limit');
@@ -352,8 +366,17 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
           });
         } catch (err) {
           if (err.kind === 'bad_output' && !retried) { retried = true; inv.turns++; continue; } // ask again once
+          if (DROPPED.has(err.kind) && !reconnected && !signal.aborted) {
+            reconnected = true; // once per request
+            inv.stepsEl.append(h('li.inv-note', { dataset: { kind: 'retry' } }, RETRY_NOTE));
+            setStatus(inv, 'Sending the same request again.');
+            announce(RETRY_NOTE);
+            await pause(RETRY_AFTER_MS, signal);
+            continue;
+          }
           throw err;
         }
+        reconnected = false;
         inv.turns++;
         const u = message.usage ?? {};
         inv.usage.input += u.input_tokens ?? 0; inv.usage.output += u.output_tokens ?? 0;
