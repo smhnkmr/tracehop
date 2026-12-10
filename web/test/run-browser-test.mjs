@@ -163,11 +163,14 @@ async function runUi(name, mode) {
       name: 'workbench (1280 x 900): one screen with no page scroll, and a plain mouse wheel over the canvas zooms the graph',
       ok: w0 > 0 && w1 > w0 && wy0 === 0 && wy1 === 0 && noScroll, detail: JSON.stringify({ w0, w1, wy0, wy1, noScroll }),
     });
-    const parts = await page.evaluate(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const c = r('#canvas'), i = r('#inspector'), q = r('#query'), b = r('.bar');
-      return { canvas: [c.left, c.top, c.width, c.height], insp: [i.left, i.width, i.height], query: [q.top, q.bottom], bar: b.bottom, h: innerHeight, w: innerWidth }; })()`);
+    const parts = await page.evaluate(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const c = r('#canvas'), i = r('#inspector'), q = r('#query'), b = r('.bar'), a = document.querySelector('#ask').hidden ? null : r('#ask');
+      return { canvas: [c.left, c.top, c.width, c.height], insp: [i.left, i.width, i.height], query: [q.top, q.bottom], bar: b.bottom, h: innerHeight, w: innerWidth, ask: a && [a.left, a.width], mode: document.querySelector('#main').dataset.ask }; })()`);
+    // Ask Claude is a column on the left when its relay is there (the scripted model here), and absent when not (the real suite)
+    const askW = mode === 'real' ? 0 : 340;
     report.checks.push({
-      name: 'workbench: bar on top, the canvas filling the left, the side panel about 372 px on the right, the query bar along the bottom, all inside the window',
-      ok: Math.abs(parts.insp[1] - 372) <= 2 && parts.canvas[0] === 0 && Math.abs(parts.canvas[2] + parts.insp[1] - parts.w) <= 1 && parts.query[1] <= parts.h + 1 && parts.canvas[1] >= parts.bar - 1 && parts.canvas[3] > 400,
+      name: `workbench: bar on top, ${askW ? 'Ask Claude 340 px on the left, then ' : 'no Ask Claude column (its relay is off), '}the canvas, the side panel about 372 px on the right, the query bar along the bottom, all inside the window`,
+      ok: Math.abs(parts.insp[1] - 372) <= 2 && parts.mode === (askW ? 'open' : 'off') && (askW ? parts.ask?.[0] === 0 && Math.abs(parts.ask[1] - askW) <= 1 : parts.ask === null)
+        && parts.canvas[0] === askW && Math.abs(askW + parts.canvas[2] + parts.insp[1] - parts.w) <= 1 && parts.query[1] <= parts.h + 1 && parts.canvas[1] >= parts.bar - 1 && parts.canvas[3] > 400,
       detail: JSON.stringify(parts),
     });
     // Dark only: the page and the graph keep their colours whatever the browser asks for.
@@ -187,10 +190,10 @@ async function runUi(name, mode) {
     const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     report.checks.push({ name: 'no horizontal page scroll at 360 px wide (an answer and a console table open)', ok: overflow <= 0, detail: `${overflow}px` });
     const narrow = await page.evaluate(graphState);
-    const order = await page.evaluate(`(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY; return { bar: t('.bar'), canvas: t('#canvas .cv-stage'), tip: t('#canvas .cv-tip'), legend: t('#canvas .cv-legend'), insp: t('#inspector'), query: t('#query'), seg: getComputedStyle(document.querySelector('#dir-bar')).display }; })()`);
+    const order = await page.evaluate(`(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY; return { bar: t('.bar'), canvas: t('#canvas .cv-stage'), tip: t('#canvas .cv-tip'), legend: t('#canvas .cv-legend'), ask: document.querySelector('#ask').hidden ? null : t('#ask'), insp: t('#inspector'), query: t('#query'), seg: getComputedStyle(document.querySelector('#dir-bar')).display }; })()`);
     report.checks.push({
-      name: 'phone: bar, canvas, then its tip and legend underneath, then the side panel and the query bar; no direction control in the bar',
-      ok: order.bar < order.canvas && order.canvas < order.tip && order.tip <= order.legend && order.legend < order.insp && order.insp < order.query && order.seg === 'none', detail: JSON.stringify(order),
+      name: `phone: bar, canvas, then its tip and legend underneath, then ${mode === 'real' ? '' : 'Ask Claude, '}the side panel and the query bar; no direction control in the bar`,
+      ok: order.bar < order.canvas && order.canvas < order.tip && order.tip <= order.legend && (mode === 'real' ? order.ask === null : order.legend < order.ask && order.ask < order.insp) && order.legend < order.insp && order.insp < order.query && order.seg === 'none', detail: JSON.stringify(order),
     });
     report.checks.push({
       name: 'phone: the graph is re-fitted to the width (routes top to bottom), with everything drawn inside the canvas and a sensible height',

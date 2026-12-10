@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startServer, makeRelay, WEB_ROOT } from '../tools/serve.mjs';
 import { DEFAULT_MODEL, EFFORT, MAX_TURNS } from '../src/investigator-spec.js';
-import { PRIVACY } from '../ui/investigator.js';
+import { PRIVACY, INTRO } from '../ui/investigator.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -36,13 +36,53 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
 
   try {
     await page.goto(pageUrl);
-    await page.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });
+    await page.waitFor('document.body && document.body.dataset.state === "ready" && document.body.dataset.relay !== "pending"', { timeout: 180000 });
+
+    // ---- the column: on the first screen, left of the canvas, apart from the side panel
+    await step('layout', async () => {
+      await page.setViewport({ width: 1280, height: 720 });
+      await pause(500);
+      const i0 = await call('intro');
+      const l0 = await call('layout');
+      check('start screen (1280 x 720): "Ask Claude" is a column on the left, introduces itself in three sentences, and has no usable field and no clickable suggestions',
+        i0.visible && i0.state === 'intro' && i0.text === INTRO.join(' ') && i0.fieldDisabled && !i0.activeField && i0.clickable === 0 && i0.examples === 3 && !i0.inspectorPanel
+        && l0.mode === 'open' && l0.ask.left === 0 && Math.abs(l0.ask.width - 340) <= 1 && l0.title === 'Ask Claude' && l0.about === '', { i0, l0 });
+      const missing = await call('searchMissing', '0x00000000000000000000000000000000000000aa');
+      check('an address not in the snapshot: the panel shows its introduction again, with no usable field', missing.state === 'intro' && missing.fieldDisabled && !missing.activeField && missing.clickable === 0 && missing.about === '', missing);
+      await call('search', S.P2, 4);
+      await call('ready');
+      const l = await call('layout');
+      const want = l.vw - 340 - 372;
+      check('an answer at 1280 x 720: the title, the sentence about what leaves the browser, the question field, Ask and every suggested question are inside the window without scrolling',
+        Object.values(l.inView).every(Boolean) && !l.pageScrolls && l.scrollY === 0 && l.askScrollTop === 0 && /^0xfeed…0003, up to 4 hops$/.test(l.about), { inView: l.inView, about: l.about, pageScrolls: l.pageScrolls });
+      check('an answer at 1280 x 720: three columns, Ask Claude 340 px, the canvas between it and the 372 px side panel, the graph drawn inside the canvas',
+        l.columns.split(' ').length === 3 && l.ask.left === 0 && Math.abs(l.ask.width - 340) <= 1 && Math.abs(l.canvas.left - l.ask.right) <= 1 && Math.abs(l.canvas.width - want) <= 2 && Math.abs(l.insp.width - 372) <= 1 && Math.abs(l.insp.right - l.vw) <= 1
+        && l.graph && l.graph.extent.x1 >= -1 && l.graph.extent.x2 <= l.graph.size.w + 1 && l.graph.extent.y1 >= -1 && l.graph.extent.y2 <= l.graph.size.h + 1 && Math.abs(l.graph.size.w - want) <= 2, { columns: l.columns, ask: l.ask, canvas: l.canvas, insp: l.insp, graph: l.graph });
+      const hid = await call('hide');
+      check('Hide removes the column: the canvas takes its width, the graph is fitted to it again, and focus moves to the "Ask Claude" button in the canvas corner',
+        hid.mode === 'closed' && hid.askHidden && !hid.showHidden && hid.canvas.left === 0 && Math.abs(hid.canvas.width - (hid.vw - 372)) <= 1 && Math.abs(hid.graph.size.w - (hid.vw - 372)) <= 2
+        && hid.focus === 'ask-show' && hid.show.left >= hid.canvas.left && hid.show.top >= hid.canvas.top && hid.show.right < hid.canvas.left + 200 && hid.graph.extent.x2 <= hid.graph.size.w + 1, hid);
+      const shown = await call('show');
+      check('"Ask Claude" brings the column back as it was, and focus goes to the question field', shown.mode === 'open' && !shown.askHidden && shown.showHidden && Math.abs(shown.canvas.width - want) <= 2 && shown.focus === 'inv-q', { mode: shown.mode, canvas: shown.canvas, focus: shown.focus });
+      // a middle width: over the canvas, closed until asked for; the choice above (open) is remembered for the session
+      await page.setViewport({ width: 1024, height: 768 });
+      await pause(500);
+      const mid = await call('layout');
+      check('1024 x 768: the remembered choice (open) puts the panel over the canvas, which keeps its width; no sideways scroll',
+        mid.mode === 'open' && mid.ask.left === 0 && mid.canvas.left === 0 && Math.abs(mid.canvas.width - (mid.vw - 372)) <= 1 && mid.overflow <= 0 && mid.columns.split(' ').length === 2, { ask: mid.ask, canvas: mid.canvas, columns: mid.columns });
+      await page.setViewport({ width: 1920, height: 1080 });
+      await pause(500);
+      const big = await call('layout');
+      check('1920 x 1080: three columns, the canvas gets the rest', big.columns.split(' ').length === 3 && Math.abs(big.canvas.width - (1920 - 340 - 372)) <= 2 && Object.values(big.inView).every(Boolean), { columns: big.columns, canvas: big.canvas });
+      await page.setViewport({ width: 1280, height: 900 });
+      await pause(300);
+    });
 
     // ---- a normal run, with parallel tool calls
     await step('a normal run', async () => {
       await call('search', S.P2, 4);
       const r0 = await call('ready');
-      check('under an answer, "Ask about this address" shows the privacy text exactly, a question field and 2 or 3 suggested questions', r0.privacy === PRIVACY && r0.field && r0.suggestions >= 2 && r0.suggestions <= 3
+      check('under an answer, "Ask Claude" shows the privacy text exactly, a question field and 2 or 3 suggested questions, and the side panel has none of it', r0.privacy === PRIVACY && r0.field && r0.suggestions >= 2 && r0.suggestions <= 3 && r0.shown && !r0.inInspector
         && PRIVACY === 'Your question and the graph rows the model reads are sent through this site\'s relay to Anthropic\'s Claude. The database and every query run in this browser.', r0);
       await call('ask', 'Scripted: normal. Where did the money come from?');
       const r = await call('settle');
@@ -68,11 +108,19 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
         log[1]?.lastUser.map((b) => b.id).join() === 'toolu_n0a,toolu_n0b' && log[2]?.lastUser.map((b) => b.id).join() === 'toolu_n1a,toolu_n1b'
         && log.every((e) => e.replayOk && e.lastUser.every((b) => !b.isError)), log.map((e) => e.lastUser));
       check('normal run: token usage is shown, with the prompt cache reads', /3 requests to Claude/.test(r.usage ?? '') && /read from the prompt cache/.test(r.usage ?? ''), r.usage);
+      // the reader explores: the finished investigation stays, and its findings still highlight
+      const ex = await call('explore');
+      check('selecting an address, then a flow, in the side panel leaves the finished investigation in place, findings and all',
+        ex.address.view === 'address' && ex.address.state === 'done' && ex.address.findings.length === 5 && ex.address.shown && ex.flow.state === 'done' && ex.flow.findings.length === 5, { address: ex.address.view, flow: ex.flow.view, state: ex.flow.state, n: ex.flow.findings.length });
+      const hl2 = await call('clickFinding', 0);
+      check('after exploring, selecting the route finding still highlights its arrows', want.every((e) => hl2.linkedEdges.includes(e)), hl2);
       // phone width with findings open
       await page.setViewport({ width: 360, height: 780, dsf: 2, mobile: true });
       await pause(500);
       const narrow = await call('read');
       check('normal run: no horizontal page scroll at 360 px wide with the steps and findings shown', narrow.overflow <= 0, `${narrow.overflow}px`);
+      const ph = await call('layout');
+      check('360 px wide: the panel sits under the canvas and above the side panel, full width', ph.ask && ph.ask.top >= ph.canvas.bottom - 1 && ph.ask.bottom <= ph.insp.top + 1 && ph.ask.width === 360 && ph.overflow <= 0, { canvas: ph.canvas, ask: ph.ask, insp: ph.insp });
       await page.setViewport({ width: 1280, height: 900 });
       await pause(300);
     });
@@ -170,8 +218,11 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
     await page2.waitFor('document.body && document.body.dataset.state === "ready"', { timeout: 180000 });
     const h2 = `${offUrl}test/investigator-checks.js`;
     await page2.evaluate(`import(${JSON.stringify(h2)}).then((m) => m.search(${JSON.stringify(S.P2)}, 4))`);
-    const r = await page2.evaluate(`import(${JSON.stringify(h2)}).then((m) => m.ready())`);
-    check('relay off: the panel says the investigator is not available, shows no question field, and the page logs no error', r.state === 'unavailable' && !r.field && r.alerts.includes('unavailable') && page2.errors.length === 0, { r, errors: page2.errors });
+    await page2.evaluate(`import(${JSON.stringify(h2)}).then((m) => m.ready())`);
+    const l = await page2.evaluate(`import(${JSON.stringify(h2)}).then((m) => m.layout())`);
+    check('relay off: no left column and no "Ask Claude" button; the canvas and the 372 px side panel have the two-column geometry, and the page logs no error',
+      l.relay === 'unavailable' && l.mode === 'off' && l.askHidden && l.showHidden && l.columns.split(' ').length === 2 && l.canvas.left === 0 && Math.abs(l.insp.width - 372) <= 1 && Math.abs(l.canvas.width + l.insp.width - l.vw) <= 1 && page2.errors.length === 0,
+      { l, errors: page2.errors });
   } catch (err) {
     check('relay off', false, `threw: ${err?.message ?? err}`);
   } finally {

@@ -27,13 +27,13 @@ export async function search(hash, hops = 4) {
   const before = $('#inspector').dataset.run;
   $('#search-btn').click();
   await waitFor(() => $('#inspector').dataset.run !== before && idle() && $('#inspector').dataset.view === 'answer', { what: `the answer for ${hash}` });
-  await waitFor(() => $('#inspector .inv') && $('#inspector .inv').dataset.state !== undefined, { what: 'the investigator panel' });
+  await waitFor(() => $('#ask-body .inv') && !['intro', undefined].includes($('#ask-body .inv').dataset.state), { what: 'the investigator panel' });
   return read();
 }
 
 /** Waits until the relay probe has answered (the field or the "not available" note). */
 export async function ready() {
-  await waitFor(() => $('#inv-q') || $('.inv [data-kind="unavailable"]'), { what: 'the probe' });
+  await waitFor(() => document.body.dataset.relay && document.body.dataset.relay !== 'pending' && ($('#inv-q') || $('.inv [data-kind="unavailable"]')), { what: 'the probe' });
   await sleep(100);
   return read();
 }
@@ -85,12 +85,75 @@ export async function clickFinding(i) {
   return { linkedEdges: (g?.edges ?? []).filter((e) => e.linked).map((e) => `${e.from}>${e.to}`), bar: $('#q-line').textContent, barKey: $('#query').dataset.statement ?? '' };
 }
 
+const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; };
+
+/** Where the parts of the workbench are, and what of the panel is on screen without scrolling. */
+export async function layout() {
+  await sleep(250); // the canvas re-fits after a resize
+  const g = graphState();
+  const inView = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; };
+  const ask = $('#ask');
+  return {
+    vw: innerWidth, vh: innerHeight, scrollY, relay: document.body.dataset.relay, mode: $('#main').dataset.ask,
+    askHidden: ask.hidden, showHidden: $('#ask-show').hidden,
+    ask: ask.hidden ? null : box(ask), canvas: box($('#canvas')), insp: box($('#inspector')), query: box($('#query')), show: $('#ask-show').hidden ? null : box($('#ask-show')),
+    columns: getComputedStyle($('#main')).gridTemplateColumns,
+    title: $('#ask-title').textContent, about: $('#ask-about').textContent,
+    inView: {
+      title: inView($('#ask-title')), privacy: inView($('.inv-privacy')), field: inView($('#inv-q')), ask: inView($('.inv-form button[type="submit"]')),
+      suggestions: $$('.inv-suggestion').length > 0 && $$('.inv-suggestion').every(inView),
+    },
+    pageScrolls: document.documentElement.scrollHeight > document.documentElement.clientHeight + 1,
+    askScrollTop: ask.scrollTop,
+    graph: g ? { size: g.size, extent: g.extent, zoom: g.zoom, overlaps: g.overlaps.length } : null,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  };
+}
+
+/** Hides the panel with its own button, or brings it back with "Ask Claude"; returns the layout after. */
+export async function hide() { $('#ask-hide').click(); await sleep(400); return { ...(await layout()), focus: document.activeElement?.id ?? '' }; }
+export async function show() { $('#ask-show').click(); await sleep(400); return { ...(await layout()), focus: document.activeElement?.id ?? '' }; }
+
+/** Selects an address in the side panel (as a reader would), then an arrow; returns what the panel and the side panel show. */
+export async function explore() {
+  const before = $('#inspector').dataset.run;
+  const addr = $$('#inspector .leg .addr')[1] ?? $('#inspector .addr');
+  addr.click();
+  await waitFor(() => $('#inspector').dataset.run !== before && $('#inspector').dataset.view === 'address', { what: 'the address view' });
+  const afterAddress = { view: $('#inspector').dataset.view, ...read() };
+  const b2 = $('#inspector').dataset.run;
+  $('#inspector [data-flow].amt, #inspector button.amt')?.click();
+  await waitFor(() => $('#inspector').dataset.run !== b2, { what: 'the flow view', timeout: 5000 }).catch(() => {});
+  return { address: afterAddress, flow: { view: $('#inspector').dataset.view, ...read() } };
+}
+
+/** The start screen's panel, or the panel for an address not in the snapshot. */
+export function intro() {
+  const el = $('#ask-body .inv');
+  return {
+    state: el?.dataset.state, text: $('.inv-intro', el)?.textContent ?? '', fieldDisabled: !!$('#inv-q-wait', el)?.disabled, activeField: !!$('#inv-q'),
+    clickable: $$('.inv-suggestion', el).length, examples: $$('.inv-examples li', el).length, visible: !$('#ask').hidden, about: $('#ask-about').textContent,
+    inspectorPanel: !!$('#inspector .inv, #inspector [data-action="ask-jump"]'),
+  };
+}
+
+/** Searches something that is not in the snapshot and waits for its view. */
+export async function searchMissing(hash) {
+  const before = $('#inspector').dataset.run;
+  $('#q').value = hash;
+  $('#search-btn').click();
+  await waitFor(() => $('#inspector').dataset.run !== before && idle() && $('#inspector').dataset.view === 'not-found', { what: 'the not-found view' });
+  return intro();
+}
+
 /** What the investigator panel shows. */
 export function read() {
-  const el = $('.inv');
+  const el = $('#ask-body .inv');
   if (!el) return { present: false };
   return {
     present: true,
+    shown: !$('#ask').hidden,
+    inInspector: !!$('#inspector .inv, #inspector [data-action="ask-jump"]'),
     state: el.dataset.state,
     end: el.dataset.end ?? null,
     privacy: $('.inv-privacy', el)?.textContent ?? '',
