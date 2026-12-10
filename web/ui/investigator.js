@@ -70,6 +70,29 @@ class RelayError extends Error {
 
 const short = F.shortHash;
 
+// A full address (0x and 40 hex digits, not part of a longer hex string).
+const FULL_ADDRESS = /(?<![0-9a-fA-Fx])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g;
+
+/**
+ * Text from the model or the checker, with every full address shown short
+ * (0xdb27…a8fe) in the mono font so it fits the column. The middle digits stay
+ * in the text, visually hidden, so a screen reader and a copy get the whole
+ * address; the ellipsis is drawn by CSS. The full address is also the title.
+ */
+function withAddresses(text) {
+  const s = String(text ?? '');
+  const out = [];
+  let at = 0;
+  for (const m of s.matchAll(FULL_ADDRESS)) {
+    const a = m[0];
+    out.push(s.slice(at, m.index),
+      h('span.mono.inv-addr', { title: a }, a.slice(0, 6), h('span.inv-addr-mid', null, a.slice(6, -4)), h('span.inv-addr-end', null, a.slice(-4))));
+    at = m.index + a.length;
+  }
+  out.push(s.slice(at));
+  return out.filter((x) => x !== '');
+}
+
 /**
  * @param {object} o
  * @param {object} o.db src/db.js
@@ -202,7 +225,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
     inv.stopBtn = h('button.btn.btn-small.inv-stop', { type: 'button', dataset: { action: 'stop' }, onclick: () => cancel('user') }, 'Stop');
     inv.endEl = h('div.inv-end');
     fill(inv.el, ...head(inv),
-      h('p.inv-question', null, h('span.muted', null, 'You asked: '), inv.question),
+      h('p.inv-question', null, h('span.muted', null, 'You asked: '), withAddresses(inv.question)),
       inv.stepsEl,
       h('div.inv-controls', null, inv.statusEl, inv.stopBtn),
       inv.endEl);
@@ -438,8 +461,8 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
           onmouseenter: () => link(ids), onfocus: () => link(ids),
         },
         h('span.inv-badge', null, label),
-        r.status === 'not_confirmed' ? h('span.inv-claimed', null, h('span.muted', null, 'Claude claimed, but the graph does not show: '), r.finding.sentence) : h('span', null, r.finding.sentence)),
-        h('ul.inv-checks', { id: `inv-f${i}-checks` }, r.checks.map((c) => h('li', { dataset: { ok: String(c.ok) } }, c.text))));
+        r.status === 'not_confirmed' ? h('span.inv-claimed', null, h('span.muted', null, 'Claude claimed, but the graph does not show: '), withAddresses(r.finding.sentence)) : h('span', null, withAddresses(r.finding.sentence))),
+        h('ul.inv-checks', { id: `inv-f${i}-checks` }, r.checks.map((c) => h('li', { dataset: { ok: String(c.ok) } }, withAddresses(c.text)))));
     };
     const facts = checked.results.map((r, i) => [r, i]).filter(([r]) => r.status !== 'unchecked');
     const opinions = checked.results.map((r, i) => [r, i]).filter(([r]) => r.status === 'unchecked');
@@ -450,7 +473,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
         : checkable ? h('p.inv-ok', null, `All ${F.plural(checkable, 'checkable finding')} were confirmed against the graph.`) : null,
       facts.length ? h('ol.inv-findings', { dataset: { kind: 'checked' } }, facts.map(([r, i]) => item(r, i))) : h('p.insp-lead', null, 'Claude made no claim that the page could check.'),
       opinions.length ? [h('h3.inv-sub', null, 'Interpretation, not checked'), h('ul.inv-findings', { dataset: { kind: 'interpretation' } }, opinions.map(([r, i]) => item(r, i)))] : null,
-      facts.length && input.summary ? [h('h3.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary', null, input.summary)] : null,
+      facts.length && input.summary ? [h('h3.inv-sub', null, 'Claude\'s summary'), h('p.inv-summary', null, withAddresses(input.summary))] : null,
       h('p.inv-method', null, `How the page checks: a route must have a flow the right way on every leg, no hub between its ends, a sanctioned address at the far end, the claimed hop count and the claimed date fit. A flow must exist in that asset with the same first and last dates, an amount within ${AMOUNT_TOLERANCE.relative * 100}% or ${AMOUNT_TOLERANCE.absolute} units, and the stated transaction hash among the up to three stored. An absence is checked by running the page's own route search again. Select a finding to highlight its evidence.`),
       usageLine(inv), again(inv));
     inv.endEl.querySelector('.inv-head')?.focus();

@@ -127,6 +127,43 @@ export async function explore() {
   return { address: afterAddress, flow: { view: $('#inspector').dataset.view, ...read() } };
 }
 
+/**
+ * Whether the finished run fits the Ask column: nothing is wider than the column
+ * or sticks out of it, and no box scrolls sideways. Also reads the short
+ * addresses, and what a copy of the first one gives.
+ */
+export function fit() {
+  const ask = $('#ask');
+  const col = ask.getBoundingClientRect();
+  const out = $$('#ask *').filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && (r.width > col.width + 0.5 || r.left < col.left - 0.5 || r.right > col.right + 0.5);
+  }).map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+  const blocks = [ask, ...$$('#ask .inv, #ask .inv-question, #ask .inv-findings, #ask .inv-finding, #ask .inv-finding-btn, #ask .inv-checks, #ask .inv-checks li, #ask .inv-summary')];
+  const scrolls = blocks.filter((el) => el.scrollWidth > el.clientWidth).map((el) => `${el.className}: ${el.scrollWidth} > ${el.clientWidth}`);
+  const addrs = $$('#ask .inv-addr');
+  let copied = null;
+  if (addrs[0]) {
+    const range = document.createRange();
+    range.selectNodeContents(addrs[0]);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    copied = sel.toString();
+    sel.removeAllRanges();
+  }
+  return {
+    width: Math.round(col.width), out, scrolls,
+    // what is drawn: the start, the CSS ellipsis and the end; the middle is clipped to a 1 px box
+    shown: addrs.map((a) => `${a.firstChild.textContent}${getComputedStyle(a.lastChild, '::before').content.match(/"(.*?)"/)?.[1] ?? ''}${a.lastChild.textContent}`),
+    middleHidden: addrs.every((a) => a.children[0].getBoundingClientRect().width <= 1),
+    titles: addrs.map((a) => a.title), copied,
+    inSentence: $$('#ask .inv-finding-btn')[0]?.querySelectorAll('.inv-addr').length ?? 0,
+    inChecks: $$('#ask .inv-checks .inv-addr').length, inSummary: $$('#ask .inv-summary .inv-addr').length, inQuestion: $$('#ask .inv-question .inv-addr').length,
+    mono: addrs.every((a) => /mono/i.test(getComputedStyle(a).fontFamily)),
+  };
+}
+
 /** The start screen's panel, or the panel for an address not in the snapshot. */
 export function intro() {
   const el = $('#ask-body .inv');

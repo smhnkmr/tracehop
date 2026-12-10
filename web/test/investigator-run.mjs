@@ -125,6 +125,20 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
       await pause(300);
     });
 
+    // ---- full addresses in the model's text are shown short and fit the 340 px column
+    await step('long addresses', async () => {
+      await call('search', S.P2, 4);
+      await call('ask', `Scripted: long addresses. How is ${S.P2} linked?`);
+      const r = await call('settle');
+      const f = await call('fit');
+      const full = /^0x[0-9a-f]{40}$/;
+      check('full addresses in a finding, the summary and "You asked" are shown short (0xfeed…0003) in the mono font, with the full address as the title and in a copy',
+        r.state === 'done' && f.inSentence === 3 && f.inSummary === 3 && f.inQuestion === 1 && f.shown.length >= 7 && f.middleHidden && f.shown.every((t) => /^0x[0-9a-f]{4}…[0-9a-f]{4}$/.test(t))
+        && f.titles.every((t) => full.test(t)) && f.copied === f.titles[0] && f.mono, { state: r.state, ...f, out: f.out.length, scrolls: f.scrolls.length });
+      check('with three full addresses in one finding, nothing in the Ask column is wider than the column, and nothing in it scrolls sideways',
+        Math.abs(f.width - 340) <= 1 && f.out.length === 0 && f.scrolls.length === 0, { out: f.out.slice(0, 5), scrolls: f.scrolls.slice(0, 5) });
+    });
+
     // ---- wrong claims are flagged, not shown as fact; a bad tool input is an error result
     await step('wrong claims', async () => {
       await call('search', S.P4, 4);

@@ -512,6 +512,55 @@
      "stop_reason": "tool_use"
     }
    ]
+  },
+  {
+   "name": "addresses",
+   "match": "Scripted: long addresses",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-addr-0"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_addr0",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "Money could have come to 0xfeed000000000000000000000000000000000003 from the sanctioned address 0xbad0000000000000000000000000000000000005 through 0xfeed000000000000000000000000000000000004, in two hops, and the dates fit.",
+          "claim": {
+           "type": "route",
+           "direction": "received",
+           "addresses": [
+            "0xfeed000000000000000000000000000000000003",
+            "0xfeed000000000000000000000000000000000004",
+            "0xbad0000000000000000000000000000000000005"
+           ],
+           "hops": 2,
+           "dates_fit": "fit"
+          }
+         },
+         {
+          "sentence": "0xbad0000000000000000000000000000000000005 is on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xbad0000000000000000000000000000000000005",
+           "attribute": "sanctioned",
+           "value": true
+          }
+         }
+        ],
+        "summary": "0xfeed000000000000000000000000000000000003 could have received money from 0xbad0000000000000000000000000000000000005 through 0xfeed000000000000000000000000000000000004; that is a route in the transfers this snapshot holds, not evidence of wrongdoing."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
   }
  ]
 }

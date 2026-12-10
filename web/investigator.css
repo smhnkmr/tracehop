@@ -79,6 +79,14 @@
 .inv-checks li[data-ok="false"]::marker { color: var(--red); }
 .inv-checks li[data-ok="true"]::marker { color: var(--live); }
 .inv-summary { margin: 0; font-size: 14.5px; }
+/* long text from the model must not run past the column: addresses are shown short (ui/investigator.js withAddresses) */
+.inv-finding-btn, .inv-checks, .inv-summary, .inv-question { overflow-wrap: anywhere; }
+.inv-addr { font-size: 0.92em; white-space: nowrap; }
+.inv-addr-mid {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.inv-addr-end::before { content: "…" / ""; }
 .inv-method, .inv-usage { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .inv-again { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 
