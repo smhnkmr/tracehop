@@ -42,7 +42,8 @@ const check = (name, ok, detail = '') => {
 };
 
 // ---- the guide's statements, as written in AGENTS.md
-const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+// A clone made with core.autocrlf=true has CRLF line ends; read it as LF.
+const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8').replace(/\r\n/g, '\n');
 const block = (name) => {
   const m = guide.match(new RegExp(`<!-- tested: ${name} -->\\s*\`\`\`cypher\\n([\\s\\S]*?)\`\`\``));
   if (!m) throw new Error(`AGENTS.md has no tested block "${name}"`);
