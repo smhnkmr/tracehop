@@ -558,8 +558,8 @@ fresh clone gives.
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
 | `npm run test:node` | Database layer, live-lookup rules, live merge, the name policy, the investigator's checker and its relay, under Node | 70, 67, 30, 74, 21 and 13 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 205 passed |
-| `npm run test:real` | The page on the real snapshot | 53 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 208 passed |
+| `npm run test:real` | The page on the real snapshot | 54 passed |
 | `npm run test:agents` | The statements in `AGENTS.md`, through Relate's MCP server from `.mcp.json`, against the page's query (needs `relate` on the PATH; not part of `npm test`) | 5 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
@@ -623,7 +623,7 @@ web/src/               Relate client, worker, Cypher, time-order check, live-loo
                        logic, the investigator's tools, spec and checker
 web/vendor/relate/     the Relate WebAssembly engine, version 1.6.0
 web/vendor/cytoscape/  Cytoscape.js 3.35.0, used to draw the graph
-web/vendor/fonts/      IBM Plex Sans Condensed and IBM Plex Mono, Latin subset
+web/vendor/fonts/      Public Sans and IBM Plex Mono, Latin subset
 web/data/              the snapshot the page loads
 web/test/              browser and Node tests
 web/tools/             local server (with the relay), scripted model, smoke run,
@@ -640,9 +640,10 @@ SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
   the store file. Apache-2.0.
 - [Cytoscape.js](https://js.cytoscape.org) 3.35.0 (MIT) for the graph drawing, copied
   into the repository and loaded only when an answer is shown.
-- [IBM Plex](https://github.com/IBM/plex) Sans Condensed and Mono (SIL Open Font
-  License 1.1), the Latin-subset files from the Fontsource npm packages, copied into
-  the repository so the page loads its fonts from its own site.
+- [Public Sans](https://github.com/uswds/public-sans) for the interface and
+  [IBM Plex Mono](https://github.com/IBM/plex) for addresses, amounts and Cypher (both
+  SIL Open Font License 1.1), the Latin-subset files from the Fontsource npm packages,
+  copied into the repository so the page loads its fonts from its own site.
 - Blockscout's public API for Ethereum data.
 - [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript)
   (`@anthropic-ai/sdk`) 1.19.0 (Apache-2.0), used only by the investigator's relay to
@@ -666,7 +667,7 @@ a sceptical judge on a fresh clone.
 MIT. See [`LICENSE`](LICENSE).
 
 The Relate engine in `web/vendor/relate/` is a separate work under the Apache License
-2.0, Cytoscape.js in `web/vendor/cytoscape/` is MIT, and the IBM Plex fonts in
-`web/vendor/fonts/` are under the SIL Open Font License 1.1; see the notice and
-licence text in each folder. The sanctions list in `data/sources/` is US government data,
+2.0, Cytoscape.js in `web/vendor/cytoscape/` is MIT, and the Public Sans and IBM Plex
+Mono fonts in `web/vendor/fonts/` are under the SIL Open Font License 1.1; see the
+notice and licence text in each folder. The sanctions list in `data/sources/` is US government data,
 extracted with 0xB10C's MIT-licensed tool.
