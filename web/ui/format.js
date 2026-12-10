@@ -75,7 +75,7 @@ export function bytes(n) {
 /** Plain words for the crawler's hub reasons. */
 export const HUB_REASON = {
   contract: 'a contract',
-  'exchange-label': 'labelled as an exchange',
+  'exchange-label': 'labelled as an exchange or other service',
   'high-activity': 'very high activity',
 };
 export const hubReasonText = (r) => HUB_REASON[r] ?? 'high traffic';

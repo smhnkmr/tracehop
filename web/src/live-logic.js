@@ -23,6 +23,12 @@ export const EXCHANGE_KEYWORDS = [
   'deposit', 'exchange', 'cex', 'binance', 'coinbase', 'kraken', 'okx', 'okex',
   'bybit', 'huobi', 'htx', 'kucoin', 'bitfinex', 'gate-io', 'gate.io', 'crypto.com',
   'crypto-com', 'bitget', 'mexc', 'poloniex', 'bittrex', 'gemini', 'bitstamp',
+  // added with crawl_logic.py; see the comment there
+  'hot wallet', 'hot-wallet', 'cold wallet', 'cold-wallet', 'custody', 'payment',
+  'market maker', 'market-maker', 'otc desk', 'otc-desk', 'relayer', 'mining',
+  'shakepay', 'bitpanda', 'latoken', 'btcturk', 'exmo', 'nobitex', 'swapster',
+  'changenow', 'changehero', 'tezro', 'kuna ', 'kuna-', 'kuna.io',
+  'near intents', 'near-intents', 'pmm',
 ];
 
 // Page caps for an address that is not on the sanctions list. Older snapshots

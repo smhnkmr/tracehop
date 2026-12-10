@@ -131,10 +131,10 @@ we used one to check Relate's results. What Relate carries here:
   search, so that a longer route is returned when the shortest one is out of order. In
   hand-written code that is a search over addresses and time windows together.
 - **The hub rule inside the pattern.** Written the obvious way, as a `WHERE` after the
-  pattern, the query runs without error and returns fewer results. On 300 sampled
-  addresses it lost at least one reachable sanctioned address for 72 of them, 175 in
-  total. The nearest hop count was the same in that sample; the missing destinations
-  were silent.
+  pattern, the query runs without error and returns fewer results. Run for every
+  one of the 4,686 addresses in the snapshot, it lost at least one reachable sanctioned
+  address for 1,299 of them, 3,186 in total, and gave a different nearest hop count for
+  17. Nothing in its output shows that anything is missing.
 - **One statement returns the route and every flow on each hop**, so the answer and
   its evidence come from the same query.
 - **The live-lookup merge is one transaction** and rolls back if any address ends up
@@ -214,8 +214,8 @@ relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address) U
 | label | nodes |
 |---|---|
 | Address | 4686 |
-| Transit | 3826 |
-| Hub | 760 |
+| Transit | 3805 |
+| Hub | 781 |
 | Flagged | 123 |
 
 The shortest-path question, straight from the command line:
@@ -284,7 +284,7 @@ The snapshot was built on 9 December 2026 by the crawler in `crawler/`.
 | Addresses | 4,686 |
 | Flows | 7,320 |
 | Addresses on the sanctions list | 123 |
-| Hubs that paths do not pass through | 760 |
+| Hubs that paths do not pass through | 781 |
 | Control addresses | 5 |
 | Transfers dated | 22 Feb 2017 to 9 Dec 2026 |
 
@@ -308,12 +308,22 @@ The snapshot was built on 9 December 2026 by the crawler in `crawler/`.
 5. Keep each address's 15 largest counterparties by approximate USD value.
 6. Repeat once from those counterparties, for up to 600 of them. This reaches two
    hops out.
-7. Mark contracts, addresses labelled as exchanges, and addresses with more than 2,000
-   transfers as hubs. Hubs stay in the graph but the crawl does not expand them, and
-   paths do not pass through them.
+7. Mark as hubs: contracts, addresses whose explorer name or tag marks an exchange or
+   another service (a hot wallet, payment processor, swap service, market maker or
+   mining pool, by a list of keywords), and addresses with more than 2,000 transfers.
+   Hubs stay in the graph but the crawl does not expand them, and paths do not pass
+   through them.
 8. Add 5 unrelated control addresses with no route to a sanctioned address.
 
 Every threshold is recorded in the snapshot under `meta.rules` and shown on the page.
+
+The keyword list was widened after the crawl, on 10 December 2026, when a review found
+that it missed names such as "Circle: Hot Wallet". `crawler/rehub_snapshot.py`
+applied the new list to the snapshot from the crawler's cached responses, with no new
+requests: 21 more addresses became hubs (781 in all). Three of them (an instant-exchange
+service, a mining pool and a swap service's hot wallet) had been inside a route the
+page showed for 67 addresses. All 21 are two hops out and were never expanded, so a new
+crawl would read the same addresses and flows.
 
 **Names.** The explorer attaches names and free-text tags to many addresses. The
 snapshot, the page and the store keep a name only for a hub, where it explains why
@@ -339,9 +349,10 @@ run resumes where it stopped. The cache is not in the repository.
 - "Shared counterparties" ignores the direction of each transfer, so a route it finds
   can be a shared counterparty and not a way money could have travelled. The page
   marks these "Mixed directions", and says so when a shared route happens to run one
-  way throughout. On 500 sampled addresses, 495 had a route when direction was
-  ignored, 313 had one in a single direction, and 182 (36%) had only mixed-direction
-  routes. Received from and Sent to are the answers about money flow.
+  way throughout. Of the 4,686 addresses in the snapshot, 4,618 have a route when
+  direction is ignored, 2,942 have one in a single direction, and 1,676 (36% of 4,618)
+  have only mixed-direction routes. Received from and Sent to are the answers about
+  money flow.
 - When several routes of the same length lead to one sanctioned address, the page
   shows one of them, chosen by the database, and does not say how many others exist.
 - Addresses in the snapshot were collected by walking two hops out from the sanctioned
@@ -356,8 +367,10 @@ run resumes where it stopped. The cache is not in the repository.
 - Very active addresses are read up to a cap: ETH transfers largest first, stablecoin
   transfers newest first. Older stablecoin transfers of such addresses can be missing.
 - USD figures are approximate. ETH is valued at one price, 1,432.98 USD, for all dates.
-- Exchange detection is a keyword match on explorer labels. It can miss some exchanges
-  and wrongly include a few addresses.
+- Hub detection uses three signals: a keyword match on explorer names and tags, the
+  contract flag, and more than 2,000 transfers. It can still miss services, such as an
+  exchange wallet with no name on the explorer, and it can wrongly include a few
+  addresses. A missed service can sit inside a route, and such a route says little.
 - The time-order check uses the first and last date of each flow. When it says the
   dates do not fit, that holds for the transfers this snapshot holds: a flow adds up
   many transfers, and some addresses have more transfers than the crawler read. When

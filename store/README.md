@@ -45,8 +45,8 @@ relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address) U
 | label | nodes |
 |---|---|
 | Address | 4686 |
-| Transit | 3826 |
-| Hub | 760 |
+| Transit | 3805 |
+| Hub | 781 |
 | Flagged | 123 |
 
 ### 2. The ten sanctioned addresses with the most counterparties

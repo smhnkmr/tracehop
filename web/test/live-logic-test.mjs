@@ -160,6 +160,28 @@ await step('test_crawl.py port', async () => {
   }
   t('Hubs.test_ordinary', L.hubDecision({ is_contract: false, metadata: null }, { transactions_count: '5', token_transfers_count: '0' }, 2000) === null);
   t('Hubs.test_no_profile', L.hubDecision(null, null, 2000) === null);
+  {
+    const service = [
+      ['Circle: Hot Wallet', 'circle-hot-wallet'], ['changehero: Hot Wallet', 'changehero-hot-wallet'],
+      ['HOT WALLET', 'hot-wallet'], ['CoinPayments.net 1', 'coinpaymentsnet-1'], ['Payments', 'payments'],
+      ['Native: PMM 1', 'native-pmm-1'], ['NEAR Intents', 'near-intents'], ['Shakepay 7', 'shakepay-7'],
+      ['Tezro 1', 'tezro-1'], ['Kuna 2', 'kuna-2'], ['Bitpanda 12', 'bitpanda-12'], ['LAToken 11', 'latoken-11'],
+      ['BtcTurk Deprecated 1', 'btcturk-deprecated-1'], ['EXMO.me 1', 'exmome-1'], ['Nobitex 3', 'nobitex-3'],
+      ['Swapster', 'swapster'], ['Mining', 'mining'], ['Cobo: Custody 1', 'cobo-custody-1'],
+      ['Across Protocol: Relayer 2', 'across-protocol-relayer-2'], ['Market Maker', 'market-maker'],
+    ];
+    const other = [
+      ['Ronin Bridge Exploiter 30', 'ronin-bridge-exploiter-30'], ['Gitcoin Grants: ZeroPool', 'gitcoin-grants-zeropool'],
+      ['Farcaster', 'warpcast-account'], ['Metamask User', 'metamask-user'], ['Contract Deployer', 'contract-deployer'],
+      ['Kunal', 'kunal'], ['DAO Voter', 'dao-voter'], ['Alameda Research', 'alameda-research'],
+    ];
+    t('Hubs.test_service_tags_are_hubs', service.every(([name, slug]) => [
+      { is_contract: false, name, metadata: null },
+      { is_contract: false, name: null, metadata: { tags: [{ name, slug }] } },
+      { is_contract: false, name: null, metadata: { tags: [{ name: null, slug }] } },
+    ].every((p) => L.hubDecision(p, null, 2000) === 'exchange-label')));
+    t('Hubs.test_other_tags_are_not_hubs', other.every(([name, slug]) => L.hubDecision({ is_contract: false, name, metadata: { tags: [{ name, slug }] } }, { transactions_count: '5', token_transfers_count: '0' }, 2000) === null));
+  }
 });
 
 // ===================================================================== 2. golden outputs of crawl_logic.py

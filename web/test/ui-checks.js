@@ -310,7 +310,7 @@ async function realChecks({ check, step, facts, snapshot }) {
     const about = $('#about-body').textContent;
     const fmt = (n) => n.toLocaleString('en-US');
     check('real: the method text in About the data gives the hub counts by reason, counted by Relate',
-      about.includes(`${fmt(byReason['exchange-label'] ?? 0)} labelled exchanges`) && about.includes(`${fmt(byReason.contract ?? 0)} contracts`) && about.includes(`${fmt(byReason['high-activity'] ?? 0)} very active`), byReason);
+      about.includes(`${fmt(byReason['exchange-label'] ?? 0)} labelled exchanges and services`) && about.includes(`${fmt(byReason.contract ?? 0)} contracts`) && about.includes(`${fmt(byReason['high-activity'] ?? 0)} very active`), byReason);
     // The largest flow in the file, as its sender's side panel lists it
     const big = snapshot.flows.reduce((m, fl) => (fl.usd > m.usd ? fl : m));
     await search(big.from);

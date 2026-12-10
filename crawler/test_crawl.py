@@ -198,6 +198,36 @@ class Hubs(unittest.TestCase):
     def test_ordinary(self):
         self.assertIsNone(L.hub_decision({"is_contract": False, "metadata": None}, {"transactions_count": "5", "token_transfers_count": "0"}))
 
+    # Names and tags seen on addresses of the 2026-12-09 snapshot (see crawler/rehub_snapshot.py).
+    SERVICE_TAGS = [
+        ("Circle: Hot Wallet", "circle-hot-wallet"), ("changehero: Hot Wallet", "changehero-hot-wallet"),
+        ("HOT WALLET", "hot-wallet"), ("CoinPayments.net 1", "coinpaymentsnet-1"), ("Payments", "payments"),
+        ("Native: PMM 1", "native-pmm-1"), ("NEAR Intents", "near-intents"), ("Shakepay 7", "shakepay-7"),
+        ("Tezro 1", "tezro-1"), ("Kuna 2", "kuna-2"), ("Bitpanda 12", "bitpanda-12"), ("LAToken 11", "latoken-11"),
+        ("BtcTurk Deprecated 1", "btcturk-deprecated-1"), ("EXMO.me 1", "exmome-1"), ("Nobitex 3", "nobitex-3"),
+        ("Swapster", "swapster"), ("Mining", "mining"), ("Cobo: Custody 1", "cobo-custody-1"),
+        ("Across Protocol: Relayer 2", "across-protocol-relayer-2"), ("Market Maker", "market-maker"),
+    ]
+    NOT_SERVICES = [
+        ("Ronin Bridge Exploiter 30", "ronin-bridge-exploiter-30"), ("Gitcoin Grants: ZeroPool", "gitcoin-grants-zeropool"),
+        ("Farcaster", "warpcast-account"), ("Metamask User", "metamask-user"), ("Contract Deployer", "contract-deployer"),
+        ("Kunal", "kunal"), ("DAO Voter", "dao-voter"), ("Alameda Research", "alameda-research"),
+    ]
+
+    def test_service_tags_are_hubs(self):
+        for name, slug in self.SERVICE_TAGS:
+            by_name = {"is_contract": False, "name": name, "metadata": None}
+            by_tag = {"is_contract": False, "name": None, "metadata": {"tags": [{"name": name, "slug": slug}]}}
+            by_slug = {"is_contract": False, "name": None, "metadata": {"tags": [{"name": None, "slug": slug}]}}
+            for p in (by_name, by_tag):
+                self.assertEqual(L.hub_decision(p, None), "exchange-label", name)
+            self.assertEqual(L.hub_decision(by_slug, None), "exchange-label", slug)
+
+    def test_other_tags_are_not_hubs(self):
+        for name, slug in self.NOT_SERVICES:
+            p = {"is_contract": False, "name": name, "metadata": {"tags": [{"name": name, "slug": slug}]}}
+            self.assertIsNone(L.hub_decision(p, {"transactions_count": "5", "token_transfers_count": "0"}), name)
+
     def test_no_profile(self):
         self.assertIsNone(L.hub_decision(None, None))
 

@@ -21,7 +21,19 @@ EXCHANGE_KEYWORDS = (
     "deposit", "exchange", "cex", "binance", "coinbase", "kraken", "okx", "okex",
     "bybit", "huobi", "htx", "kucoin", "bitfinex", "gate-io", "gate.io", "crypto.com",
     "crypto-com", "bitget", "mexc", "poloniex", "bittrex", "gemini", "bitstamp",
+    # Added after reading the explorer names and tags of the 2026-12-09 snapshot's
+    # non-hub addresses (crawler/rehub_snapshot.py applies them without a new crawl).
+    # Kinds of service wallet:
+    "hot wallet", "hot-wallet", "cold wallet", "cold-wallet", "custody", "payment",
+    "market maker", "market-maker", "otc desk", "otc-desk", "relayer", "mining",
+    # Named exchanges, swap services and market makers seen in that data:
+    "shakepay", "bitpanda", "latoken", "btcturk", "exmo", "nobitex", "swapster",
+    "changenow", "changehero", "tezro", "kuna ", "kuna-", "kuna.io",
+    "near intents", "near-intents", "pmm",
 )
+# Not used, because they also match addresses that are not services in that data:
+# "bridge" (dozens of "Ronin Bridge Exploiter" tags), "pool" ("Gitcoin Grants: ZeroPool"),
+# "kuna" on its own (part of personal names).
 
 
 def _low(s):

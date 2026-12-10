@@ -22,7 +22,13 @@ cd crawler
 python crawl.py                      # resumable; rerun until it prints DONE
 python test_crawl.py                 # unit tests
 python validate_snapshot.py          # checks data/snapshot.json against the format
+python rehub_snapshot.py             # applies a changed hub rule from the cache, no requests
 ```
+
+`rehub_snapshot.py` decides hub status again for every address from the cached profiles, counters and
+transfer rows, with the current `EXCHANGE_KEYWORDS`, and rewrites only `hub`, `hubReason`, `label` and
+`meta.counts.hubs`. It stops if a change would have altered which addresses the crawl expanded; then rerun
+`crawl.py` instead. With the keywords of the crawl itself it changes nothing.
 
 Every API response is cached under `data/cache/` (errors are never cached), so a rerun repeats no finished work and
 rebuilds the same snapshot. Failed addresses are listed in `data/crawl_log.json` under `failures`; rerun to retry them.

@@ -41,7 +41,7 @@ export function renderAbout(root, { meta, stats, hubReasons, engineVersion, live
   const tokens = Object.keys(rules.tokens ?? {});
   const hubWords = hubReasons
     .filter((r) => r.reason)
-    .map((r) => `${F.count(r.n)} ${{ contract: r.n === 1 ? 'contract' : 'contracts', 'exchange-label': r.n === 1 ? 'labelled exchange' : 'labelled exchanges', 'high-activity': r.n === 1 ? 'very active address' : 'very active addresses' }[r.reason] ?? r.reason}`);
+    .map((r) => `${F.count(r.n)} ${{ contract: r.n === 1 ? 'contract' : 'contracts', 'exchange-label': r.n === 1 ? 'labelled exchange or service' : 'labelled exchanges and services', 'high-activity': r.n === 1 ? 'very active address' : 'very active addresses' }[r.reason] ?? r.reason}`);
 
   const limitations = Array.isArray(meta.limitations) ? meta.limitations : [];
   const p = (...c) => h('p', null, ...c);
@@ -71,7 +71,7 @@ export function renderAbout(root, { meta, stats, hubReasons, engineVersion, live
           rules.rounds ? ` and went ${F.word(rules.rounds)} steps out` : '', '. ',
           'All transfers of one asset from one address to another are added up into one flow.'),
         p(h('strong', null, 'Hubs. '),
-          'A hub is an address that trades with almost everyone: any contract, any address labelled as an exchange on Blockscout',
+          'A hub is an address that trades with almost everyone: any contract, any address whose Blockscout name or tag marks an exchange or another service (such as a hot wallet, payment processor or mining pool)',
           rules.hubTransferThreshold ? `, or any address with more than ${F.count(rules.hubTransferThreshold)} transactions and token transfers` : '',
           '. ', hubWords.length ? `This snapshot has ${list(hubWords)}. ` : '',
           'A route may start or end at a hub but never passes through one. Through an exchange, nearly any two addresses are linked, so such a route would say nothing.'),

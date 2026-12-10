@@ -239,6 +239,12 @@ def main():
         ({"is_contract": False, "metadata": None}, {"transactions_count": "5", "token_transfers_count": "0"}),
         (None, None),
     ]
+    # every keyword, as a name and as a tag, and the names test_crawl says are not services
+    for k in L.EXCHANGE_KEYWORDS:
+        hub_inputs.append(({"is_contract": False, "name": f"Some {k.upper()} 2", "metadata": None}, None))
+        hub_inputs.append(({"is_contract": False, "name": None, "metadata": {"tags": [{"name": None, "slug": k}]}}, None))
+    for name, slug in T.Hubs.NOT_SERVICES:
+        hub_inputs.append(({"is_contract": False, "name": name, "metadata": {"tags": [{"name": name, "slug": slug}]}}, None))
     for p, c in hub_inputs:
         add("hub", source="test_crawl", profile=p, counters=c, reason=L.hub_decision(p, c), summary=L.profile_summary(p),
             exchange=L.is_exchange_labelled(p), activity=L.activity_total(c))
