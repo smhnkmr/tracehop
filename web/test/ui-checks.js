@@ -478,23 +478,24 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
 
   // ---------------------------------------------------------------- examples
   await step('examples', async () => {
-    const one = $('[data-example="one-hop"]'), multi = $('[data-example="multi-hop"]'), ctl = $('[data-example="control"]');
-    check('three example buttons were picked from the loaded graph', !!(one && multi && ctl), $$('[data-example]').map((b) => b.dataset.example).join(', '));
-    facts.examples = {};
-    if (one) {
+    const routes = $$('[data-example="longest"], [data-example="shorter"]'), ctl = $('[data-example="control"]');
+    check('three example buttons were picked from the loaded graph: the two longest routes, longest first, and a control', routes.length === 2 && !!ctl
+      && routes[0].dataset.example === 'longest' && Number(routes[0].dataset.hops) > Number(routes[1].dataset.hops) && Number(routes[1].dataset.hops) >= 1,
+      $$('[data-example]').map((b) => [b.dataset.example, b.dataset.hops, b.dataset.direction ?? ''].join(' ')).join(', '));
+    facts.examples = { routes: [] };
+    const WORDS = ['', 'One', 'Two', 'Three', 'Four'];
+    for (const [i, b] of routes.entries()) {
       $('#hops').value = '2'; // the example must reset this
-      const r = await press(one, 'one-hop example');
-      facts.examples.oneHop = { hash: one.dataset.hash, dir: r.dir, statuses: Object.fromEntries(DIRS.map((d) => [d, r.dirs[d]?.line.trim()])) };
-      const x = await expectedAnswers(one.dataset.hash);
-      check('example "one hop": the three answers, the nearest shared route one hop, starting at the example address, at a hop limit of 4',
-        answerMismatch(r, x).length === 0 && x.shared.paths[0]?.hops === 1 && r.routes[0]?.nodes[0] === one.dataset.hash && $('#hops').value === '4', answerMismatch(r, x).join('; '));
-    }
-    if (multi) {
-      const r = await press(multi, 'multi-hop example');
-      const x = await expectedAnswers(multi.dataset.hash);
-      facts.examples.multiHop = { hash: multi.dataset.hash, dir: r.dir, statuses: Object.fromEntries(DIRS.map((d) => [d, r.dirs[d]?.line.trim()])) };
-      check('example "hops from one": the nearest shared route has the advertised hop count (2 or more), and the panel gives the three answers',
-        answerMismatch(r, x).length === 0 && x.shared.paths[0]?.hops === Number(multi.dataset.hops) && Number(multi.dataset.hops) >= 2, answerMismatch(r, x).join('; '));
+      const hops = Number(b.dataset.hops), way = b.dataset.direction, other = way === 'received' ? 'sent' : 'received';
+      const title = [WORDS[hops], hops === 1 ? 'hop' : 'hops', way === 'received' ? 'from' : 'to', i === 0 ? 'a sanctioned address' : 'one'].join(' ');
+      const shown = b.querySelector('.example-title').textContent;
+      const r = await press(b, b.dataset.example + ' example');
+      const x = await expectedAnswers(b.dataset.hash);
+      facts.examples.routes.push({ hash: b.dataset.hash, hops, direction: way, dir: r.dir, statuses: Object.fromEntries(DIRS.map((d) => [d, r.dirs[d]?.line.trim()])) });
+      check('example "' + b.dataset.example + '": the button names its hop count and direction, and the page opens on that answer with that many hops and dates that fit, at a hop limit of 4',
+        shown === title && answerMismatch(r, x).length === 0 && r.dir === way && x[way].fits === true && x[way].paths[0]?.hops === hops
+        && !(x[other].fits && x[other].paths[0]?.hops < hops) && r.routes[0]?.nodes.includes(b.dataset.hash) && $('#hops').value === '4',
+        ['"' + shown + '"', 'expected "' + title + '"', 'opens on ' + r.dir, ...answerMismatch(r, x)].join('; '));
     }
     if (ctl) {
       const r = await press(ctl, 'control example');

@@ -1,39 +1,41 @@
-// Picks three example addresses from the loaded graph when the page opens:
-// one a single hop from a sanctioned address, one two or more hops away, and a
-// control address with no path. Nothing is hardcoded: each candidate comes from
-// a Cypher query and is then checked with the real path search (either way, up
-// to four hops), so a button never promises a result it does not give.
+// Picks three example addresses from the loaded graph when the page opens: the
+// two longest routes the snapshot has to show, and a control address with no
+// route. "Longest" is by the answer the page opens on: the shortest route in one
+// direction whose dates fit. On the real snapshot that gives a four-hop and a
+// three-hop example. (Counted in either direction, almost every address is one
+// or two hops from a sanctioned one, because the crawl goes two hops out.)
+// Nothing is hardcoded: each candidate comes from a Cypher query and is then
+// checked with the real route search, so a button never promises a result it
+// does not give.
 
 import { h } from './dom.js';
 import * as F from './format.js';
 
-export const CHECK = { direction: 'either', maxHops: 4, k: 1 };
+export const CHECK = { maxHops: 4, k: 1 };
+export const CANDIDATES = 10;
 
-const ONE_HOP = `MATCH (a:Transit)-[s:SENT]-(:Flagged)
-WHERE NOT a.control
-WITH a, sum(s.usd) AS usd
-ORDER BY usd DESC, a.hash
-LIMIT 5
-RETURN a.hash AS hash`;
+// (a)<-[s:SENT]-(:Transit)<-[:SENT]-(:Flagged) for two hops received, and so on.
+function chain(hops, direction, last = '') {
+  const arrow = (name) => (direction === 'received' ? `<-[${name}:SENT]-` : `-[${name}:SENT]->`);
+  let p = `(a)${arrow(last)}`;
+  for (let i = 1; i < hops; i++) p += `(:Transit)${arrow('')}`;
+  return `${p}(:Flagged)`;
+}
 
-// The crawler's own distance (hop = 2) is a cheap first guess; the path search
-// below decides. Largest money first, so the example has something to show.
-const TWO_HOPS_BY_CRAWL = `MATCH (a:Transit)
-WHERE a.hop = 2 AND NOT a.control
-WITH a LIMIT 300
-MATCH (a)-[s:SENT]-()
-WITH a, sum(s.usd) AS usd
-ORDER BY usd DESC, a.hash
-LIMIT 8
-RETURN a.hash AS hash`;
+/**
+ * Addresses with a chain of exactly `hops` flows to or from a sanctioned
+ * address through ordinary addresses, and no shorter chain that way. Largest
+ * last flow first, so the example has something to show. The dates are not
+ * looked at here; the route search below decides.
+ */
+export function candidateStatement(hops, direction) {
+  const lines = [`MATCH ${chain(hops, direction, 's').replace('(a)', '(a:Transit)')}`, 'WHERE NOT a.control'];
+  for (let m = 1; m < hops; m++) lines.push(`  AND NOT EXISTS { ${chain(m, direction)} }`);
+  lines.push('WITH a, max(s.usd) AS usd', 'ORDER BY usd DESC, a.hash', `LIMIT ${CANDIDATES}`, 'RETURN a.hash AS hash');
+  return lines.join('\n');
+}
 
-// Fallback when the crawl distance is missing: the structure itself.
-const TWO_HOPS = `MATCH (a:Transit)-[:SENT]-(:Transit)-[:SENT]-(:Flagged)
-WHERE NOT a.control AND NOT EXISTS { (a)-[:SENT]-(:Flagged) }
-RETURN DISTINCT a.hash AS hash
-LIMIT 8`;
-
-// Controls with the most flows first: "no path" means more when there are neighbours.
+// Controls with the most flows first: "no route" means more when there are neighbours.
 const CONTROLS = `MATCH (a:Address {control: true})
 RETURN a.hash AS hash, COUNT { (a)-[:SENT]-() } AS flows
 ORDER BY flows DESC, hash
@@ -49,47 +51,67 @@ async function candidates(db, statement, steps) {
   }
 }
 
-async function nearest(db, hash, direction = 'either') {
+/** Hops of the nearest route that way (0 when none, null when the search failed). */
+async function nearest(db, hash, direction, requireTimeOrder = false) {
   try {
-    const r = await db.pathsToFlagged(hash, { ...CHECK, direction });
+    const r = await db.pathsToFlagged(hash, { ...CHECK, direction, ...(requireTimeOrder ? { requireTimeOrder } : {}) });
     return r.paths[0]?.hops ?? 0;
   } catch { return null; }
 }
 
-/** @returns {Promise<{oneHop, multiHop, control, steps}>} each {hash, hops} or null */
+/**
+ * An address whose answer opens on a route of exactly `hops` hops with dates
+ * that fit: the shorter of its Received from and Sent to routes (Received from
+ * on a tie, as in ui/answer.js). With `prefer`, looks further down the list for
+ * one whose other direction has a route with dates that do not fit, so the date
+ * check has something to show.
+ * @returns {Promise<{hash, hops, direction}|null>}
+ */
+async function routeExample(db, hops, steps, { order = ['received', 'sent'], prefer = true } = {}) {
+  let first = null;
+  for (const listed of order) {
+    for (const hash of await candidates(db, candidateStatement(hops, listed), steps)) {
+      const fits = { received: await nearest(db, hash, 'received', true), sent: await nearest(db, hash, 'sent', true) };
+      const found = [fits.received, fits.sent].filter((n) => n > 0);
+      if (!found.length || Math.min(...found) !== hops) continue;
+      const direction = fits.received === hops ? 'received' : 'sent';
+      const example = { hash, hops, direction };
+      if (!prefer) return example;
+      first ??= example;
+      const other = direction === 'received' ? 'sent' : 'received';
+      if (fits[other] === 0 && (await nearest(db, hash, other)) > 0) return example;
+    }
+    if (first) return first;
+  }
+  return null;
+}
+
+/** @returns {Promise<{routes: Array<{hash, hops, direction}>, control, steps}>} the two longest route examples, longest first */
 export async function pickExamples(db) {
   const steps = [];
-
-  let oneHop = null;
-  for (const hash of await candidates(db, ONE_HOP, steps)) {
-    if ((await nearest(db, hash)) === 1) { oneHop = { hash, hops: 1 }; break; }
-  }
-
-  // Two or more hops; prefer one where following one direction finds a path
-  // and the other does not, so the direction comparison has something to show.
-  let multiHop = null;
-  for (const query of [TWO_HOPS_BY_CRAWL, TWO_HOPS]) {
-    let first = null;
-    for (const hash of (await candidates(db, query, steps)).slice(0, 6)) {
-      const hops = await nearest(db, hash);
-      if (!(hops >= 2)) continue;
-      first ??= { hash, hops };
-      const [sent, received] = [await nearest(db, hash, 'sent'), await nearest(db, hash, 'received')];
-      if ((sent > 0) !== (received > 0)) { multiHop = { hash, hops }; break; }
-    }
-    multiHop ??= first;
-    if (multiHop) break;
+  const routes = [];
+  for (let hops = CHECK.maxHops; hops >= 1 && routes.length < 2; hops--) {
+    // The second example looks the other way first, so the two buttons open on different answers when the data allows.
+    const order = routes[0]?.direction === 'received' ? ['sent', 'received'] : ['received', 'sent'];
+    const example = await routeExample(db, hops, steps, { order, prefer: !routes.length });
+    if (example) routes.push(example);
   }
 
   let control = null;
   for (const hash of await candidates(db, CONTROLS, steps)) {
-    if ((await nearest(db, hash)) === 0) { control = { hash, hops: 0 }; break; }
+    if ((await nearest(db, hash, 'either')) === 0) { control = { hash, hops: 0 }; break; }
   }
-  return { oneHop, multiHop, control, steps };
+  return { routes, control, steps };
 }
 
 /** The statements that picked the examples, titled for the query bar. */
 export const exampleSteps = (ex) => ex.steps.map((s) => ({ ...s, title: 'Candidates for an example' }));
+
+/** "Four hops from a sanctioned address", then "Three hops to one". */
+export function exampleTitle(e, first) {
+  const n = F.word(e.hops);
+  return `${n[0].toUpperCase()}${n.slice(1)} ${e.hops === 1 ? 'hop' : 'hops'} ${e.direction === 'received' ? 'from' : 'to'} ${first ? 'a sanctioned address' : 'one'}`;
+}
 
 /**
  * The example buttons. Returns null when none could be picked.
@@ -97,16 +119,13 @@ export const exampleSteps = (ex) => ex.steps.map((s) => ({ ...s, title: 'Candida
  * @param {(hash: string) => void} onPick
  */
 export function renderExamples(ex, onPick) {
-  const items = [];
-  const btn = (key, title, e) => h('li', null, h('button.example', { type: 'button', dataset: { example: key, hash: e.hash, hops: e.hops }, onclick: () => onPick(e.hash) },
+  const btn = (key, title, e, data = {}) => h('li', null, h('button.example', { type: 'button', dataset: { example: key, hash: e.hash, hops: e.hops, ...data }, onclick: () => onPick(e.hash) },
     h('span.example-title', null, title),
     h('span.example-hash', null, F.shortHash(e.hash))));
-  const cap = (s) => s[0].toUpperCase() + s.slice(1);
-  if (ex.oneHop) items.push(btn('one-hop', 'One hop from a sanctioned address', ex.oneHop));
-  if (ex.multiHop) items.push(btn('multi-hop', `${cap(F.word(ex.multiHop.hops))} hops from one`, ex.multiHop));
+  const items = ex.routes.map((e, i) => btn(i === 0 ? 'longest' : 'shorter', exampleTitle(e, i === 0), e, { direction: e.direction }));
   if (ex.control) items.push(btn('control', 'A control address with no route', ex.control));
   return items.length ? h('ul.examples', null, items) : null;
 }
 
 /** The intro for the query bar when it shows how the examples were picked. */
-export const EXAMPLES_INTRO = 'Relate picked the example addresses with these statements, against the graph in this page. Each candidate was then checked with the route search, in either direction, up to four hops, before its button was shown.';
+export const EXAMPLES_INTRO = 'Relate picked the example addresses with these statements, against the graph in this page. Each candidate was then checked with the route search, up to four hops. The hop count on a button is the shortest route in that direction whose dates fit, which is the answer the page opens on. The same address can have a shorter link through shared counterparties.';

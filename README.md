@@ -193,8 +193,11 @@ Then open http://127.0.0.1:8080/. The Relate engine and the data are already in 
 repository, so nothing has to be installed or downloaded first.
 
 Try the three example buttons on the empty graph. They are picked from the loaded
-graph each time: an address one hop from a sanctioned address, one two hops away, and
-a control address with no route. Then:
+graph each time: the two longest routes the snapshot has to show, and a control
+address with no route. On this snapshot that is an address four hops from a sanctioned
+address and one three hops to one, counted by the shortest route in one direction
+whose dates fit. (Counted in either direction, almost every address is one or two hops
+away, because the crawl goes two hops out.) Then:
 
 - Switch between Received from, Sent to and Shared counterparties, in the bar or in
   the side panel. The graph keeps all three and highlights the one you chose; the

@@ -194,7 +194,7 @@ export async function runLiveChecks({ apiBase }) {
     const onRoute = gs.nodes.filter((n) => e.path.includes(n.hash));
     check('nothing else is marked live: the snapshot addresses on its route carry no live mark', onRoute.length === 3 && onRoute.every((n) => (n.hash === e.hash ? n.live === 'read' : !n.live)), onRoute.map((n) => n.live));
     const before = $('#inspector').dataset.run;
-    $('[data-example="one-hop"]').click();
+    $('[data-example="longest"]').click();
     await waitFor(() => $('#inspector').dataset.run !== before && idle(), { what: 'example' });
     check('the examples still work', readPanel().view === 'answer' && readPanel().hash !== e.hash);
     $('#cy').value = 'MATCH (a:Address) WHERE a.live\nRETURN a.hash AS hash, labels(a) AS labels, a.liveAt AS liveAt\nORDER BY hash';
