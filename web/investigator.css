@@ -3,6 +3,9 @@
    only for what could not be confirmed, muted for what is not checked. */
 
 .inv { margin: 22px 0 0; padding-top: 4px; border-top: 1px solid var(--rule); }
+/* the button near the top of the answer that leads to the panel; hidden when the relay is off */
+.inv-jump { margin: 10px 0 0; }
+.insp-view:has(.inv[data-state="unavailable"]) .inv-jump { display: none; }
 .inv-title { margin-top: 14px; }
 .inv-title:focus { outline: none; }
 .inv-privacy { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
