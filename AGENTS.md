@@ -9,6 +9,9 @@ agent that answers that question from `data/tracehop.rl`, the same graph the pag
 `.mcp.json` starts `relate serve --mcp stdio --database data/tracehop.rl --read-only`.
 It needs the `relate` command (Relate 1.6.0) on the PATH. The server has two tools,
 `get_schema` and `read_cypher`, and refuses every write. Pass `$hash` in lower case.
+Without MCP, run a statement with `relate --database data/tracehop.rl --read-only` and
+`--param hash='"0x..."' --param anyDates=false`: each value is JSON, so a string keeps
+its quotes.
 
 ## The graph
 

@@ -9,6 +9,18 @@ Built for the Relate by Neo4j Hackathon, theme "Context, Connected".
 
 ![An answer: the graph, the side panel and the Cypher bar](web/screenshots/desktop-answer.png)
 
+## Check it in three minutes
+
+1. Open https://tracehop.vercel.app and wait for the three example cards (about 5 to
+   11 seconds). Click the first, "Four hops from a sanctioned address".
+2. You should see Received from: 4 hops, the dates fit; and Sent to: 2 hops, the dates
+   do not fit. Choose Sent to: the late leg is named and drawn dashed.
+3. Press "Open" on the Cypher bar at the bottom to see the statement behind the answer.
+4. Locally, with Node.js 22: `git clone https://github.com/smhnkmr/tracehop.git`, then
+   `cd tracehop/web` and `npm run test:node`. Expect 70, 67, 30, 74, 21 and 13 passed.
+
+The full setup is under "Setup and run" and "Tests".
+
 ## Use case
 
 Tracehop is for an individual or a small team with no commercial tracing tool who
@@ -22,10 +34,9 @@ It is a demonstration of the method on real data, with every query, threshold an
 evidence transaction shown. It is not a screening product, and it should not be used
 to make a compliance decision. No compliance professional has reviewed it.
 
-The relationships that matter are money flows between addresses. The answer is a path
-through those flows, so the question needs a graph. A list of an address's own
-transfers cannot show that it received funds from an address that received funds from
-a sanctioned one.
+The relationships that matter are money flows between addresses, and the answer is a
+path through them. A list of an address's own transfers cannot show that it received
+funds from an address that received funds from a sanctioned one.
 
 Every search answers three questions at once:
 
@@ -44,8 +55,9 @@ counterparties.
 
 The page is a workbench. The graph fills the screen and draws the routes of all three
 answers, with the selected one highlighted and an arrow for each flow with its
-approximate value. On a wide screen money comes in on the left and goes out on the
-right; on a phone it runs from top to bottom. The side panel changes
+approximate value. When the graph is wide, money comes in on the left and goes out on
+the right. When it is narrow, on a phone or beside an open "Ask Claude" panel on a
+laptop-width screen, routes run from top to bottom. The side panel changes
 with what is selected. With nothing selected it gives the answer and every route leg
 by leg, with amounts, dates and evidence transactions. Click an address to see its
 transfers and its largest counterparties, and add any of them to the graph. Click an
@@ -78,14 +90,12 @@ shows paths and amounts. It gives no score or rating.
 - **Why these modes:**
   - In memory, because the page needs no database server. The address a visitor
     checks never leaves their machine unless they ask for a live lookup or ask the
-    investigator a question, and nothing is kept on their computer. Relate's
-    browser build can also keep a store in the browser's private file storage (OPFS).
-    We did not evaluate that, so the page reloads the snapshot on every visit.
-  - A single file, because an in-memory graph disappears when the tab closes. One file
-    is easy to commit, copy and open, and it lets you check the page's answers with
-    your own queries. The page does not read this file; the browser build cannot open
-    `.rl` files. It was built from the same snapshot and compared with the page's
-    graph node by node.
+    investigator, and nothing is kept on their computer. We did not evaluate the
+    browser build's private file storage (OPFS), so the page reloads the snapshot.
+  - A single file, because an in-memory graph disappears when the tab closes. It is
+    easy to commit, copy and open with your own queries. The page does not read it
+    (the browser build cannot open `.rl` files); it was built from the same snapshot
+    and compared with the page's graph node by node.
 - **What the graph models:** addresses are nodes and combined money flows are
   relationships.
 
@@ -116,9 +126,8 @@ WITH f, collect({len: length(p), ns: nodes(p)}) AS seen
   are equally short there may be more, and it says "at least".
 - Each result ends at a different sanctioned address, so the results are different
   destinations and not copies of one route.
-- The hub rule is inside the pattern. Every address the path steps through must be
-  `:Transit`. Relate applies this during the search. A `WHERE` after the pattern gave
-  wrong answers, because it runs after the shortest path has already been chosen.
+- The hub rule is inside the pattern: every address the path steps through must be
+  `:Transit`, and Relate applies this during the search.
 - "Sent to" and "Received from" use the same pattern with a directed relationship.
 - For those two the page first runs the pattern with a time-order predicate inside
   it, so Relate returns the shortest routes along which the transfer dates allow the
@@ -136,43 +145,39 @@ queries.
 
 ### Why a graph database
 
-At this size, 4,686 addresses, a graph database is not the only way to get an answer.
-A plain breadth-first search gives the same hop count when direction is ignored, and
-we used one to check Relate's results. What Relate carries here:
+The hard part is the route search, and it is one Cypher statement:
 
-- **The time-ordered directed search.** The date condition has to hold during the
-  search, so that a longer route is returned when the shortest one is out of order. In
-  hand-written code that is a search over addresses and time windows together.
-- **The hub rule inside the pattern.** Written the obvious way, as a `WHERE` after the
-  pattern, the query runs without error and returns fewer results. Run for every
-  one of the 4,686 addresses in the snapshot, it lost at least one reachable sanctioned
-  address for 1,299 of them, 3,186 in total, and gave a different nearest hop count for
-  17. Nothing in its output shows that anything is missing.
-- **One statement returns the route and every flow on each hop**, so the answer and
-  its evidence come from the same query. The same statement also counts the equally
-  short routes and picks the strongest.
+- **The hub rule and the date-order rule sit inside the quantified path pattern**, so
+  Relate applies them while it searches. A longer route comes back when the shortest
+  one passes a hub or is out of date order. Written the obvious way, as a `WHERE`
+  after the pattern, the query runs without error and returns fewer results: over all
+  4,686 addresses it lost at least one reachable sanctioned address for 1,299 of them,
+  3,186 in total, and gave a different nearest hop count for 17. Nothing in its output
+  shows that anything is missing.
+- **The same statement counts the equally short routes**, picks the strongest, and
+  returns every flow on each hop, so the answer and its evidence come from one query.
 - **The live-lookup merge is one transaction** and rolls back if any address ends up
   with the wrong role.
-- **The graph stays open to new questions** from the console, the command line and an
-  agent, with no new code.
+
+At this size a plain breadth-first search gives the same hop counts when direction and
+dates are ignored, and we used one to check Relate's results. It would not give the
+dates rule, the choice of the strongest route, or a graph open to new questions from
+the console, the command line and agents with no new code.
 
 **Loading.** The page inserts the snapshot with `UNWIND $rows ... CREATE` in batches
 of 2,000, behind a uniqueness constraint on `Address.hash`. The 4,686 addresses and
-7,320 flows load in about 2.5 to 4.5 seconds.
+7,320 flows take about 2.5 to 4.5 seconds to insert. A cold open of the live site was
+usable after about 5 to 11 seconds on a reviewer's machine.
 
-**Live lookup.** For an address outside the snapshot, the page offers "Look up this
-address on Blockscout". Pressing it fetches that one address's largest transfers from
-the public Blockscout API, applies the same thresholds as the snapshot, and merges the
-result into the graph in Relate inside one transaction (`MERGE` on addresses and
-flows). The same path search then runs on the enlarged graph. It is opt-in. Without it
-the page makes no request to any other site. With it, the only thing sent is the
-address, to `eth.blockscout.com`. Live additions last until the page is reloaded.
+**Live lookup.** For an address outside the snapshot, "Look up this address on
+Blockscout" fetches its largest transfers from the public Blockscout API, applies the
+snapshot's thresholds, and merges them into Relate in one transaction (`MERGE` on
+addresses and flows); the path search then runs again. It is opt-in, sends only the
+address to `eth.blockscout.com`, and its additions last until the page is reloaded.
 
 ![An address outside the snapshot, with the lookup offered and not pressed](web/screenshots/desktop-not-found.png)
 
-`web/screenshots/live-fixture-desktop.png` shows what a finished lookup looks like.
-It was taken against the tests' stand-in for Blockscout on synthetic data, so no real
-address is in it.
+`web/screenshots/live-fixture-desktop.png` shows a finished lookup on synthetic data.
 
 **Safety.** Queries run in a worker with a statement timeout. If a statement overruns,
 the page stops the worker, starts a new one and reloads the data.
@@ -192,12 +197,11 @@ npm run serve
 Then open http://127.0.0.1:8080/. The Relate engine and the data are already in the
 repository, so nothing has to be installed or downloaded first.
 
-Try the three example buttons on the empty graph. They are picked from the loaded
-graph each time: the two longest routes the snapshot has to show, and a control
-address with no route. On this snapshot that is an address four hops from a sanctioned
-address and one three hops to one, counted by the shortest route in one direction
-whose dates fit. (Counted in either direction, almost every address is one or two hops
-away, because the crawl goes two hops out.) Then:
+Try the three example buttons on the empty graph. Relate picks them from the loaded
+graph: the two longest routes (here four hops from a sanctioned address and three hops
+to one, by the shortest route in one direction whose dates fit; in either direction
+almost every address is one or two hops away, because the crawl goes two hops out) and
+a control address with no route, preferring one with ordinary counterparties. Then:
 
 - Switch between Received from, Sent to and Shared counterparties, in the bar or in
   the side panel. The graph keeps all three and highlights the one you chose; the
@@ -214,7 +218,7 @@ away, because the crawl goes two hops out.) Then:
 
 A link can name an address, a hop limit and the answer to show, for example
 `#address=0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c&hops=4&direction=shared`. The
-page keeps the link in the address bar up to date.
+page keeps the link up to date, and tracing follows when you edit it in the same tab.
 
 The examples in this README name only addresses that are on the sanctions list.
 
@@ -225,7 +229,8 @@ files by Vercel, with no build step, plus one Vercel Function, the investigator'
 ### The store file
 
 With the [Relate command line](https://relatedb.ai/docs/get-started/install/)
-installed, from the repository root:
+installed (on Windows its one-line installer adds `relate` to the user PATH), from the
+repository root:
 
 ```
 relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address) UNWIND labels(a) AS label RETURN label, count(*) AS nodes ORDER BY nodes DESC"
@@ -248,6 +253,9 @@ relate --database data/tracehop.rl --read-only --mode table "MATCH (a:Address {h
 |---|---|---|
 | 4 | 0x97b1043abd9e6fc31681635166d430a458d14f9c | 3 |
 | 4 | 0xb6f5ec1a0a9cd1526536d3f0426c429529471f40 | 3 |
+
+`--param` takes a JSON value, so a string keeps its quotes: in a POSIX shell,
+`--param hash='"0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c"'` with `{hash: $hash}`.
 
 Or from Python, after `pip install relate-db`:
 
@@ -334,24 +342,20 @@ Both screenshots show synthetic test data and the scripted model the tests use, 
 Claude: the question names the script it picks ("Scripted: normal", "Scripted:
 wrong"), and the second script makes wrong claims on purpose.
 
-**Where it sits.** On a screen 1,200 px wide or wider the panel is a 340 px column, and
-the question field and suggested questions are on the first screen without scrolling.
-"Hide" in its header gives its width back to the graph, and "Ask Claude" in the
-graph's top-left corner brings it back; the page remembers the choice for the tab.
-Between 900 and 1,200 px it opens over the graph instead and starts closed. On a phone
-it sits under the graph and above the side panel. Selecting an address or an arrow
-changes only the side panel, so a finished investigation stays in view. With the
-column open the graph draws routes from top to bottom when it is narrower than
-760 px, where left to right would make a long route too small to read. On a copy of
-the site without the relay (the page asks once, at start-up) the column is absent and
-the page has its two columns.
+**Where it sits.** From 1,200 px wide it is a 340 px column, with the question field
+and suggestions on the first screen. "Hide" gives its width back to the graph, and
+"Ask Claude" in the graph's corner brings it back; the tab remembers the choice.
+Between 900 and 1,200 px it opens over the graph and starts closed. On a phone it starts
+closed, as one row between the graph and the side panel. Selecting an address or an
+arrow changes only the side panel, so a finished investigation stays in view. With the
+column open, a graph narrower than 760 px draws routes top to bottom. Without the relay
+(the page asks once, at start-up) the column is absent.
 
 **What leaves the browser.** The page shows this next to the question field: "Your
 question and the graph rows the model reads are sent through this site's relay to
-Anthropic's Claude. The database and every query run in this browser." Concretely, the
-page sends the question, the searched address and hop limit, and the result of each
-tool call (addresses, flags, public hub labels, flows and dates). It sends nothing
-until the visitor asks.
+Anthropic's Claude. The database and every query run in this browser." That is the
+question, the address and hop limit, and each tool result (addresses, flags, public hub
+labels, flows and dates), and nothing until the visitor asks.
 
 **Architecture.** The browser never calls the model API and never holds a key. The loop
 runs in the page; each turn is one POST to `/api/investigate`, a stateless Vercel
@@ -366,17 +370,20 @@ prompt and on the conversation so far, and server-side fallback on a refusal
 stop early and claim figures it has not read, which the checker then flags, and at
 high effort each step takes longer while someone watches.
 
-**The relay's protections.** It answers only POST requests with a JSON body from this
-site's own pages. It is off unless `INVESTIGATOR_ENABLED` is `1` and a key is set, and
+**The relay's protections.** It answers only POST requests with a JSON body whose
+`Origin` and `Sec-Fetch-Site` headers say they come from this site. A browser sets
+those; a script can fake them, so the limits below and the key's spend cap are the real
+protection. It is off unless `INVESTIGATOR_ENABLED` is `1` and a key is set, and
 then says the investigator is not available. It caps the body size, the number of
 messages and assistant turns (12), and `max_tokens` (8,000), and it refuses messages
-with roles or block types this feature does not use. It never logs message contents or
-the key. Its rate limits, 40 requests per 10 minutes per IP address and 400 per hour
+with roles or block types this feature does not use. It logs only the kind of error
+and the status, never message contents or the key. Its rate limits, 40 requests per 10 minutes per IP address and 400 per hour
 and 2,000 per day per instance, are best effort: they live in one instance's memory,
 so they reset when it restarts and are not shared between instances. The hard backstop
 is the spend limit on the API key, set in the Claude Console.
 
-**Limits.** At most 12 steps and 2 live lookups per investigation. A new search or a
+**Limits.** At most 12 steps and 2 live lookups per investigation. If the connection
+drops mid-request, the page sends the same request once more. A new search or a
 change of hop limit stops a running investigation, and so does the Stop button. A lookup
 adds to the graph, but the drawing keeps the answer from before until you trace again
 (the page offers a button). The checker confirms what the graph holds; it cannot tell
@@ -404,26 +411,21 @@ investigation headless on the real snapshot and prints the steps, the findings w
 their check results, the token usage and any errors. Options: `--address`,
 `--question`, `--hops`. It spends real tokens.
 
+Measured on 10 December 2026 with the smoke script, Claude Opus 5.5 and the real
+snapshot: five investigations (a route whose dates fit, a control address, 46 equally
+short routes, an off-topic request, a live lookup) took 1 to 4 requests and 12 to 61
+seconds each, and 4,600 to 40,700 input and 300 to 3,900 output tokens. The page
+confirmed all 27 checkable findings. Five runs show that the loop works, not how often
+the model is right.
+
 `node tools/investigator-screenshots.mjs` retakes the `investigator-*.png` screenshots
-with the scripted model on synthetic data. With `--real-model` (and `ANTHROPIC_API_KEY`
-set) it takes the same shots on the real snapshot with Claude, as
-`investigator-real-*.png`, and spends real tokens; that mode has not been run yet.
+with the scripted model; `--real-model` (not run yet) uses Claude and spends tokens.
 
-Measured on 10 December 2026 with that script, Claude Opus 5.5 and the real snapshot:
-five investigations (a route with dates that fit, a control address with no route, an
-address with 46 equally short routes, an off-topic request, and one that asked for a
-live lookup) took 1 to 4 requests and 12 to 61 seconds each, and used 4,600 to 40,700
-input tokens and 300 to 3,900 output tokens. The page confirmed all 27 checkable
-findings; the off-topic request was declined in one step. Five runs show that the
-loop works, not how often the model is right.
-
-**The hosted site.** In the Vercel project (Root Directory `web/`, framework preset
-Other, no build command), set `ANTHROPIC_API_KEY` (as a sensitive variable) and
-`INVESTIGATOR_ENABLED=1` for Production, and optionally `TRACEHOP_MODEL`, then
-redeploy. `web/package.json` is now deployed so that Vercel installs the relay's one
-dependency; it has no build script, so the static files are served as before. Set
-`INVESTIGATOR_ENABLED` to anything else, or remove the key, to switch the investigator
-off.
+**The hosted site.** In the Vercel project (Root Directory `web/`, preset Other, no
+build command), set `ANTHROPIC_API_KEY` (sensitive) and `INVESTIGATOR_ENABLED=1` for
+Production, optionally `TRACEHOP_MODEL`, and redeploy. Vercel installs the relay's one
+dependency from `web/package.json`, which has no build script. Set
+`INVESTIGATOR_ENABLED` to anything else, or remove the key, to switch it off.
 
 ## Where the data lives
 
@@ -561,9 +563,9 @@ fresh clone gives.
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
 | `npm run test:node` | Database layer, live-lookup rules, live merge, the name policy, the investigator's checker and its relay, under Node | 70, 67, 30, 74, 21 and 13 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 208 passed |
-| `npm run test:real` | The page on the real snapshot | 54 passed |
-| `npm run test:agents` | The statements in `AGENTS.md`, through Relate's MCP server from `.mcp.json`, against the page's query (needs `relate` on the PATH; not part of `npm test`) | 5 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 226 passed |
+| `npm run test:real` | The page on the real snapshot | 55 passed |
+| `npm run test:agents` | The statements in `AGENTS.md`, through Relate's MCP server from `.mcp.json`, against the page's query (needs `relate` 1.6.0 on the PATH, or `RELATE=<path to relate>`; not part of `npm test`) | 5 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
 Elsewhere: `python crawler/test_crawl.py` runs 35 unit tests on the cleaning,
@@ -576,7 +578,7 @@ skipped on a fresh clone. The live-lookup pacing check reads the request start t
 on the page's own clock (at least 500 ms apart) and allows 400 ms at the fixture
 server, where arrival times jitter.
 
-Four checks are worth knowing about:
+Checks worth knowing about:
 
 - Path results from Relate were compared with an independent breadth-first search on
   279 synthetic queries and, separately, 1,215 queries on the real snapshot. There
@@ -589,14 +591,12 @@ Four checks are worth knowing about:
   snapshot flows; that part cannot be rerun from the repository alone.
 - A test asserts that the page makes no request to another site unless live lookup is
   pressed. The investigator's requests go only to the page's own origin.
-- The investigator is tested with a scripted model served through the real relay
-  code: a normal run, wrong claims (a route through a hub, a wrong amount) flagged and
-  not shown as fact, the lookup budget against the stand-in Blockscout API, Stop, a
-  hop-limit change, a refusal, the step limit, a fallback, parallel tool calls answered
-  in one message, and the relay switched off. The layout checks cover the panel at
-  1280 x 720 (field and suggestions in the window), the start screen, Hide and show,
-  1024, 1920 and 360 px wide, and the two-column page when the relay is off. No test
-  calls the Claude API.
+- The investigator runs on a scripted model through the real relay code: a normal
+  run, wrong claims flagged, the lookup budget, Stop, a hop-limit change, a refusal,
+  the step limit, a fallback, parallel tool calls, a dropped connection retried once
+  (and failing twice), full addresses that must fit the column, and the relay off.
+  Layout checks cover 1280 x 720, 1024, 1920, 360 and a fresh 390 px phone session. No
+  test calls the Claude API.
 - The graph is checked against the query results: the addresses and arrows drawn
   equal the union of the three answers' routes, arrows point the way the money moved,
   and only the selected answer's arrows are highlighted. The three answers, the
