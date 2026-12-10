@@ -1,7 +1,8 @@
 /* "Ask Claude" (ui/investigator.js), in the workbench's own palette (app.css).
    A sibling of the side panel: the same background, rules, headings and
-   padding. Route blue for what is confirmed, red only for what could not be
-   confirmed, muted for what is not checked. */
+   padding. Each finding is a white box with an outlined status mark: green
+   for what the graph confirms, red for what it does not, muted for what is
+   not checked. */
 
 :root { --ask-w: 340px; }
 
@@ -20,8 +21,9 @@
 
 .inv-intro { font-size: 14.5px; margin: 0 0 12px; }
 .inv-examples { margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
-.inv-examples li::marker { color: var(--rule-strong); }
-.inv-input:disabled { opacity: 0.6; cursor: not-allowed; }
+.inv-examples li::marker { color: var(--muted); }
+.inv-input::placeholder { color: var(--muted); opacity: 1; }
+.inv-input:disabled { background: var(--hover); border-color: var(--dim); cursor: not-allowed; }
 
 /* ------------------------------------------------------------ the question, the run, the findings */
 
@@ -29,7 +31,7 @@
 .inv-row { display: flex; gap: 8px; }
 .inv-input {
   flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14.5px; color: var(--text);
-  background: var(--canvas); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: 6px 10px;
+  background: var(--paper); border: var(--box) solid var(--rule-strong); border-radius: var(--radius); padding: 6px 10px;
 }
 .inv-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .inv-form + .hint { margin-top: 6px; }
@@ -43,37 +45,39 @@
 .inv-step[data-status="error"] { border-left-color: var(--hub); }
 .inv-step-text { display: block; }
 .inv-step-meta { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.inv-code { display: block; margin: 3px 0; font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow: auto; }
+.inv-code { display: block; margin: 4px 0; padding: 4px 8px; font-family: var(--mono); font-size: 12.5px; color: var(--code-text); background: var(--code-bg); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 8.5em; overflow: auto; scrollbar-color: var(--code-thumb) var(--code-bg); }
 .inv-note { font-size: 13.5px; color: var(--muted); padding-left: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 
 .inv-controls { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; }
 .inv-status { flex: 1 1 auto; margin: 0; font-size: 13.5px; color: var(--muted); }
 .inv-status:empty { display: none; }
 
-.inv-alert { margin: 12px 0 8px; padding: 6px 10px; font-size: 14px; border-left: 3px solid var(--hub); background: var(--canvas); border-radius: 0 var(--radius) var(--radius) 0; }
-.inv-alert[data-kind="not-confirmed"] { border-left-color: var(--red); }
-.inv-alert[data-kind="stopped"], .inv-alert[data-kind="unavailable"] { border-left-color: var(--rule-strong); color: var(--muted); }
+.inv-alert { margin: 12px 0 8px; padding: 6px 10px; font-size: 14px; border: var(--box) solid var(--hub); border-left-width: 4px; background: var(--paper); border-radius: var(--radius); }
+.inv-alert[data-kind="not-confirmed"] { border-color: var(--red); background: var(--red-bg); }
+.inv-alert[data-kind="stopped"], .inv-alert[data-kind="unavailable"] { border-color: var(--rule-strong); color: var(--muted); }
 .inv-ok { margin: 8px 0; font-size: 14px; color: var(--muted); }
 
-.inv-head { font-size: 1rem; font-weight: 500; margin: 16px 0 6px; }
+.inv-head { font-size: 1rem; font-weight: 600; margin: 16px 0 6px; }
 .inv-head:focus { outline: none; }
-.inv-sub { font-size: 0.95rem; font-weight: 500; color: var(--muted); margin: 14px 0 6px; }
+.inv-sub { font-size: 0.95rem; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
 .inv-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* a finding: a white box, ink border, a small outlined status mark */
+.inv-finding { --tone: var(--live); background: var(--paper); border: var(--box) solid var(--rule-strong); border-radius: var(--radius); padding: 8px 10px; }
+.inv-finding[data-status="not_confirmed"] { --tone: var(--red); }
+.inv-finding[data-status="unchecked"] { --tone: var(--muted); }
+.inv-finding:hover { background: var(--hover); }
 .inv-finding-btn {
   display: block; width: 100%; text-align: left; font: inherit; font-size: 14.5px; color: var(--text); cursor: pointer;
-  background: var(--canvas); border: 1px solid var(--rule); border-left: 3px solid var(--route); border-radius: 0 var(--radius) var(--radius) 0; padding: 6px 10px;
+  background: none; border: 0; border-radius: var(--radius); padding: 0;
 }
-.inv-finding-btn:hover { border-color: var(--rule-strong); border-left-color: var(--route); }
-.inv-finding-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.inv-finding[data-status="not_confirmed"] .inv-finding-btn { border-left-color: var(--red); }
-.inv-finding[data-status="unchecked"] .inv-finding-btn { border-left-color: var(--rule-strong); }
-.inv-badge { display: inline-block; margin-right: 6px; font-size: 12.5px; font-weight: 600; color: var(--route); }
-.inv-finding[data-status="not_confirmed"] .inv-badge { color: var(--red); }
-.inv-finding[data-status="unchecked"] .inv-badge { color: var(--muted); font-weight: 500; }
+.inv-finding-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.inv-badge { display: table; margin: 0 0 4px; padding: 0 6px; font-size: 12.5px; line-height: 1.45; font-weight: 600; color: var(--tone); border: var(--box) solid var(--tone); background: var(--paper); }
+.inv-finding[data-status="unchecked"] .inv-badge { font-weight: 500; }
 .inv-claimed { color: var(--muted); }
-.inv-checks { margin: 4px 0 0 14px; padding: 0; font-size: 13px; color: var(--muted); }
+.inv-checks { margin: 6px 0 0 16px; padding: 0; font-size: 13px; color: var(--muted); }
 .inv-checks li[data-ok="false"] { color: var(--text); }
 .inv-checks li[data-ok="false"]::marker { color: var(--red); }
+.inv-checks li[data-ok="true"]::marker { color: var(--live); }
 .inv-summary { margin: 0; font-size: 14.5px; }
 .inv-method, .inv-usage { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .inv-again { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
@@ -85,9 +89,9 @@
 
 @media (min-width: 900px) and (min-height: 560px) {
   .work { position: relative; }
-  .ask { overflow: auto; min-height: 0; border-right: 1px solid var(--rule); overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .ask { overflow: auto; min-height: 0; border-right: var(--edge); overscroll-behavior: contain; scrollbar-gutter: stable; }
   /* the title, the address and Hide stay in view while a long run scrolls under them */
-  .ask-head { position: sticky; top: -18px; z-index: 2; background: var(--panel); margin: -18px -18px 12px; padding: 18px 18px 10px; border-bottom: 1px solid var(--rule); }
+  .ask-head { position: sticky; top: -18px; z-index: 2; background: var(--panel); margin: -18px -18px 12px; padding: 18px 18px 10px; border-bottom: var(--edge); }
   .ask-show { position: absolute; left: 12px; top: 10px; z-index: 6; }
   .work[data-ask="closed"] .cv-tip { left: 132px; }
 }
@@ -95,7 +99,7 @@
   .work[data-ask="open"] { grid-template-columns: var(--ask-w) minmax(0, 1fr) var(--insp-w); }
 }
 @media (min-width: 900px) and (max-width: 1199.98px) and (min-height: 560px) {
-  .ask { position: absolute; z-index: 12; left: 0; top: 0; bottom: 0; width: var(--ask-w); box-shadow: 16px 0 32px -16px rgb(0 0 0 / 0.7); }
+  .ask { position: absolute; z-index: 12; left: 0; top: 0; bottom: 0; width: var(--ask-w); }
   .work[data-ask="open"] .cv-tip { visibility: hidden; } /* it would peek out beside the panel */
 }
 
@@ -105,7 +109,7 @@
   .canvas { order: 1; }
   .ask, .ask-show { order: 2; }
   .inspector { order: 3; }
-  .ask { border-top: 1px solid var(--rule); padding: 14px 16px 18px; }
+  .ask { border-top: var(--edge); padding: 14px 16px 18px; }
   .ask-head { margin-bottom: 6px; }
   .ask-title { font-size: 1.15rem; }
   .inv-intro { font-size: 14px; margin-bottom: 10px; }

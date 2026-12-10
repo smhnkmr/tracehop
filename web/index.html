@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#172733">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfcfc">
   <title>Tracehop: routes from an Ethereum address to the sanctions list</title>
   <meta name="description" content="Paste an Ethereum address and see the shortest routes between it and addresses on the US Treasury (OFAC) sanctions list: money received from them, money sent to them, and shared counterparties, with the transfers on every hop. Runs in your browser on Relate, an embedded graph database; an optional investigator asks Claude about the address through this site's relay.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="vendor/fonts/ibm-plex-sans-condensed-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="investigator.css">
@@ -24,8 +24,8 @@
         <svg class="wordmark-mark" viewBox="0 0 44 16" width="44" height="16" aria-hidden="true" focusable="false">
           <path d="M6 8H38" stroke="currentColor" stroke-width="2.5"/>
           <circle cx="6" cy="8" r="4" fill="var(--panel)" stroke="currentColor" stroke-width="2.5"/>
-          <circle cx="21" cy="8" r="2.8" fill="currentColor"/>
-          <rect x="33" y="3" width="10" height="10" rx="1.5" fill="var(--red)"/>
+          <circle cx="21" cy="8" r="3" fill="var(--panel)" stroke="var(--text)" stroke-width="2"/>
+          <rect x="33" y="3" width="10" height="10" fill="var(--red)"/>
         </svg>
         <span class="wordmark-name">Tracehop</span>
       </a>

@@ -34,43 +34,49 @@ const MAX_FIT_ZOOM = 1.2;
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
   const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+  // the fallbacks are app.css's own values, for a page whose stylesheet has not applied
   return {
-    canvas: v('--canvas', '#101c26'), panel: v('--panel', '#172733'), text: v('--text', '#e5edf2'), muted: v('--muted', '#93a6b3'),
-    route: v('--route', '#6fb7e9'), dim: v('--dim', '#4a6778'), red: v('--red', '#f0645a'), hub: v('--hub', '#e2b65c'),
-    live: v('--live', '#8fd19e'), rule: v('--rule', '#2b4050'), other: v('--other', '#8ea3b0'),
+    canvas: v('--canvas', '#edf0f1'), panel: v('--panel', '#fbfcfc'), text: v('--text', '#131f38'), muted: v('--muted', '#55627a'),
+    route: v('--route', '#1c3f94'), dim: v('--dim', '#7d899b'), red: v('--red', '#c3261b'), hub: v('--hub', '#b87400'),
+    live: v('--live', '#14684a'), rule: v('--rule', '#b6c0cd'), other: v('--other', '#6a768b'),
     mono: v('--mono', 'monospace'),
   };
 }
 
+// The marks of app.css: an address on a route is a small hollow circle in ink,
+// the searched address a larger form-blue ring, a sanctioned address a solid red
+// square, a hub an amber diamond outlined in ink, a counterparty on no route a
+// solid grey dot. Labels in ink on a patch of the canvas colour, so the grid
+// never runs through them.
 function graphStyle(c) {
   const label = {
     'font-family': c.mono, 'font-size': 11.5, 'line-height': 1.2, color: c.text,
-    'text-background-color': c.canvas, 'text-background-padding': '2px', 'text-background-shape': 'round-rectangle',
+    'text-background-color': c.canvas, 'text-background-padding': '2px', 'text-background-shape': 'rectangle',
   };
   return [
     { selector: 'node', style: {
-      ...label, shape: 'ellipse', width: 15, height: 15, 'background-color': c.route, 'border-width': 0,
+      ...label, shape: 'ellipse', width: 13, height: 13, 'background-color': c.panel, 'border-width': 2, 'border-color': c.text,
       label: 'data(label)', 'text-valign': 'bottom', 'text-halign': 'center', 'text-margin-y': 6,
-      'text-wrap': 'wrap', 'text-max-width': '260px', 'text-background-opacity': 0.85,
+      'text-wrap': 'wrap', 'text-max-width': '260px', 'text-background-opacity': 0.9,
       'overlay-opacity': 0, 'underlay-opacity': 0, 'underlay-padding': 7, 'underlay-color': c.text, 'underlay-shape': 'ellipse',
     } },
-    { selector: 'node[role = "hub"]', style: { shape: 'diamond', width: 20, height: 20, 'background-color': c.hub } },
-    { selector: 'node[role = "flagged"]', style: { shape: 'round-rectangle', width: 22, height: 22, 'background-color': c.red, 'underlay-shape': 'round-rectangle' } },
-    { selector: 'node.around[role = "plain"], node.context[role = "plain"]', style: { 'background-color': c.other } },
-    { selector: 'node.context', style: { width: 12, height: 12, color: c.muted } },
+    { selector: 'node[role = "hub"]', style: { shape: 'diamond', width: 20, height: 20, 'background-color': c.hub, 'border-width': 1.5, 'border-color': c.text } },
+    { selector: 'node[role = "flagged"]', style: { shape: 'rectangle', width: 20, height: 20, 'background-color': c.red, 'border-width': 0, 'underlay-shape': 'rectangle' } },
+    { selector: 'node.around[role = "plain"], node.context[role = "plain"]', style: { 'background-color': c.other, 'border-width': 0 } },
+    { selector: 'node.context', style: { width: 11, height: 11, color: c.muted } },
     { selector: 'node.context[role = "hub"], node.context[role = "flagged"]', style: { width: 16, height: 16 } },
-    { selector: 'node.start', style: { width: 28, height: 28, 'background-color': c.canvas, 'border-width': 5, 'border-color': c.route } },
-    { selector: 'node.start[role = "hub"]', style: { shape: 'ellipse', 'border-color': c.hub } },
-    { selector: 'node.start[role = "flagged"]', style: { shape: 'round-rectangle', width: 26, height: 26, 'background-color': c.red, 'border-width': 4, 'border-color': c.route } },
+    { selector: 'node.start', style: { width: 28, height: 28, 'background-color': c.panel, 'border-width': 5, 'border-color': c.route } },
+    { selector: 'node.start[role = "hub"]', style: { shape: 'ellipse', 'background-color': c.panel, 'border-color': c.hub } },
+    { selector: 'node.start[role = "flagged"]', style: { shape: 'rectangle', width: 26, height: 26, 'background-color': c.red, 'border-width': 4, 'border-color': c.route } },
     // top to bottom: labels to the right, so arrows coming up into an address stay visible
     { selector: 'node.lr', style: { 'text-halign': 'right', 'text-valign': 'center', 'text-margin-x': 7, 'text-margin-y': 0 } },
     { selector: 'node.lt', style: { 'text-valign': 'top', 'text-margin-y': -6 } },
     { selector: 'node.ll', style: { 'text-halign': 'left', 'text-margin-x': -7 } },
     { selector: 'node.dim', style: { color: c.muted } },
-    { selector: 'node.dim[role = "plain"]', style: { 'background-color': c.dim } },
+    { selector: 'node.dim[role = "plain"]', style: { 'border-color': c.dim } },
     { selector: 'node.dim[role = "hub"], node.dim[role = "flagged"]', style: { opacity: 0.7 } },
     { selector: 'node.live', style: { 'outline-width': 2, 'outline-style': 'dashed', 'outline-color': c.live, 'outline-offset': 3, 'outline-opacity': 1 } },
-    { selector: 'node.sel, node.linked', style: { 'underlay-opacity': 0.3 } },
+    { selector: 'node.sel, node.linked', style: { 'underlay-opacity': 0.22 } },
     { selector: 'edge', style: {
       ...label, 'curve-style': 'bezier', 'control-point-step-size': 56, width: 'data(w)', 'z-index': 5,
       'line-color': c.route, 'target-arrow-shape': 'triangle', 'target-arrow-color': c.route, 'arrow-scale': 1,
@@ -81,10 +87,10 @@ function graphStyle(c) {
     { selector: 'edge.around', style: { 'line-color': c.other, 'target-arrow-color': c.other } },
     { selector: 'edge.context', style: { 'line-color': c.other, 'target-arrow-color': c.other, opacity: 0.75, color: c.muted } },
     // amounts only on the highlighted answer's arrows: the others show theirs when their answer is selected
-    { selector: 'edge.dim', style: { 'line-color': c.dim, 'target-arrow-color': c.dim, color: c.muted, label: '', 'z-index': 1 } },
+    { selector: 'edge.dim', style: { 'line-color': c.dim, 'target-arrow-color': c.dim, color: c.muted, label: '', 'z-index': 1, width: 1.5 } },
     { selector: 'edge.late', style: { 'line-style': 'dashed', 'line-dash-pattern': [8, 5] } },
     { selector: 'edge.live', style: { 'line-style': 'dashed', 'line-dash-pattern': [7, 4], 'line-color': c.live, 'target-arrow-color': c.live } },
-    { selector: 'edge.sel, edge.linked', style: { 'underlay-opacity': 0.3, 'z-index': 10 } },
+    { selector: 'edge.sel, edge.linked', style: { 'underlay-opacity': 0.22, 'z-index': 10 } },
   ];
 }
 
