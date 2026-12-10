@@ -22,7 +22,7 @@
 //   investigator-idle.png           an answer, the panel ready for a question
 //   investigator-findings.png       a finished run with its checked findings
 //   investigator-not-confirmed.png  a run where two findings fail their checks
-//   investigator-phone.png          phone width (390 x 844): the panel under the canvas, after a run
+//   investigator-phone.png          phone width (390 x 844): the panel, opened from its row under the canvas, after a run
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -103,6 +103,7 @@ try {
   // phone: the panel under the canvas, after a run
   const p = await open(PHONE);
   await p.call('search', address, 4);
+  await p.call('show'); // on a phone it starts closed, as a row
   await p.call('ask', real ? QUESTION : `Scripted: normal. ${QUESTION}`);
   await p.call('settle');
   await p.page.evaluate('(() => { const r = document.querySelector("#ask").getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - 400, behavior: "instant" }); })()');

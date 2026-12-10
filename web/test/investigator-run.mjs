@@ -248,6 +248,40 @@ export async function runInvestigatorChecks({ browser, url, base, apiUrl, apiLog
     await page.send('Page.close').catch(() => {});
   }
 
+  // ---- phone (390 x 844), a fresh session: the panel starts closed, as one row under the canvas
+  const page3 = await browser.newPage({ width: 390, height: 844, dsf: 2, mobile: true });
+  try {
+    await page3.goto(pageUrl);
+    await page3.waitFor('document.body && document.body.dataset.state === "ready" && document.body.dataset.relay !== "pending"', { timeout: 180000 });
+    const call3 = (fn, ...args) => page3.evaluate(`import(${JSON.stringify(helper)}).then((m) => m.${fn}(${args.map((a) => JSON.stringify(a)).join(', ')}))`, { timeout: 120000 });
+    await call3('search', S.P2, 4);
+    await call3('ready');
+    const p = await call3('stackedRow');
+    check('phone, fresh session: Ask Claude starts closed, as one full-width row between the canvas and the side panel, so the answer starts higher up',
+      p.mode === 'closed' && p.askHidden && !p.showHidden && p.show.width === 390 && p.show.height <= 60 && p.show.top >= p.canvas.bottom - 1 && p.show.bottom <= p.insp.top + 1
+      && /Ask Claude/.test(p.rowText) && /Open/.test(p.rowText) && p.verdictTop < 1000 && p.overflow <= 0 && p.stored === null, { show: p.show, canvas: p.canvas, insp: p.insp, verdictTop: p.verdictTop, text: p.rowText });
+    check('phone: the row\'s button says what it controls ("Ask Claude: open the panel"), points at the panel and is not expanded',
+      p.label === 'Ask Claude: open the panel' && p.controls === 'ask' && p.expanded === 'false', { label: p.label, controls: p.controls, expanded: p.expanded });
+    await call3('focusShow');
+    await page3.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    await page3.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await pause(400);
+    const o = await call3('stackedRow');
+    const f = await call3('focused');
+    check('phone: Enter on the row opens the panel as before, under the canvas, focus goes to the question field, and the choice is remembered for the session',
+      o.mode === 'open' && !o.askHidden && o.showHidden && o.ask.top >= o.canvas.bottom - 1 && o.ask.bottom <= o.insp.top + 1 && o.ask.width === 390 && f === 'inv-q' && o.stored === 'open', { mode: o.mode, ask: o.ask, focus: f, stored: o.stored });
+    await call3('search', S.P4, 4);
+    const again = await call3('stackedRow');
+    check('phone: after it was opened, the next answer keeps it open (the session\'s choice wins)', again.mode === 'open' && !again.askHidden, again.mode);
+    const hid = await call3('hide');
+    check('phone: Hide closes it back to the row and puts focus on its button', hid.mode === 'closed' && hid.askHidden && !hid.showHidden && hid.focus === 'ask-show', { mode: hid.mode, focus: hid.focus });
+    check('no console errors in the phone tab', page3.errors.length === 0, page3.errors.slice(0, 3).join(' | '));
+  } catch (err) {
+    check('phone, fresh session', false, `threw: ${err?.message ?? err}`);
+  } finally {
+    await page3.send('Page.close').catch(() => {});
+  }
+
   // ---- the relay switched off: a calm note, no field, nothing logged as an error
   const off = await makeRelay({ env: {} });
   const { server, url: offUrl } = await startServer({ port: 0, base, relay: off.handler });

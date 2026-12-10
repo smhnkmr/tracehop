@@ -190,10 +190,10 @@ async function runUi(name, mode) {
     const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     report.checks.push({ name: 'no horizontal page scroll at 360 px wide (an answer and a console table open)', ok: overflow <= 0, detail: `${overflow}px` });
     const narrow = await page.evaluate(graphState);
-    const order = await page.evaluate(`(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY; return { bar: t('.bar'), canvas: t('#canvas .cv-stage'), tip: t('#canvas .cv-tip'), legend: t('#canvas .cv-legend'), ask: document.querySelector('#ask').hidden ? null : t('#ask'), insp: t('#inspector'), query: t('#query'), seg: getComputedStyle(document.querySelector('#dir-bar')).display }; })()`);
+    const order = await page.evaluate(`(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY; return { bar: t('.bar'), canvas: t('#canvas .cv-stage'), tip: t('#canvas .cv-tip'), legend: t('#canvas .cv-legend'), ask: document.querySelector('#ask').hidden ? null : t('#ask'), show: document.querySelector('#ask-show').hidden ? null : t('#ask-show'), insp: t('#inspector'), query: t('#query'), seg: getComputedStyle(document.querySelector('#dir-bar')).display }; })()`);
     report.checks.push({
-      name: `phone: bar, canvas, then its tip and legend underneath, then ${mode === 'real' ? '' : 'Ask Claude, '}the side panel and the query bar; no direction control in the bar`,
-      ok: order.bar < order.canvas && order.canvas < order.tip && order.tip <= order.legend && (mode === 'real' ? order.ask === null : order.legend < order.ask && order.ask < order.insp) && order.legend < order.insp && order.insp < order.query && order.seg === 'none', detail: JSON.stringify(order),
+      name: `phone: bar, canvas, then its tip and legend underneath, then ${mode === 'real' ? '' : 'the closed Ask Claude row, '}the side panel and the query bar; no direction control in the bar`,
+      ok: order.bar < order.canvas && order.canvas < order.tip && order.tip <= order.legend && (mode === 'real' ? order.ask === null && order.show === null : order.ask === null && order.legend < order.show && order.show < order.insp) && order.legend < order.insp && order.insp < order.query && order.seg === 'none', detail: JSON.stringify(order),
     });
     report.checks.push({
       name: 'phone: the graph is re-fitted to the width (routes top to bottom), with everything drawn inside the canvas and a sensible height',

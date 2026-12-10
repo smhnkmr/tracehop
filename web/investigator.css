@@ -18,6 +18,7 @@
 .ask-about .mono { font-size: 12.5px; color: var(--text); }
 .ask-hide { flex: none; margin: -2px -6px 0 0; }
 .ask-show { white-space: nowrap; }
+.ask-show-open { display: none; }
 
 .inv-intro { font-size: 14.5px; margin: 0 0 12px; }
 .inv-examples { margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
@@ -122,5 +123,13 @@
   .ask-head { margin-bottom: 6px; }
   .ask-title { font-size: 1.15rem; }
   .inv-intro { font-size: 14px; margin-bottom: 10px; }
-  .ask-show { align-self: flex-start; margin: 10px 16px; }
+  /* closed: one row with the title and an Open button */
+  .ask-show {
+    align-self: stretch; justify-content: space-between; margin: 0; padding: 10px 16px;
+    background: var(--panel); border: 0; border-top: var(--edge); border-radius: 0;
+  }
+  .ask-show:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+  .ask-show-title { font-size: 1.15rem; font-weight: 600; }
+  .ask-show-open { display: inline-block; font-size: 13.5px; padding: 4px 10px; border: var(--box) solid var(--rule-strong); border-radius: var(--radius); background: var(--paper); }
+  .ask-show:hover .ask-show-open { background: var(--raised); }
 }

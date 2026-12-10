@@ -118,6 +118,21 @@ export async function layout() {
   };
 }
 
+/** The stacked (phone) layout: where the closed row is, what it says to a screen reader, and where the answer starts. */
+export async function stackedRow() {
+  const l = await layout();
+  const s = $('#ask-show');
+  const verdict = $('#inspector h2');
+  return {
+    ...l, label: s.getAttribute('aria-label'), expanded: s.getAttribute('aria-expanded'), controls: s.getAttribute('aria-controls'),
+    rowText: s.textContent, verdictTop: verdict ? Math.round(verdict.getBoundingClientRect().top + scrollY) : null, showTop: l.show ? l.show.top + scrollY : null,
+    stored: sessionStorage.getItem('tracehop.ask'),
+  };
+}
+/** Puts focus on the closed row's button, for a key press. */
+export function focusShow() { $('#ask-show').focus(); return document.activeElement?.id; }
+export const focused = () => document.activeElement?.id ?? '';
+
 /** Hides the panel with its own button, or brings it back with "Ask Claude"; returns the layout after. */
 export async function hide() { $('#ask-hide').click(); await sleep(400); return { ...(await layout()), focus: document.activeElement?.id ?? '' }; }
 export async function show() { $('#ask-show').click(); await sleep(400); return { ...(await layout()), focus: document.activeElement?.id ?? '' }; }

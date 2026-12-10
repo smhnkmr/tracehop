@@ -43,9 +43,12 @@ export const INTRO = [
 
 // Three columns (Ask Claude, canvas, side panel) from this width; between the
 // workbench's own breakpoint (graph.js WIDE) and this one the panel opens over the
-// canvas instead, and starts closed. The canvas keeps at least 1200 - 340 - 372 = 488 px.
+// canvas instead, and starts closed; stacked (narrower or shorter), it starts closed too. The canvas keeps at least 1200 - 340 - 372 = 488 px.
 export const ASK_COLUMNS = '(min-width: 1200px) and (min-height: 560px)';
 const ASK_OVERLAY = '(min-width: 900px) and (max-width: 1199.98px) and (min-height: 560px)';
+// Stacked (phones, short windows): the panel sits under the canvas, so it starts
+// closed, as one row, and the answer in the side panel stays near the top.
+const ASK_STACKED = 'not ((min-width: 900px) and (min-height: 560px))';
 const STORE = 'tracehop.ask'; // "open" or "closed", for this session
 // With the column open the canvas is 488 to about 760 px wide on common screens:
 // there routes run top to bottom, which draws a long route larger than left to right.
@@ -126,6 +129,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
   let cur = null; // the investigation for the current answer: {answer, el, ...}
   const overlay = matchMedia(ASK_OVERLAY);
   const columns = matchMedia(ASK_COLUMNS);
+  const stacked = matchMedia(ASK_STACKED);
 
   // Asked once, at start-up: nothing of the panel takes room until the relay says it is there.
   document.body.dataset.relay = 'pending';
@@ -144,7 +148,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
 
   const stored = () => { try { return sessionStorage.getItem(STORE); } catch { return null; } };
   const store = (v) => { try { sessionStorage.setItem(STORE, v); } catch { /* the choice lasts until reload */ } };
-  const isOpen = () => available === true && (stored() ? stored() === 'open' : !overlay.matches);
+  const isOpen = () => available === true && (stored() ? stored() === 'open' : !overlay.matches && !stacked.matches);
 
   function layout() {
     const open = isOpen();
@@ -164,6 +168,7 @@ export function setupInvestigator({ db, bar, canvas, announce, addSteps, live, o
   ui.aside.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.matches) { e.preventDefault(); ui.hide.click(); } });
   overlay.addEventListener('change', layout);
   columns.addEventListener('change', layout);
+  stacked.addEventListener('change', layout);
 
   const link = (ids) => canvas.link((ids ?? []).filter((id) => canvas.has(id)));
 
