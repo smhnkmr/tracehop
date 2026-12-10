@@ -24,7 +24,7 @@
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { startServer, startFixtureApi, WEB_ROOT } from './serve.mjs';
+import { startServer, startFixtureApi, makeRelay, WEB_ROOT } from './serve.mjs';
 import { launchBrowser, findBrowser } from './cdp.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] === undefined ? true : all[i + 1]]] : acc), []));
@@ -45,7 +45,10 @@ if (!exe) { console.error(`${browser} not found`); process.exit(1); }
 mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const { server, url } = await startServer({ port: 0, base: '/relate-exposure-graph/' });
+// the investigator's relay switched off, as on a copy served without it: the page shows no
+// Ask Claude column (tools/investigator-screenshots.mjs takes the shots with it)
+const relay = await makeRelay({ env: {} });
+const { server, url } = await startServer({ port: 0, base: '/relate-exposure-graph/', relay: relay.handler });
 const api = args['live-fixture'] ? await startFixtureApi() : null;
 const b = await launchBrowser({ exe, profile: join(WEB_ROOT, 'test-data', `.profile-shots-${browser}`) });
 let failed = 0;
