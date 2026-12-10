@@ -66,6 +66,7 @@ shows paths and amounts. It gives no score or rating.
 |---|---|
 | Relate | The path search, with the hub rule and the time-ordered search applied inside the pattern. The flows on each hop, the counterparties of an address, the snapshot counts, and every query from the console, the command line or an agent. The merge of live-lookup data, in one transaction. |
 | JavaScript in the page | Fetches the snapshot and inserts it into Relate. Runs the three searches for each address and picks the answer to show first. Names the legs whose dates do not fit, from the flows Relate returns, with the same rule as the search. Cleans and combines the transfers a live lookup fetches, before they are merged. Draws the graph and the side panel from what the queries return. |
+| Claude, optional | The investigator (below): given a question about the searched address, it chooses which of six read-only tools the page should run next, then states typed findings, which the page checks against the graph before it shows them. It never touches the database itself. |
 | Python, offline | The crawl, combining transfers into flows, choosing each address's 15 largest counterparties, and deciding which addresses are hubs. Builds the store file. |
 
 - **Mode:** two, holding the same graph.
@@ -74,8 +75,9 @@ shows paths and amounts. It gives no score or rating.
   - **Single file**, `data/tracehop.rl`, in this repository, for anyone who wants to
     open the graph with the Relate command line, Python, or an agent over MCP.
 - **Why these modes:**
-  - In memory, because the page is static files with no server. The address a visitor
-    checks never leaves their machine, and nothing is kept on their computer. Relate's
+  - In memory, because the page needs no database server. The address a visitor
+    checks never leaves their machine unless they ask for a live lookup or ask the
+    investigator a question, and nothing is kept on their computer. Relate's
     browser build can also keep a store in the browser's private file storage (OPFS).
     We did not evaluate that, so the page reloads the snapshot on every visit.
   - A single file, because an in-memory graph disappears when the tab closes. One file
@@ -192,6 +194,8 @@ a control address with no route. Then:
   other sanctioned addresses through shared counterparties.
 - Paste any Ethereum address that is not in the snapshot to be offered the live lookup.
 - Open "About the data" for the snapshot's counts, dates, method and limits.
+- Under an answer, ask the investigator a question. It needs an API key; see
+  "The investigator" below.
 
 A link can name an address, a hop limit and the answer to show, for example
 `#address=0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c&hops=4&direction=shared`. The
@@ -200,7 +204,8 @@ page keeps the link in the address bar up to date.
 The examples in this README name only addresses that are on the sanctions list.
 
 The hosted copy at https://tracehop.vercel.app is the `web/` folder served as static
-files by Vercel, with no build step. Every push to `main` deploys it.
+files by Vercel, with no build step, plus one Vercel Function, the investigator's relay
+(`web/api/investigate.js`). Every push to `main` deploys it.
 
 ### The store file
 
@@ -253,6 +258,112 @@ Add that command to your agent's MCP configuration. The server offers `get_schem
 `read_cypher`, and no write tool. Give the agent the path query above. An agent that
 writes its own will probably put the hub rule in a `WHERE`, which loses results as
 described under "Why a graph database".
+
+## The investigator
+
+Under an answer, "Ask about this address" takes a question in plain words, such as
+"Where could money to this address have come from, and do the dates fit?". Claude
+(Anthropic's model) answers it in visible steps. Each step is a tool call that the page
+runs against Relate in the tab: the Cypher bar shows the statement and its time in
+Relate, the canvas highlights the addresses and arrows the step read, and the side
+panel lists the steps as they happen. Claude finishes with typed findings, and the page
+checks every one against the graph before it shows it.
+
+**The tools.** All six run in the browser. Their schemas are in
+`web/src/investigator-spec.js`, with the system prompt.
+
+| Tool | What the page does |
+|---|---|
+| `trace` | The page's own route search for one direction and hop limit: for Received from and Sent to, the routes whose dates fit first, then any route |
+| `describe_address` | The address's flags and counts, and its largest counterparties each way |
+| `flows_between` | Every flow between two addresses, both ways |
+| `read_cypher` | One read-only statement, through the same read-only path as the query console, at most 50 rows |
+| `lookup_address` | The live Blockscout lookup, for an address in the graph that was not read in full. At most 2 per investigation, enforced by the page |
+| `submit_findings` | Ends the run with findings, each one sentence plus a typed claim |
+
+**How findings are checked.** `web/src/investigator-check.js` runs read-only Cypher, and
+no model, for each claim:
+
+- A route: every leg has a flow the right way, no address between the ends is a hub,
+  the far end is on the sanctions list, the hop count is right, and "the dates fit" or
+  "do not fit" agrees with the rule the page uses.
+- A flow: it exists in that asset, its amount is within 0.5% or 0.01 units, its first
+  and last dates are the ones claimed, and a named transaction hash is one of the up to
+  three stored for it.
+- An attribute (sanctioned, hub, expanded, truncated): the address has that value.
+- An absence: the page's own route search, run again, finds nothing.
+- An interpretation has no claim to check. It is shown apart, marked "not checked".
+
+A finding that fails is shown flagged, as "Claude claimed, but the graph does not show",
+with the check that failed, and a notice at the top says how many failed. Selecting a
+finding highlights its evidence on the canvas.
+
+**What leaves the browser.** The page shows this next to the question field: "Your
+question and the graph rows the model reads are sent through this site's relay to
+Anthropic's Claude. The database and every query run in this browser." Concretely, the
+page sends the question, the searched address and hop limit, and the result of each
+tool call (addresses, flags, public hub labels, flows and dates). It sends nothing
+until the visitor asks.
+
+**Architecture.** The browser never calls the model API and never holds a key. The loop
+runs in the page; each turn is one POST to `/api/investigate`, a stateless Vercel
+Function (`web/api/investigate.js`, Node.js). The function adds the key, sends one
+Messages API request with streaming, and streams the reply back as NDJSON. It fixes the
+model, system prompt, tools, effort and `max_tokens`, and ignores any value a client
+sends for them. The request uses `claude-opus-5-5` (or `TRACEHOP_MODEL`), effort
+"medium", strict tool schemas with eager input streaming (the page validates every tool
+input against its schema), `tool_choice` auto, prompt caching on the tools and system
+prompt and on the conversation so far, and server-side fallback on a refusal
+(`fallbacks: "default"`). Effort is medium because at low effort the model tends to
+stop early and claim figures it has not read, which the checker then flags, and at
+high effort each step takes longer while someone watches.
+
+**The relay's protections.** It answers only POST requests with a JSON body from this
+site's own pages. It is off unless `INVESTIGATOR_ENABLED` is `1` and a key is set, and
+then says the investigator is not available. It caps the body size, the number of
+messages and assistant turns (12), and `max_tokens` (8,000), and it refuses messages
+with roles or block types this feature does not use. It never logs message contents or
+the key. Its rate limits, 40 requests per 10 minutes per IP address and 400 per hour
+and 2,000 per day per instance, are best effort: they live in one instance's memory,
+so they reset when it restarts and are not shared between instances. The hard backstop
+is the spend limit on the API key, set in the Claude Console.
+
+**Limits.** At most 12 steps and 2 live lookups per investigation. A new search or a
+change of hop limit stops a running investigation, and so does the Stop button. A lookup
+adds to the graph, but the drawing keeps the answer from before until you trace again
+(the page offers a button). The checker confirms what the graph holds; it cannot tell
+whether a confirmed route means anything, and the same caveats apply as to every route.
+
+**Run it locally.** Judges supply their own key. In `web/`:
+
+```
+npm install
+ANTHROPIC_API_KEY=<your key> INVESTIGATOR_ENABLED=1 npm run serve
+```
+
+(On Windows PowerShell: `$env:ANTHROPIC_API_KEY="<your key>"; $env:INVESTIGATOR_ENABLED="1"; npm run serve`.)
+Then open http://127.0.0.1:8080/, trace an address and ask a question. Optional:
+`TRACEHOP_MODEL` sets another model. Without the two variables the page works as before
+and the panel says the investigator is not available. There is no field for a key in
+the page.
+
+`npm run serve -- --fake-model test-data/investigator-scripts.json` runs the relay on
+the scripted model the tests use instead: no key and no network. Its scenarios are
+picked by text in the question, such as "Scripted: normal" on the synthetic data
+(`?data=synthetic`, address `0xfeed000000000000000000000000000000000003`).
+
+`node tools/investigator-smoke.mjs` (with `ANTHROPIC_API_KEY` set) runs one real
+investigation headless on the real snapshot and prints the steps, the findings with
+their check results, the token usage and any errors. Options: `--address`,
+`--question`, `--hops`. It spends real tokens.
+
+**The hosted site.** In the Vercel project (Root Directory `web/`, framework preset
+Other, no build command), set `ANTHROPIC_API_KEY` (as a sensitive variable) and
+`INVESTIGATOR_ENABLED=1` for Production, and optionally `TRACEHOP_MODEL`, then
+redeploy. `web/package.json` is now deployed so that Vercel installs the relay's one
+dependency; it has no build script, so the static files are served as before. Set
+`INVESTIGATOR_ENABLED` to anything else, or remove the key, to switch the investigator
+off.
 
 ## Where the data lives
 
@@ -375,8 +486,8 @@ fresh clone gives.
 
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
-| `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 65, 65, 30 and 74 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers | 71 and 169 passed |
+| `npm run test:node` | Database layer, live-lookup rules, live merge, the name policy, the investigator's checker and its relay, under Node | 65, 65, 30, 74, 21 and 13 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 71 and 191 passed |
 | `npm run test:real` | The page on the real snapshot | 52 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
@@ -399,7 +510,12 @@ Four checks are worth knowing about:
   cases. With the crawler's response cache present it also reproduced all 7,320
   snapshot flows; that part cannot be rerun from the repository alone.
 - A test asserts that the page makes no request to another site unless live lookup is
-  pressed.
+  pressed. The investigator's requests go only to the page's own origin.
+- The investigator is tested with a scripted model served through the real relay
+  code: a normal run, wrong claims (a route through a hub, a wrong amount) flagged and
+  not shown as fact, the lookup budget against the stand-in Blockscout API, Stop, a
+  hop-limit change, a refusal, the step limit, a fallback, parallel tool calls answered
+  in one message, and the relay switched off. No test calls the Claude API.
 - The graph is checked against the query results: the addresses and arrows drawn
   equal the union of the three answers' routes, arrows point the way the money moved,
   and only the selected answer's arrows are highlighted. The three answers, the
@@ -419,15 +535,19 @@ data/                  snapshot.json, the sanctions list as downloaded, the craw
 store/                 builds and checks the store file; queries to try
 crawler/               Python crawler, its unit tests and the snapshot validator
 web/index.html         the page
+web/api/               investigate.js, the investigator's relay (a Vercel Function)
 web/ui/                page modules: the canvas, the side panel, the query bar, the
-                       rules for the three answers, search suggestions, live lookup
-web/src/               Relate client, worker, Cypher, time-order check, live-lookup logic
+                       rules for the three answers, search suggestions, live lookup,
+                       the investigator
+web/src/               Relate client, worker, Cypher, time-order check, live-lookup
+                       logic, the investigator's tools, spec and checker
 web/vendor/relate/     the Relate WebAssembly engine, version 1.6.0
 web/vendor/cytoscape/  Cytoscape.js 3.35.0, used to draw the graph
 web/vendor/fonts/      IBM Plex Sans Condensed and IBM Plex Mono, Latin subset
 web/data/              the snapshot the page loads
 web/test/              browser and Node tests
-web/tools/             static server, screenshot and fixture tools
+web/tools/             local server (with the relay), scripted model, smoke run,
+                       screenshot and fixture tools
 web/screenshots/       the screenshots, made by tools/screenshots.mjs and
                        tools/graph-screenshots.mjs
 SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
@@ -444,8 +564,11 @@ SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
   License 1.1), the Latin-subset files from the Fontsource npm packages, copied into
   the repository so the page loads its fonts from its own site.
 - Blockscout's public API for Ethereum data.
+- [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript)
+  (`@anthropic-ai/sdk`) 1.19.0 (Apache-2.0), used only by the investigator's relay to
+  call Claude through the Claude API.
 - The OFAC address lists extracted by 0xB10C's tool (MIT).
-- No framework and no build step.
+- No framework and no build step for the page.
 
 ## How it was made
 
