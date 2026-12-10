@@ -11,7 +11,7 @@
 
 import { h, copyText } from './dom.js';
 import * as F from './format.js';
-import { DIRS, DIR_NAME, legsOf, lateLegs, lateBy, moneyOf, routeNote, shortStatus, statusText, verdictText } from './answer.js';
+import { DIRS, DIR_NAME, legsOf, lateLegs, lateBy, moneyOf, routeNote, shortStatus, statusText, tiesText, verdictText } from './answer.js';
 import { edgeId } from './graph-model.js';
 import { liveTag, flowLiveMark, renderOffer, renderFurther, liveNotice } from './live.js';
 
@@ -181,8 +181,9 @@ function legItem(leg, late, ctx, nodes) {
   return li;
 }
 
-function routeItem(p, i, total, dir, ctx) {
+function routeItem(p, i, total, dir, ctx, fits) {
   const money = moneyOf(p, dir);
+  const ties = tiesText(p, dir, fits);
   const late = lateLegs(p, money) ?? new Map();
   const note = routeNote(p, dir);
   const legs = legsOf(p, money);
@@ -198,6 +199,7 @@ function routeItem(p, i, total, dir, ctx) {
   return h('li.route', { dataset: { route: i, hops: p.hops, target: p.target.hash, time: note.kind, nodes: p.nodes.map((a) => a.hash).join(' ') } },
     head,
     h('p.route-note', { dataset: { kind: note.kind } }, note.head ? h('strong', null, note.head) : null, note.head ? ' ' : null, note.body),
+    ties ? h('p.route-note', { dataset: { kind: 'ties', equalRoutes: p.equalRoutes, capped: p.equalRoutesCapped ? 'true' : null } }, h('strong', null, ties.head), ' ', ties.body) : null,
     h('ol.legs', { 'aria-label': `Legs of route ${i + 1}, ${money ? 'in the order the money moved' : 'from the address you searched outward'}` },
       legs.map((l) => legItem(l, late.get(l.hop) ? { ...late.get(l.hop), after: late.get(l.hop).after } : null, ctx, nodes))));
 }
@@ -235,7 +237,7 @@ export function renderAnswer(ans, ctx) {
   if (d.paths.length) {
     const money = d.paths.every((p) => moneyOf(p, dir));
     view.append(h('h3.insp-sub', null, d.paths.length === 1 ? 'This route' : 'These routes', money ? ', in the order the money moved' : ', from this address outward'));
-    view.append(h('ol.routes', { dataset: { dir } }, d.paths.map((p, i) => routeItem(p, i, d.paths.length, dir, c))));
+    view.append(h('ol.routes', { dataset: { dir } }, d.paths.map((p, i) => routeItem(p, i, d.paths.length, dir, c, d.fits))));
     if (d.reachable > d.paths.length) {
       view.append(h('p.insp-more', null,
         `${F.count(d.reachable)} sanctioned addresses can be reached this way; ${d.paths.length === 1 ? 'the nearest is' : `the nearest ${F.word(d.paths.length)} are`} shown, one route to each. `,

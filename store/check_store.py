@@ -20,19 +20,37 @@ SEED = 20261209
 # The exact text of pathsQuery('either', 4) in web/src/queries.js, printed by
 # `import {pathsQuery} from './web/src/queries.js'; pathsQuery('either', 4)`.
 PATHS_QUERY = """MATCH (a:Address {hash: $hash})
-MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged)
-WITH collect({f: f, p: p, hops: length(p)}) AS found
+MATCH p = SHORTEST 500 ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged)
+WITH f, collect({len: length(p), ns: nodes(p)}) AS seen
+WITH f, seen, reduce(m = -1, x IN seen | CASE WHEN m < 0 OR x.len < m THEN x.len ELSE m END) AS hops
+WITH f, hops, [x IN seen WHERE x.len = hops | x.ns] AS tied
+WITH collect({f: f, hops: hops, tied: tied}) AS found
 WITH found, size(found) AS reachable, [x IN found | x.hops] AS hopList
 UNWIND found AS x
-WITH reachable, hopList, x ORDER BY x.hops, x.f.hash LIMIT $candidates
-WITH reachable, hopList, x.hops AS hops, nodes(x.p) AS ns
+WITH reachable, hopList, x ORDER BY x.hops, x.f.hash
+WITH reachable, hopList, collect(x) AS sorted
+UNWIND [x IN sorted WHERE x.hops <= coalesce(sorted[$k - 1].hops, x.hops)][0..$candidates] AS x
+WITH reachable, hopList, x.f AS f, x.hops AS hops, size(x.tied) >= 500 AS capped, x.tied AS tied
+UNWIND tied AS ns
+WITH DISTINCT reachable, hopList, f, hops, capped, ns
 UNWIND range(0, hops - 1) AS i
-WITH reachable, hopList, hops, ns, i, ns[i] AS u, ns[i + 1] AS v
-WITH reachable, hopList, hops, ns, i, [(u)-[s:SENT]-(v) | s {.id, .asset, .amount, .usd, .count, .firstAt, .lastAt, .txs, .live, .liveAt, .liveAdded, .liveReplaced, from: startNode(s).hash, to: endNode(s).hash}] AS flows
-WITH reachable, hopList, hops, ns, collect({i: i, flows: flows, usd: reduce(t = 0.0, s IN flows | t + s.usd)}) AS hopData
-WITH reachable, hopList, hops, ns, hopData,
+WITH reachable, hopList, f, hops, capped, ns, i, ns[i] AS u, ns[i + 1] AS v
+WITH reachable, hopList, f, hops, capped, ns, collect(reduce(t = 0.0, x IN [(u)-[s:SENT]-(v) | s.usd] | t + x)) AS hopUsd
+WITH reachable, hopList, f, hops, capped, ns,
+  reduce(m = -1.0, x IN hopUsd | CASE WHEN m < 0 OR x < m THEN x ELSE m END) AS low,
+  reduce(t = 0.0, x IN hopUsd | t + x) AS total, reduce(s = '', n IN ns | s + n.hash) AS key
+ORDER BY low DESC, total DESC, key
+WITH reachable, hopList, f, hops, capped, collect({ns: ns, low: low}) AS ranked
+WITH reachable, hopList, hops, capped, size(ranked) AS equalRoutes, ranked[0].ns AS ns, ranked[0].low AS low
+ORDER BY hops, low DESC, ns[-1].hash
+LIMIT $k
+UNWIND range(0, hops - 1) AS i
+WITH reachable, hopList, hops, capped, equalRoutes, ns, i, ns[i] AS u, ns[i + 1] AS v
+WITH reachable, hopList, hops, capped, equalRoutes, ns, i, [(u)-[s:SENT]-(v) | s {.id, .asset, .amount, .usd, .count, .firstAt, .lastAt, .txs, .live, .liveAt, .liveAdded, .liveReplaced, from: startNode(s).hash, to: endNode(s).hash}] AS flows
+WITH reachable, hopList, hops, capped, equalRoutes, ns, collect({i: i, flows: flows, usd: reduce(t = 0.0, s IN flows | t + s.usd)}) AS hopData
+WITH reachable, hopList, hops, capped, equalRoutes, ns, hopData,
   reduce(m = -1.0, h IN hopData | CASE WHEN m < 0 OR h.usd < m THEN h.usd ELSE m END) AS bottleneckUsd
-RETURN reachable, hopList, hops, bottleneckUsd,
+RETURN reachable, hopList, hops, bottleneckUsd, equalRoutes, capped AS equalRoutesCapped,
   [n IN ns | n {.hash, .flagged, .hop, .control, .isContract, .hub, .hubReason, .label, .tags, .expanded, .truncated, .txCount, .tokenTransferCount, .live, .liveAt, .liveAdded, .liveLookedUp}] AS nodes, hopData
 ORDER BY hops, bottleneckUsd DESC, nodes[-1].hash
 LIMIT $k"""
@@ -43,6 +61,10 @@ KNOWN_PATHS = [  # address, expected nearest hop count (None: no path within 4 h
     ("0x1195775cb9c7f8981d86f9b5d93ac5ff5d03bd22", 2),
     ("0x94182a29f2c3d28435b32c3898fba7f498ff13a4", None),
 ]
+
+# A sanctioned address with many equally short routes to one other sanctioned address
+# (46 in either direction, to 0x04db...bacf).
+TIES_ADDRESS = "0x5a14e72060c11313e38738009254a90968f58f51"
 
 failures = 0
 
@@ -110,6 +132,30 @@ def bfs_nearest(start, adj, flagged, transit, max_hops=4):
             if v in transit:
                 queue.append(v)
     return None
+
+
+def enumerate_shortest(start, target, hops, adj, transit):
+    """Every route (address sequence) of exactly `hops` hops from start to target, flows
+    followed in either direction, intermediates only Transit, no address twice."""
+    out = []
+
+    def walk(path):
+        u = path[-1]
+        if len(path) == hops:  # one hop left: it must reach the target
+            if target in adj[u]:
+                out.append(path + [target])
+            return
+        for v in adj[u]:
+            if v in transit and v not in path:
+                walk(path + [v])
+    walk([start])
+    return out
+
+
+def route_strength(route, pair_usd):
+    """(smallest hop total, sum of hop totals): what the page ranks equally short routes by."""
+    hop = [pair_usd[frozenset((route[i], route[i + 1]))] for i in range(len(route) - 1)]
+    return min(hop), sum(hop)
 
 
 def main():
@@ -236,6 +282,26 @@ def main():
     for h, want_hops in KNOWN_PATHS:  # the BFS must give the expected values for the known addresses too
         if bfs_nearest(h, adj, flagged, transit) != want_hops:
             report(False, f"BFS on known address {h[:10]}...")
+
+    # 7. the strongest of equally short routes, against an enumeration over the JSON
+    pair_usd = defaultdict(float)
+    for f in flows:
+        pair_usd[frozenset((f["from"], f["to"]))] += f["usd"]
+    tie_sample = [TIES_ADDRESS] + [h for h, _ in KNOWN_PATHS] + rng.sample(pool, 40)
+    bad, routes_seen, tied_rows = [], 0, 0
+    for h in tie_sample:
+        for r in rows(conn, PATHS_QUERY, {"hash": h, "k": 10, "candidates": 60}):
+            got = [n["hash"] for n in r["nodes"]]
+            want = enumerate_shortest(h, got[-1], r["hops"], adj, transit)
+            routes_seen += len(want)
+            tied_rows += len(want) > 1
+            best = max(want, key=lambda p: (route_strength(p, pair_usd), [-ord(c) for c in "".join(p)]))
+            lo, tot = route_strength(got, pair_usd)
+            blo, btot = route_strength(best, pair_usd)
+            if got not in want or r["equalRoutes"] != len(want) or r["equalRoutesCapped"] or not (close(lo, blo) and close(tot, btot)):
+                bad.append((h[:10], got[-1][:10], r["equalRoutes"], len(want), lo, blo))
+    report(not bad, "the route shown for each sanctioned address is the strongest of the equally short ones, and their count is right",
+           f"{len(tie_sample)} addresses, {tied_rows} results with ties, {routes_seen} routes enumerated" if not bad else str(bad[:3]))
     conn.close()
     print(f"\n{'ALL CHECKS PASSED' if not failures else str(failures) + ' CHECK(S) FAILED'} in {time.perf_counter() - t0:.1f} s")
     return 1 if failures else 0

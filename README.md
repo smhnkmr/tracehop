@@ -98,20 +98,30 @@ shows paths and amounts. It gives no score or rating.
 
 ```cypher
 MATCH (a:Address {hash: $hash})
-MATCH p = ANY SHORTEST ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged)
+MATCH p = SHORTEST 500 ACYCLIC (a) (()-[:SENT]-(:Transit)){0,3} ()-[:SENT]-(f:Flagged)
+WITH f, collect({len: length(p), ns: nodes(p)}) AS seen
 ...
 ```
 
-- `ANY SHORTEST` returns one shortest path to each sanctioned address, so the results
-  are different destinations and not copies of one route.
+- `SHORTEST 500` returns, for each sanctioned address, up to 500 paths, shortest
+  first. The query keeps only the shortest ones and counts the different routes among
+  them; two paths that differ only in which parallel flow they use are one route.
+- From those equally short routes it returns the strongest: the one whose smallest hop
+  carried the most money, then the one with the larger total, then the first in
+  address order, so the same search always shows the same route. The side panel says
+  how many there were, for example "1 of 46 equally short routes". If all 500 paths
+  are equally short there may be more, and it says "at least".
+- Each result ends at a different sanctioned address, so the results are different
+  destinations and not copies of one route.
 - The hub rule is inside the pattern. Every address the path steps through must be
   `:Transit`. Relate applies this during the search. A `WHERE` after the pattern gave
   wrong answers, because it runs after the shortest path has already been chosen.
 - "Sent to" and "Received from" use the same pattern with a directed relationship.
 - For those two the page first runs the pattern with a time-order predicate inside
-  it, so Relate returns the shortest route along which the transfer dates allow the
-  money to have moved, even when that route is longer. Only when that finds nothing
-  does it run the plain pattern, and then it says the dates do not fit.
+  it, so Relate returns the shortest routes along which the transfer dates allow the
+  money to have moved, even when they are longer. The count and the choice of the
+  strongest are then among those routes only. Only when that finds nothing does it run
+  the plain pattern, and then it says the dates do not fit.
 
 The full statements are in [`web/src/queries.js`](web/src/queries.js). The Cypher bar
 at the bottom of the page shows the statement behind the answer on screen and its time
@@ -136,7 +146,8 @@ we used one to check Relate's results. What Relate carries here:
   address for 1,299 of them, 3,186 in total, and gave a different nearest hop count for
   17. Nothing in its output shows that anything is missing.
 - **One statement returns the route and every flow on each hop**, so the answer and
-  its evidence come from the same query.
+  its evidence come from the same query. The same statement also counts the equally
+  short routes and picks the strongest.
 - **The live-lookup merge is one transaction** and rolls back if any address ends up
   with the wrong role.
 - **The graph stays open to new questions** from the console, the command line and an
@@ -354,7 +365,8 @@ run resumes where it stopped. The cache is not in the repository.
   have only mixed-direction routes. Received from and Sent to are the answers about
   money flow.
 - When several routes of the same length lead to one sanctioned address, the page
-  shows one of them, chosen by the database, and does not say how many others exist.
+  shows one, the strongest, and says how many there are. The others are not drawn.
+  "Strongest" is about amounts only: the route whose smallest hop carried the most.
 - Addresses in the snapshot were collected by walking two hops out from the sanctioned
   addresses, so most of them have a short path by construction. A path is most
   informative for an address added by live lookup, and "no path" is shown by the
@@ -388,16 +400,16 @@ fresh clone gives.
 
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
-| `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 65, 65, 30 and 74 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers | 71 and 169 passed |
-| `npm run test:real` | The page on the real snapshot | 52 passed |
+| `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 70, 67, 30 and 74 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers | 76 and 172 passed |
+| `npm run test:real` | The page on the real snapshot | 53 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
-Elsewhere: `python crawler/test_crawl.py` runs 33 unit tests on the cleaning,
-combining, ranking, hub and name rules, and `store/check_store.py` runs 17 checks on
+Elsewhere: `python crawler/test_crawl.py` runs 35 unit tests on the cleaning,
+combining, ranking, hub and name rules, and `store/check_store.py` runs 18 checks on
 the store file.
 
-The second `test:node` figure is 71 when the crawler's response cache is present. That
+The second `test:node` figure is 73 when the crawler's response cache is present. That
 cache is about 145 MB and is not in the repository, so six cache-replay checks are
 skipped on a fresh clone. One timing check in `npm test`, on the spacing of live-lookup
 requests, failed once for an outside reviewer and passed on every other run; it has
@@ -406,9 +418,12 @@ not been diagnosed.
 Four checks are worth knowing about:
 
 - Path results from Relate were compared with an independent breadth-first search on
-  258 synthetic queries and, separately, 1,215 queries on the real snapshot. There
+  279 synthetic queries and, separately, 1,215 queries on the real snapshot. There
   were no mismatches.
-- The JavaScript used for live lookup is checked against the Python crawler on 1,439
+  `store/check_store.py` also counts the equally short routes by enumerating them
+  over the snapshot file, for 45 addresses (the 502 routes behind 54 results with
+  ties), and checks that the route shown carried the most on its smallest hop.
+- The JavaScript used for live lookup is checked against the Python crawler on 1,549
   cases. With the crawler's response cache present it also reproduced all 7,320
   snapshot flows; that part cannot be rerun from the repository alone.
 - A test asserts that the page makes no request to another site unless live lookup is

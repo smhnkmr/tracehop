@@ -168,6 +168,30 @@ export function verdictText(answers, dir, { flagged = false, maxHops }) {
   return `This address and ${F.word(k)} ${flagged ? 'other ' : ''}sanctioned ${k === 1 ? 'address are' : 'addresses are'} linked through shared counterparties.`;
 }
 
+/**
+ * When the route shown is one of several equally short routes to the same
+ * sanctioned address: which set it was chosen from, and how. null otherwise.
+ * The set is what the search behind the answer returned: for a directed answer
+ * whose dates fit, the equally short routes whose dates fit; for one whose
+ * dates do not fit, every equally short route in that direction (the
+ * time-ordered search found none whose dates fit); for Shared counterparties,
+ * every equally short route in either direction. See queries.pathsQuery.
+ * @param {object} path a shaped path (flow-time.shapePath)
+ * @param {'received'|'sent'|'shared'} dir
+ * @param {boolean|null} fits the answer's "dates fit"
+ * @returns {{head: string, body: string}|null}
+ */
+export function tiesText(path, dir, fits) {
+  const n = path.equalRoutes ?? 1;
+  if (n <= 1) return null;
+  const of = `1 of ${path.equalRoutesCapped ? 'at least ' : ''}${F.count(n)} equally short routes`;
+  const head = dir === 'received' ? `${of} from this sanctioned address${fits ? ' whose dates fit' : ''}.`
+    : dir === 'sent' ? `${of} to this sanctioned address${fits ? ' whose dates fit' : ''}.`
+      : `${of} to this sanctioned address, in either direction.`;
+  const body = `${dir !== 'shared' && !fits ? 'The dates fit on none of them. ' : ''}Shown: the one that carried the most on its smallest hop; on a tie, the most in total, then the first in address order.`;
+  return { head, body };
+}
+
 /** "39 days", "1 day", "a few hours": how far a leg's last transfer comes before the money could have arrived. */
 export function lateBy(days) {
   if (days < 0.5) return 'a few hours';

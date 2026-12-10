@@ -301,6 +301,24 @@ for (let d = 1; d <= 2; d++) {
 }
 for (const a of addresses.values()) if (!a.expanded && rnd() < 0.3) { a.isContract = null; }
 
+// S12: five equally short (2-hop) routes from P12 to F12, added after every random
+// choice above so the rest of the graph is unchanged. Sent, in time order: A12
+// (smallest hop 1,000 USD), B12 (9,000; total 18,000), C12 and D12 (9,000; total
+// 29,000; the same amounts, so address order decides: C12 sorts first). E12
+// carries 100,000 on both hops but its second hop is a month before its first.
+// The strongest in-order route is C12, of 4; ignoring dates it is E12, of 5.
+planted('P12', { hop: 2 }); F('F12');
+for (const x of ['A12', 'B12', 'C12', 'D12', 'E12']) planted(x, { hop: 1 });
+const s12 = (x, outUsd, inUsd, out = '2025-07-01', inn = '2025-07-05') => {
+  addFlow(P.P12, P[x], 'USDT', { firstAt: `${out}T00:00:00Z`, lastAt: `${out}T00:00:00Z`, amount: outUsd, count: 1 });
+  addFlow(P[x], P.F12, 'USDT', { firstAt: `${inn}T00:00:00Z`, lastAt: `${inn}T00:00:00Z`, amount: inUsd, count: 1 });
+};
+s12('A12', 1000, 50000);
+s12('B12', 9000, 9000);
+s12('C12', 20000, 9000);
+s12('D12', 20000, 9000);
+s12('E12', 100000, 100000, '2025-08-01', '2025-07-01');
+
 // ---------- snapshot ----------
 const addrList = [...addresses.values()];
 const flowList = [...flows.values()];
@@ -375,6 +393,11 @@ const expected = {
     { name: 'S11 requireTimeOrder finds the longer in-order route', address: P.P11, direction: 'sent', k: 3, requireTimeOrder: true, paths: [{ nodes: n('P11', 'Y11', 'Z11', 'F11'), timeOrdered: true }] },
     { name: 'S3 requireTimeOrder: no in-order route', address: P.P3, direction: 'received', k: 3, requireTimeOrder: true, paths: [] },
     { name: 'S2 requireTimeOrder keeps the in-order route', address: P.P2, direction: 'received', k: 3, requireTimeOrder: true, paths: [{ nodes: n('P2', 'M2', 'F2'), timeOrdered: true }] },
+    { name: 'S12 requireTimeOrder: the strongest of 4 equally short in-order routes (smallest hop, then total, then address order)', address: P.P12, direction: 'sent', k: 3, requireTimeOrder: true, paths: [{ nodes: n('P12', 'C12', 'F12'), timeOrdered: true, equalRoutes: 4, bottleneckUsd: 9000 }] },
+    { name: 'S12 sent: the strongest of 5 equally short routes, dates not considered', address: P.P12, direction: 'sent', k: 3, paths: [{ nodes: n('P12', 'E12', 'F12'), timeOrdered: false, equalRoutes: 5, bottleneckUsd: 100000 }] },
+    { name: 'S12 either: the strongest of 5', address: P.P12, direction: 'either', k: 3, paths: [{ nodes: n('P12', 'E12', 'F12'), equalRoutes: 5 }] },
+    { name: 'S12 received', address: P.P12, direction: 'received', k: 3, paths: [] },
+    { name: 'S1 one route only: equalRoutes is 1', address: P.P1, direction: 'either', k: 3, paths: [{ nodes: n('P1', 'F1'), equalRoutes: 1 }] },
     ...controls.flatMap((c, i) => ['either', 'sent', 'received'].map((d) => ({ name: `control C${i + 1} ${d}`, address: c, direction: d, k: 3, paths: [] }))),
   ],
   // Addresses from which at least one path exists but whose answers are not pinned:

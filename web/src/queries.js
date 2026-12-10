@@ -99,14 +99,37 @@ const HOP_FLOWS = {
   sent: `[(u)-[s:SENT]->(v) | s {${FLOW_FIELDS}, from: u.hash, to: v.hash}]`,
   received: `[(u)<-[s:SENT]-(v) | s {${FLOW_FIELDS}, from: v.hash, to: u.hash}]`,
 };
+// The USD total of one hop, in the allowed direction(s): the same flows as HOP_FLOWS.
+const HOP_USD = {
+  either: 'reduce(t = 0.0, x IN [(u)-[s:SENT]-(v) | s.usd] | t + x)',
+  sent: 'reduce(t = 0.0, x IN [(u)-[s:SENT]->(v) | s.usd] | t + x)',
+  received: 'reduce(t = 0.0, x IN [(u)<-[s:SENT]-(v) | s.usd] | t + x)',
+};
 
 /**
- * The exposure query. For one address, finds ONE shortest path to EACH flagged
- * address within `maxHops`, under the hub rule, then keeps the `k` nearest.
+ * How many paths the search returns per sanctioned address (SHORTEST k). A
+ * path here counts each parallel flow on a hop separately, so the number of
+ * different routes (address sequences) is at most this. When all of them are
+ * equally short there may be more, and the page says "at least".
+ */
+export const TIED_PATH_CAP = 500;
+
+/**
+ * The exposure query. For one address, finds the shortest paths to EACH flagged
+ * address within `maxHops`, under the hub rule, keeps the strongest one per
+ * flagged address, then keeps the `k` nearest.
  *
- * - `ANY SHORTEST` is applied per (start, flagged) pair, so every returned path
- *   ends at a different flagged address: no two results are copies of each
- *   other that differ only in which parallel flow they used.
+ * - `SHORTEST ${TIED_PATH_CAP}` is applied per (start, flagged) pair: up to that
+ *   many paths, shortest first. Only the shortest of them are kept, and
+ *   paths that differ only in which parallel flow they used are one route
+ *   (the same address sequence). So every result ends at a different flagged
+ *   address and says how many equally short routes lead there (equalRoutes;
+ *   equalRoutesCapped when all the paths returned were equally short, so
+ *   there may be more).
+ * - Of those equally short routes the query returns the strongest: the
+ *   largest smallest-hop USD total (bottleneck), then the largest sum of the
+ *   hop totals, then the lowest address sequence, so the choice is
+ *   reproducible. Hop totals count the flows in the query's direction(s).
  * - The hub rule is inside the pattern: every node the quantified group steps
  *   onto must carry :Transit (not a hub, not flagged). The engine checks it
  *   during the search. A WHERE after the pattern would run after the selector
@@ -114,15 +137,18 @@ const HOP_FLOWS = {
  * - ACYCLIC forbids revisiting a node.
  * - After selection, each hop is expanded to ALL its parallel SENT flows in the
  *   allowed direction(s), so amounts per asset are complete.
- * - Ties on hop count are broken by bottleneck USD (largest first): the smallest
- *   per-hop total along the path.
+ * - Between flagged addresses, ties on hop count are broken by bottleneck USD
+ *   (largest first), then by the flagged address. Only flagged addresses no
+ *   farther than the k-th nearest are scored (at most $candidates of them), so
+ *   the route ranking and flow expansion run on few rows.
  *
  * `requireTimeOrder` (directed queries only) adds a predicate inside the
  * parenthesised path pattern, which the engine applies DURING the search: the
  * result is then the shortest path, per flagged address, along which the money
  * could have moved in time order, even if it is longer than the shortest path
- * (measured: planted case S11). The predicate says: for every pair of hops in
- * money order, the later hop's lastAt is not before the earlier hop's firstAt.
+ * (measured: planted case S11), and equalRoutes counts only such routes. The
+ * predicate says: for every pair of hops in money order, the later hop's
+ * lastAt is not before the earlier hop's firstAt.
  * Because the search tries every parallel flow on a hop, this is exactly the
  * check flow-time.js applies to a returned path. Timestamps are ISO 8601 UTC
  * strings normalised to whole seconds at load, so string order is time order.
@@ -151,19 +177,37 @@ export function pathsQuery(direction, maxHops, { requireTimeOrder = false } = {}
     pattern = `((a) (()${named('r')}(:Transit)){0,${maxHops - 1}} ()${named('rl')}(f:Flagged) WHERE ${inOrder})`;
   }
   return `MATCH (a:Address {hash: $hash})
-MATCH p = ANY SHORTEST ACYCLIC ${pattern}
-WITH collect({f: f, p: p, hops: length(p)}) AS found
+MATCH p = SHORTEST ${TIED_PATH_CAP} ACYCLIC ${pattern}
+WITH f, collect({len: length(p), ns: nodes(p)}) AS seen
+WITH f, seen, reduce(m = -1, x IN seen | CASE WHEN m < 0 OR x.len < m THEN x.len ELSE m END) AS hops
+WITH f, hops, [x IN seen WHERE x.len = hops | x.ns] AS tied
+WITH collect({f: f, hops: hops, tied: tied}) AS found
 WITH found, size(found) AS reachable, [x IN found | x.hops] AS hopList
 UNWIND found AS x
-WITH reachable, hopList, x ORDER BY x.hops, x.f.hash LIMIT $candidates
-WITH reachable, hopList, x.hops AS hops, nodes(x.p) AS ns
+WITH reachable, hopList, x ORDER BY x.hops, x.f.hash
+WITH reachable, hopList, collect(x) AS sorted
+UNWIND [x IN sorted WHERE x.hops <= coalesce(sorted[$k - 1].hops, x.hops)][0..$candidates] AS x
+WITH reachable, hopList, x.f AS f, x.hops AS hops, size(x.tied) >= ${TIED_PATH_CAP} AS capped, x.tied AS tied
+UNWIND tied AS ns
+WITH DISTINCT reachable, hopList, f, hops, capped, ns
 UNWIND range(0, hops - 1) AS i
-WITH reachable, hopList, hops, ns, i, ns[i] AS u, ns[i + 1] AS v
-WITH reachable, hopList, hops, ns, i, ${HOP_FLOWS[direction]} AS flows
-WITH reachable, hopList, hops, ns, collect({i: i, flows: flows, usd: reduce(t = 0.0, s IN flows | t + s.usd)}) AS hopData
-WITH reachable, hopList, hops, ns, hopData,
+WITH reachable, hopList, f, hops, capped, ns, i, ns[i] AS u, ns[i + 1] AS v
+WITH reachable, hopList, f, hops, capped, ns, collect(${HOP_USD[direction]}) AS hopUsd
+WITH reachable, hopList, f, hops, capped, ns,
+  reduce(m = -1.0, x IN hopUsd | CASE WHEN m < 0 OR x < m THEN x ELSE m END) AS low,
+  reduce(t = 0.0, x IN hopUsd | t + x) AS total, reduce(s = '', n IN ns | s + n.hash) AS key
+ORDER BY low DESC, total DESC, key
+WITH reachable, hopList, f, hops, capped, collect({ns: ns, low: low}) AS ranked
+WITH reachable, hopList, hops, capped, size(ranked) AS equalRoutes, ranked[0].ns AS ns, ranked[0].low AS low
+ORDER BY hops, low DESC, ns[-1].hash
+LIMIT $k
+UNWIND range(0, hops - 1) AS i
+WITH reachable, hopList, hops, capped, equalRoutes, ns, i, ns[i] AS u, ns[i + 1] AS v
+WITH reachable, hopList, hops, capped, equalRoutes, ns, i, ${HOP_FLOWS[direction]} AS flows
+WITH reachable, hopList, hops, capped, equalRoutes, ns, collect({i: i, flows: flows, usd: reduce(t = 0.0, s IN flows | t + s.usd)}) AS hopData
+WITH reachable, hopList, hops, capped, equalRoutes, ns, hopData,
   reduce(m = -1.0, h IN hopData | CASE WHEN m < 0 OR h.usd < m THEN h.usd ELSE m END) AS bottleneckUsd
-RETURN reachable, hopList, hops, bottleneckUsd,
+RETURN reachable, hopList, hops, bottleneckUsd, equalRoutes, capped AS equalRoutesCapped,
   [n IN ns | n {${ADDRESS_FIELDS}}] AS nodes, hopData
 ORDER BY hops, bottleneckUsd DESC, nodes[-1].hash
 LIMIT $k`;

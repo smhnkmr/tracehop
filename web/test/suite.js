@@ -170,6 +170,8 @@ export async function runSuite({ api, snapshot, expected, log = () => {} }) {
       if (JSON.stringify(gotNodes) !== JSON.stringify(e.nodes)) problems.push(`path ${i}: nodes ${gotNodes.map(label).join('>')} != ${e.nodes.map(label).join('>')}`);
       if (got.hops !== e.nodes.length - 1) problems.push(`path ${i}: hops ${got.hops} != ${e.nodes.length - 1}`);
       if ('timeOrdered' in e && got.timeOrdered !== e.timeOrdered) problems.push(`path ${i}: timeOrdered ${got.timeOrdered} != ${e.timeOrdered}`);
+      if ('equalRoutes' in e && (got.equalRoutes !== e.equalRoutes || got.equalRoutesCapped)) problems.push(`path ${i}: equalRoutes ${got.equalRoutes}${got.equalRoutesCapped ? ' (capped)' : ''} != ${e.equalRoutes}`);
+      if ('bottleneckUsd' in e && got.bottleneckUsd !== e.bottleneckUsd) problems.push(`path ${i}: bottleneckUsd ${got.bottleneckUsd} != ${e.bottleneckUsd}`);
       if (e.flowsPerHop) {
         const fph = got.steps.map((h) => h.flows.length);
         if (JSON.stringify(fph) !== JSON.stringify(e.flowsPerHop)) problems.push(`path ${i}: flows per hop ${JSON.stringify(fph)} != ${JSON.stringify(e.flowsPerHop)}`);

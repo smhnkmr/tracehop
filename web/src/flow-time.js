@@ -95,6 +95,11 @@ export function shapePath(row, direction) {
     nodes,
     steps: hops,
     bottleneckUsd: row.bottleneckUsd,
+    // how many equally short routes (address sequences) to this target the search
+    // found, this one included; capped: the search stopped at queries.TIED_PATH_CAP
+    // paths, so there may be more
+    equalRoutes: row.equalRoutes ?? 1,
+    equalRoutesCapped: !!row.equalRoutesCapped,
     flowDirection: timeOrder.sent !== null && timeOrder.received !== null ? 'both' : timeOrder.sent !== null ? 'sent' : timeOrder.received !== null ? 'received' : 'mixed',
     timeOrdered: timeOrderedFlag,
     timeOrder,

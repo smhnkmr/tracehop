@@ -53,6 +53,7 @@ function readPanel() {
     routes: $$('.route', v).map((r) => ({
       hops: Number(r.dataset.hops), target: r.dataset.target, time: r.dataset.time, nodes: r.dataset.nodes.split(' '),
       note: $('.route-note', r)?.textContent ?? '',
+      ties: $('.route-note[data-kind="ties"]', r)?.textContent ?? '',
       legs: $$('.leg', r).map((l) => ({ from: l.dataset.from, to: l.dataset.to, hop: Number(l.dataset.hop), late: l.dataset.late === 'true', flows: $$('.leg-flow', l).length, text: l.textContent })),
     })),
   };
@@ -226,6 +227,8 @@ const REAL = {
   sentOnly: '0x03d7a4304a6026d8b7288192c6088f0f720cee55', // sent two hops, no received route
   control: '0x94182a29f2c3d28435b32c3898fba7f498ff13a4', // a control address, no route
   outside: '0x8ad55d86d79ceb8e37132beb8191e641e67fd1a0', // not in the snapshot
+  ties: '0x5a14e72060c11313e38738009254a90968f58f51', // on the list; 46 equally short shared routes to 0x04db…bacf
+  tiesTarget: '0x04dba1194ee10112fe6c3207c0687def0e78bacf',
 };
 
 async function realChecks({ check, step, facts, snapshot }) {
@@ -275,6 +278,31 @@ async function realChecks({ check, step, facts, snapshot }) {
       check('real: 0x4f47…270c, on the list itself: "This address is on the sanctions list.", routes to two other addresses on the list, drawn as a red square with a ring (9 addresses, 8 arrows)',
         f.r.verdict === 'This address is on the sanctions list.' && f.r.chips.includes('flagged') && f.r.dir === 'shared' && f.r.routes.length === 2 && f.r.routes.every((x) => x.hops === 4)
         && f.s.nodes.length === 9 && f.s.edges.length === 8 && f.s.nodes.find((n) => n.start)?.role === 'flagged' && /Mixed directions/.test(f.r.routes[0].note), { sub: f.r.sub, routes: f.r.routes.map((x) => x.time) });
+    }
+    {
+      // Many equally short routes: the count and the choice, against an enumeration over the snapshot file.
+      await search(REAL.ties);
+      const sh = await pickDir('shared');
+      const route = sh.routes.find((x) => x.target === REAL.tiesTarget);
+      const byHash = new Map(snapshot.addresses.map((a) => [a.hash, a]));
+      const adj = new Map(), pair = new Map();
+      for (const fl of snapshot.flows) {
+        for (const [a, b] of [[fl.from, fl.to], [fl.to, fl.from]]) (adj.get(a) ?? adj.set(a, new Set()).get(a)).add(b);
+        const key = [fl.from, fl.to].sort().join();
+        pair.set(key, (pair.get(key) ?? 0) + fl.usd);
+      }
+      const all = [];
+      const walk = (path) => {
+        const u = path.at(-1);
+        if (route && path.length === route.hops) { if (adj.get(u)?.has(REAL.tiesTarget)) all.push([...path, REAL.tiesTarget]); return; }
+        for (const v of adj.get(u) ?? []) if (!byHash.get(v).flagged && !byHash.get(v).hub && !path.includes(v)) walk([...path, v]);
+      };
+      walk([REAL.ties]);
+      const low = (path) => Math.min(...path.slice(1).map((x, i) => pair.get([path[i], x].sort().join())));
+      const best = Math.max(...all.map(low));
+      check(`real: 0x5a14…8f51 (on the list), Shared counterparties: the route to 0x04db…bacf says "1 of ${all.length} equally short routes", the number an enumeration over the snapshot file finds, and no other of them carried more on its smallest hop`,
+        !!route && all.length === 46 && route.ties.startsWith('1 of 46 equally short routes to this sanctioned address, in either direction.')
+        && all.some((x) => eq(x, route.nodes)) && Math.abs(low(route.nodes) - best) < 1e-6, { ties: route?.ties, enumerated: all.length, shown: route && low(route.nodes), best });
     }
     const o = shapes.oneHop;
     if (o) check('real: 0x18b0…9634 opens on Sent to (one hop, dates fit, fewer hops than Received from at two)', o.r.dir === 'sent' && o.r.dirs.sent.line.trim() === '1 hop, the dates fit' && o.r.dirs.received.line.trim() === '2 hops, the dates fit' && o.s.nodes.length === 4 && o.s.edges.length === 3, facts.realAnswers.oneHop);
@@ -600,6 +628,15 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     s = await graphNow();
     check('planted S11, Shared counterparties: the shorter route runs one way, so it is called the same kind of route as Sent to, its dates do not fit, and its late leg is dashed',
       eq(sh.routes[0]?.nodes, [P.P11, P.X11, P.F11]) && /same kind of route as Sent to/.test(sh.routes[0].note) && sh.routes[0].time === 'late' && s.edges.filter((e) => e.late).length === 1 && s.edges.find((e) => e.late)?.from === P.X11, sh.routes[0]?.note);
+    const t = await search(P.P12);
+    check('planted S12: Sent to shows the strongest of 4 equally short routes whose dates fit (P12 > C12 > F12: smallest hop, then total, then address order) and says it is 1 of 4',
+      t.dir === 'sent' && t.dirs.sent.line.trim() === '2 hops, the dates fit' && eq(t.routes[0]?.nodes, [P.P12, P.C12, P.F12])
+      && t.routes[0].ties === '1 of 4 equally short routes to this sanctioned address whose dates fit. Shown: the one that carried the most on its smallest hop; on a tie, the most in total, then the first in address order.', t.routes[0]?.ties);
+    const ts = await pickDir('shared');
+    check('planted S12, Shared counterparties: the strongest of all 5 (P12 > E12 > F12), whose dates do not fit',
+      eq(ts.routes[0]?.nodes, [P.P12, P.E12, P.F12]) && ts.routes[0].ties.startsWith('1 of 5 equally short routes to this sanctioned address, in either direction.'), ts.routes[0]?.ties);
+    const solo = await search(P.P4);
+    check('a route with no equally short alternative gets no such note (S4)', solo.routes.length > 0 && solo.routes.every((x) => x.ties === ''), solo.routes.map((x) => x.ties));
     const m = await search(P.P6);
     check('mixed directions (S6) are described in words, and that is the only answer', m.dir === 'shared' && /^Mixed directions\./.test(m.routes[0]?.note ?? '') && m.routes[0].time === 'mixed' && m.dirs.received.status === 'none' && m.dirs.sent.status === 'none', m.routes[0]?.note);
   });
@@ -660,7 +697,7 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
   await step('query bar', async () => {
     await search(P.P4);
     const toggle = $('#q-toggle');
-    check('the query bar is one line when closed: the path statement of the answer shown, and its time in Relate', $('#q-panel').hidden && toggle.getAttribute('aria-expanded') === 'false' && /ANY SHORTEST ACYCLIC/.test($('#q-line').textContent) && /^\d+(\.\d+)? ms in Relate$/.test($('#q-ms').textContent) && /Open/.test(toggle.textContent), $('#q-ms').textContent);
+    check('the query bar is one line when closed: the path statement of the answer shown, and its time in Relate', $('#q-panel').hidden && toggle.getAttribute('aria-expanded') === 'false' && /SHORTEST \d+ ACYCLIC/.test($('#q-line').textContent) && /^\d+(\.\d+)? ms in Relate$/.test($('#q-ms').textContent) && /Open/.test(toggle.textContent), $('#q-ms').textContent);
     toggle.click();
     check('"Open" opens it and becomes "Close"', !$('#q-panel').hidden && toggle.getAttribute('aria-expanded') === 'true' && /Close/.test(toggle.textContent) && $('#query').dataset.open === 'true');
     const how = $('#how');
@@ -671,7 +708,7 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     // the shown text is the statement that ran: run it through the console and compare
     const shared = $$('#how .statement').find((x) => /Shared counterparties/.test($('h3', x).textContent));
     $('[data-action="edit"]', shared).click();
-    check('"Edit and run" copies statement and parameters into the console', /ANY SHORTEST/.test($('#cy').value) && JSON.parse($('#cy-params').value).hash === P.P4);
+    check('"Edit and run" copies statement and parameters into the console', /SHORTEST \d+ ACYCLIC/.test($('#cy').value) && JSON.parse($('#cy-params').value).hash === P.P4);
     $('#console').dataset.state = '';
     $('#cy-run').click();
     await waitFor(() => ['done', 'error'].includes($('#console').dataset.state), { what: 'console run' });
