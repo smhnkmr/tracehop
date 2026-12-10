@@ -260,10 +260,21 @@ questions about the graph in Cypher:
 relate serve --mcp stdio --database data/tracehop.rl --read-only
 ```
 
-Add that command to your agent's MCP configuration. The server offers `get_schema` and
-`read_cypher`, and no write tool. Give the agent the path query above. An agent that
-writes its own will probably put the hub rule in a `WHERE`, which loses results as
-described under "Why a graph database".
+The repository's [`.mcp.json`](.mcp.json) starts that server for an agent opened in
+the repository, such as Claude Code, which asks before it uses a project's server in
+an interactive session. It needs the `relate` command on the PATH. The server offers
+`get_schema` and `read_cypher`, and no write tool.
+
+[`AGENTS.md`](AGENTS.md) tells the agent how to answer: the statements for the three
+questions, with the hub rule inside the pattern, the time-ordered search first and the
+strongest of equally short routes; how to read the rows; the wording the page uses;
+and the limits. An agent that writes its own query will probably put the hub rule in
+a `WHERE`, which loses results as described under "Why a graph database".
+
+`npm run test:agents` in `web/` starts the server from `.mcp.json`, runs the guide's
+statements through it for the example addresses, 0x5a14…8f51 and 30 others, and
+compares every row with the page's own query. On 10 December it gave 5 passed, with
+141 rows compared. No agent was asked a question as part of that test.
 
 ## Where the data lives
 
@@ -403,6 +414,7 @@ fresh clone gives.
 | `npm run test:node` | Database layer, live-lookup rules, live merge and the name policy, under Node | 70, 67, 30 and 74 passed |
 | `npm test` | Database layer, then the page on synthetic data with known answers | 76 and 172 passed |
 | `npm run test:real` | The page on the real snapshot | 53 passed |
+| `npm run test:agents` | The statements in `AGENTS.md`, through Relate's MCP server from `.mcp.json`, against the page's query (needs `relate` on the PATH; not part of `npm test`) | 5 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
 
 Elsewhere: `python crawler/test_crawl.py` runs 35 unit tests on the cleaning,
@@ -442,6 +454,8 @@ flow of the selected answer is a button there.
 ## Layout
 
 ```
+AGENTS.md              how a coding agent answers the three questions from the store
+.mcp.json              starts Relate's read-only MCP server on the store
 data/tracehop.rl       the persistent Relate store
 data/                  snapshot.json, the sanctions list as downloaded, the crawl log
 store/                 builds and checks the store file; queries to try

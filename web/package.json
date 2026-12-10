@@ -19,7 +19,8 @@
     "test:ui": "node test/run-browser-test.mjs --suite ui",
     "test:real": "node test/run-browser-test.mjs --suite real",
     "test:node": "node test/node-test.mjs && node test/live-logic-test.mjs && node test/live-merge-test.mjs && node test/label-policy-test.mjs",
-    "test:live": "node test/run-live-test.mjs"
+    "test:live": "node test/run-live-test.mjs",
+    "test:agents": "node test/agents-test.mjs"
   },
   "dependencies": {
     "@relate/relate-wasm": "1.6.0",
