@@ -15,7 +15,8 @@
 //          workbench layout, the wheel, dark only, no console errors and the
 //          phone layout; then live lookup (test/live-checks.js) against the
 //          fixture API that tools/serve.mjs serves on a second origin
-//          (?liveApi=), the outside-request checks, and shared links in more tabs
+//          (?liveApi=), the outside-request checks, and shared links in more tabs;
+//          then the investigator with a scripted model (test/investigator-run.mjs)
 //   real   index.html on data/snapshot.json (after npm run copy-snapshot):
 //          snapshot facts against the file, the three examples, named real
 //          addresses, flagged and hub states, the label policy, no outside requests
@@ -30,8 +31,9 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { startServer, startFixtureApi, WEB_ROOT } from '../tools/serve.mjs';
+import { startServer, startFixtureApi, makeRelay, WEB_ROOT } from '../tools/serve.mjs';
 import { launchBrowser, killByProfile } from '../tools/cdp.mjs';
+import { runInvestigatorChecks } from './investigator-run.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] === undefined ? true : all[i + 1]]] : acc), []));
 const BASE = '/relate-exposure-graph/';
@@ -123,7 +125,9 @@ async function runUi(name, mode) {
     console.log(`${tag} data/snapshot.json not found; run npm run copy-snapshot first`);
     return { failed: 1, passed: 0, checks: [], error: 'no real snapshot' };
   }
-  const { server, url } = await startServer({ port: 0, base: BASE });
+  // The investigator's relay: the scripted model (synthetic), or switched off (real).
+  const relay = await makeRelay(mode === 'real' ? { env: {} } : { fake: join(WEB_ROOT, 'test-data', 'investigator-scripts.json') });
+  const { server, url } = await startServer({ port: 0, base: BASE, relay: relay.handler });
   // The stand-in Blockscout API, on its own origin. The synthetic page is told
   // about it from the start (?liveApi=), so "no request until a button is
   // pressed" is checked with live lookup fully configured.
@@ -259,6 +263,11 @@ async function runUi(name, mode) {
       const link = await page3.evaluate('({ dir: document.querySelector("#inspector .insp-view").dataset.dir, hops: document.querySelector("#hops").value, q: document.querySelector("#q").value })');
       report.checks.push({ name: 'a link with #address, hops and direction opens that address at that hop limit on that answer (Sent to, where the default would be Received from)', ok: link.dir === 'sent' && link.hops === '3' && link.q === P.P5 && page3.errors.length === 0, detail: JSON.stringify(link) });
       await page3.send('Page.close').catch(() => {});
+
+      // ---- the investigator, with the scripted model, in its own tab
+      const inv = await runInvestigatorChecks({ browser, url, base: BASE, apiUrl: api.url, apiLog: api.log, relayLog: relay.log });
+      report.checks.push(...inv.checks);
+      report.facts.investigator = inv.facts;
     }
 
     const unexpected = page.errors.filter((e) => !expectedNetworkLog(e));

@@ -83,7 +83,9 @@ export function renderAbout(root, { meta, stats, hubReasons, engineVersion, live
           `The snapshot was taken on ${F.date(meta.generatedAt)}`,
           meta.latestBlock ? ` at block ${F.count(meta.latestBlock)}` : '', '.'),
         p(h('strong', null, 'Where it runs. '),
-          `This page loads the snapshot into Relate${engineVersion ? ` ${engineVersion}` : ''}, an embedded graph database compiled to WebAssembly, in a worker thread in your browser. Each address is a node and each flow a SENT relationship. Every answer on this page is a Cypher query against that graph, shown in the Cypher bar at the bottom of the page. Nothing you search for leaves your machine, unless you press the live lookup button, which sends that one address to ${liveHost}.`),
+          `This page loads the snapshot into Relate${engineVersion ? ` ${engineVersion}` : ''}, an embedded graph database compiled to WebAssembly, in a worker thread in your browser. Each address is a node and each flow a SENT relationship. Every answer on this page is a Cypher query against that graph, shown in the Cypher bar at the bottom of the page. Nothing you search for leaves your machine, unless you press the live lookup button, which sends that one address to ${liveHost}, or ask the investigator a question.`),
+        p(h('strong', null, 'The investigator. '),
+          'Under an answer you can ask Claude, Anthropic\'s model, a question about the address. Claude chooses each step and the page runs it here, in Relate. Your question and the graph rows Claude reads are sent through this site\'s relay to Anthropic; the database and every query stay in this browser. The page checks every finding against the graph before it shows it, and marks any it cannot confirm.'),
         Object.keys(rules).length
           ? h('details.rules', null,
             h('summary', null, 'Every setting the crawler used'),

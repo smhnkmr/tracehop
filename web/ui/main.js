@@ -26,6 +26,7 @@ import { pickExamples, renderExamples, exampleSteps, EXAMPLES_INTRO } from './ex
 import { renderAbout } from './about.js';
 import { setupSuggest } from './suggest.js';
 import * as Live from './live.js';
+import { setupInvestigator } from './investigator.js';
 
 const REAL_URL = 'data/snapshot.json';
 const SYNTHETIC_URL = 'test-data/synthetic-snapshot.json';
@@ -80,6 +81,12 @@ const canvas = setupCanvas(els.canvas, {
   onReset: () => { if (state.sel && !canvas.has(state.sel.id)) select(null); },
 });
 const bar = setupQueryBar($('#query'), db);
+// "Ask about this address": Claude through this site's relay; every step runs here (ui/investigator.js).
+const investigator = setupInvestigator({
+  db, bar, canvas, announce, addSteps: (steps) => addExtra(steps), meta: () => state.meta,
+  live: { cfg: () => state.liveCfg, rules: () => state.rules, busy: () => !!state.liveBusy, done: (hash, info) => { state.live.set(hash, info); refreshHeader(); } },
+  onRetrace: (hash) => { els.q.value = hash; runSearch(hash, { focus: true }); },
+});
 
 // ------------------------------------------------------------------ loading
 
@@ -291,6 +298,7 @@ const panelCtx = () => ({
   onMore: (d) => moreRoutes(d),
   start: state.answer?.hash,
   live: liveCtx(),
+  investigator: () => investigator.panel(state.answer),
 });
 
 function renderAnswerView({ focus = false } = {}) {
@@ -529,6 +537,7 @@ async function runSearch(raw, { k = 3, fromLive = false, dir: want = null, focus
   const text = String(raw ?? '').trim();
   if (!text) { els.q.focus(); return; }
   if (state.liveBusy && !fromLive) state.liveBusy.ac.abort();
+  investigator.cancel('search'); // a new search or hop limit stops a running investigation
   const maxHops = Number(els.hops.value);
   const run = ++state.run;
   setBusy(true);

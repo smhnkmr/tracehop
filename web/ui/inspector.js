@@ -109,7 +109,7 @@ export function renderIntro({ stats, meta }) {
       `Tracehop searches ${F.count(stats.addresses)} Ethereum addresses and ${F.count(stats.flows)} money flows around the ${F.count(stats.flagged)} ${stats.flagged === 1 ? 'address' : 'addresses'} on the US Treasury (OFAC) sanctions list. `,
       `The snapshot was taken on ${F.date(m.generatedAt)}, from a list dated ${F.date(m.sanctions?.listUpdatedAt)}`,
       stats.firstAt ? `, and its transfers run from ${F.date(stats.firstAt)} to ${F.date(stats.lastAt)}.` : '.'),
-    h('p', null, 'Each search answers three questions at once: could money have come to the address from a sanctioned address, could it have gone from the address to one, and do they share counterparties. The search runs in this page, in Relate, a graph database compiled to WebAssembly. Nothing you type is sent anywhere unless you ask for a live lookup.'),
+    h('p', null, 'Each search answers three questions at once: could money have come to the address from a sanctioned address, could it have gone from the address to one, and do they share counterparties. The search runs in this page, in Relate, a graph database compiled to WebAssembly. Nothing you type is sent anywhere unless you ask for a live lookup or ask the investigator a question.'),
     h('p.caveat', null, CAVEAT));
 }
 
@@ -232,6 +232,14 @@ export function renderAnswer(ans, ctx) {
   }
   view.append(...addressNotes(ans));
   view.append(directionList(ans, c));
+  const inv = ctx.investigator?.(); // "Ask about this address" (ui/investigator.js), shown at the end of this view
+  if (inv) {
+    // the panel sits below the routes, so this button near the top takes the reader to it
+    view.append(h('p.inv-jump', null, h('button.btn.btn-small', {
+      type: 'button', dataset: { action: 'ask-jump' },
+      onclick: () => { inv.scrollIntoView({ block: 'start', behavior: 'smooth' }); inv.querySelector('#inv-q')?.focus({ preventScroll: true }); },
+    }, 'Ask Claude about this address')));
+  }
   const live = ctx.live;
 
   if (d.paths.length) {
@@ -257,6 +265,7 @@ export function renderAnswer(ans, ctx) {
   if (live && ans.liveNext?.candidates.length && none) {
     view.append(renderFurther({ hash: found.hash, candidates: ans.liveNext.candidates, cypher: ans.liveNext.cypher, cfg: live.cfg, R: live.rules, busy: live.busy, onStart: live.onFurther }));
   }
+  if (inv) view.append(inv);
   view.append(h('p.caveat', null, CAVEAT));
   return view;
 }

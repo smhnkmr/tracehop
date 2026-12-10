@@ -1,0 +1,517 @@
+{
+ "note": "Scripted model turns for the investigator tests (tools/fake-model.mjs). Addresses are from the synthetic snapshot; E is the live fixture address that is in the graph and not expanded; X and Y are other addresses that are in the graph and not expanded, with no fixture (the stand-in API answers 404).",
+ "addresses": {
+  "P2": "0xfeed000000000000000000000000000000000003",
+  "M2": "0xfeed000000000000000000000000000000000004",
+  "F2": "0xbad0000000000000000000000000000000000005",
+  "P4": "0xfeed000000000000000000000000000000000009",
+  "A4": "0xfeed00000000000000000000000000000000000a",
+  "B4": "0xfeed00000000000000000000000000000000000b",
+  "F4": "0xbad000000000000000000000000000000000000c",
+  "HUB_A": "0x97da2849d73eb438a907d090402c802d7c570089",
+  "E": "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b",
+  "X": "0x04f655601aebb822eadd42927d376ab64bc4038a",
+  "Y": "0xd396ace8092778c77f7b27e9db6ca3b062201ecd"
+ },
+ "scenarios": [
+  {
+   "name": "normal",
+   "match": "Scripted: normal",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-normal-0"
+      },
+      {
+       "type": "text",
+       "text": "I will trace money received and describe the address."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_n0a",
+       "name": "trace",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003",
+        "direction": "received",
+        "max_hops": 4
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_n0b",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-normal-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_n1a",
+       "name": "flows_between",
+       "input": {
+        "a": "0xfeed000000000000000000000000000000000004",
+        "b": "0xbad0000000000000000000000000000000000005"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_n1b",
+       "name": "read_cypher",
+       "input": {
+        "statement": "MATCH (a:Address {hash: $hash})-[s:SENT]->(b:Address)\nRETURN b.hash AS to, s.asset AS asset, s.amount AS amount\nORDER BY amount DESC LIMIT 5",
+        "params_json": "{\"hash\":\"0xfeed000000000000000000000000000000000004\"}"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-normal-2"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_n2a",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "Money could have come to this address from a sanctioned address in two hops, and the dates fit.",
+          "claim": {
+           "type": "route",
+           "direction": "received",
+           "addresses": [
+            "0xfeed000000000000000000000000000000000003",
+            "0xfeed000000000000000000000000000000000004",
+            "0xbad0000000000000000000000000000000000005"
+           ],
+           "hops": 2,
+           "dates_fit": "fit"
+          }
+         },
+         {
+          "sentence": "The sanctioned address sent 50,000 USDC to the middle address between 1 and 2 March 2024.",
+          "claim": {
+           "type": "flow",
+           "from": "0xbad0000000000000000000000000000000000005",
+           "to": "0xfeed000000000000000000000000000000000004",
+           "asset": "USDC",
+           "amount": 50000,
+           "first_date": "2024-03-01",
+           "last_date": "2024-03-02",
+           "tx_hash": "0x4534f152333f45b3e8b2e82ca111fb5b251d54b75299bb057b1e9c98f30b1fd8"
+          }
+         },
+         {
+          "sentence": "The far end of the route is on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xbad0000000000000000000000000000000000005",
+           "attribute": "sanctioned",
+           "value": true
+          }
+         },
+         {
+          "sentence": "No route leads from this address to a sanctioned address within 4 hops in the sent direction.",
+          "claim": {
+           "type": "absence",
+           "address": "0xfeed000000000000000000000000000000000003",
+           "direction": "sent",
+           "max_hops": 4
+          }
+         },
+         {
+          "sentence": "The pattern looks like an ordinary pass-through, but the snapshot cannot say why the money moved.",
+          "claim": {
+           "type": "interpretation"
+          }
+         }
+        ],
+        "summary": "This address could have received money from a sanctioned address through one intermediate, and the dates fit. That is a route in the transfers this snapshot holds, not evidence of wrongdoing."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "wrong",
+   "match": "Scripted: wrong",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-wrong-0"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_w0a",
+       "name": "trace",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000009",
+        "direction": "sent",
+        "max_hops": 4
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_w0b",
+       "name": "trace",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000009",
+        "direction": "sent",
+        "max_hops": 9
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-wrong-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_w1a",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "Money could have gone to a sanctioned address in two hops through an exchange.",
+          "claim": {
+           "type": "route",
+           "direction": "sent",
+           "addresses": [
+            "0xfeed000000000000000000000000000000000009",
+            "0x97da2849d73eb438a907d090402c802d7c570089",
+            "0xbad000000000000000000000000000000000000c"
+           ],
+           "hops": 2,
+           "dates_fit": "fit"
+          }
+         },
+         {
+          "sentence": "This address sent 50 ETH to its first counterparty on 1 May 2024.",
+          "claim": {
+           "type": "flow",
+           "from": "0xfeed000000000000000000000000000000000009",
+           "to": "0xfeed00000000000000000000000000000000000a",
+           "asset": "ETH",
+           "amount": 50,
+           "first_date": "2024-05-01",
+           "last_date": "2024-05-01",
+           "tx_hash": ""
+          }
+         },
+         {
+          "sentence": "Money could have gone to a sanctioned address in three hops, and the dates fit.",
+          "claim": {
+           "type": "route",
+           "direction": "sent",
+           "addresses": [
+            "0xfeed000000000000000000000000000000000009",
+            "0xfeed00000000000000000000000000000000000a",
+            "0xfeed00000000000000000000000000000000000b",
+            "0xbad000000000000000000000000000000000000c"
+           ],
+           "hops": 3,
+           "dates_fit": "fit"
+          }
+         },
+         {
+          "sentence": "The amounts shrink along the route.",
+          "claim": {
+           "type": "interpretation"
+          }
+         }
+        ],
+        "summary": "A three-hop route leads from this address to a sanctioned address."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "lookup",
+   "match": "Scripted: lookup budget",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-l-0"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_l0",
+       "name": "lookup_address",
+       "input": {
+        "address": "0xb6b2e76c5fff3e886d683525d2bd97e4ff88cb9b"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-l-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_l1",
+       "name": "lookup_address",
+       "input": {
+        "address": "0x04f655601aebb822eadd42927d376ab64bc4038a"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-l-2"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_l2",
+       "name": "lookup_address",
+       "input": {
+        "address": "0xd396ace8092778c77f7b27e9db6ca3b062201ecd"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-l-3"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_l3",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "Two lookups were used.",
+          "claim": {
+           "type": "interpretation"
+          }
+         }
+        ],
+        "summary": "The lookups added what they found."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "stop",
+   "match": "Scripted: stop",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-s-0"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_st0",
+       "name": "trace",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003",
+        "direction": "received",
+        "max_hops": 4
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "delayMs": 20000,
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-s-1"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_st1",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "x",
+          "claim": {
+           "type": "interpretation"
+          }
+         }
+        ],
+        "summary": "x"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "refusal",
+   "match": "Scripted: refusal",
+   "turns": [
+    {
+     "content": [],
+     "stop_reason": "refusal"
+    }
+   ]
+  },
+  {
+   "name": "steps",
+   "match": "Scripted: step limit",
+   "repeat": true,
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-step-{turn}"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_step{turn}",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  },
+  {
+   "name": "fallback",
+   "match": "Scripted: fallback",
+   "turns": [
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-f-a"
+      },
+      {
+       "type": "text",
+       "text": "Starting."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_fa",
+       "name": "trace",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003",
+        "direction": "sent",
+        "max_hops": 2
+       }
+      },
+      {
+       "type": "fallback",
+       "from": {
+        "model": "claude-opus-5-5"
+       },
+       "to": {
+        "model": "claude-fallback-test"
+       },
+       "trigger": {
+        "type": "refusal"
+       }
+      },
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-f-b"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_fb",
+       "name": "describe_address",
+       "input": {
+        "address": "0xfeed000000000000000000000000000000000003"
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    },
+    {
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "sig-f-c"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_fc",
+       "name": "submit_findings",
+       "input": {
+        "findings": [
+         {
+          "sentence": "This address is not on the sanctions list.",
+          "claim": {
+           "type": "attribute",
+           "address": "0xfeed000000000000000000000000000000000003",
+           "attribute": "sanctioned",
+           "value": false
+          }
+         }
+        ],
+        "summary": "It is not on the list."
+       }
+      }
+     ],
+     "stop_reason": "tool_use"
+    }
+   ]
+  }
+ ]
+}
