@@ -50,7 +50,8 @@ with what is selected. With nothing selected it gives the answer and every route
 by leg, with amounts, dates and evidence transactions. Click an address to see its
 transfers and its largest counterparties, and add any of them to the graph. Click an
 arrow to see the transfers behind it. The Cypher bar along the bottom shows the
-statement behind the answer on screen.
+statement behind the answer on screen. Where the investigator's relay is switched on,
+"Ask Claude" is a third column on the left of the graph (see "The investigator").
 
 ![An address selected: its transfers on the graph and its largest counterparties](web/screenshots/desktop-address.png)
 
@@ -205,8 +206,8 @@ a control address with no route. Then:
   other sanctioned addresses through shared counterparties.
 - Paste any Ethereum address that is not in the snapshot to be offered the live lookup.
 - Open "About the data" for the snapshot's counts, dates, method and limits.
-- Under an answer, ask the investigator a question. It needs an API key; see
-  "The investigator" below.
+- In "Ask Claude", left of the graph, ask a question about the address you traced.
+  It needs an API key; see "The investigator" below.
 
 A link can name an address, a hop limit and the answer to show, for example
 `#address=0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c&hops=4&direction=shared`. The
@@ -283,12 +284,14 @@ compares every row with the page's own query. On 10 December it gave 5 passed, w
 
 ## The investigator
 
-Under an answer, "Ask about this address" takes a question in plain words, such as
-"Where could money to this address have come from, and do the dates fit?". Claude
+"Ask Claude" is a column of its own on the left of the graph, so the screen reads left
+to right: the question, the graph, the details. Before a search it says what it does;
+once you trace an address it takes a question in plain words about that address, such
+as "Where could money to this address have come from, and do the dates fit?". Claude
 (Anthropic's model) answers it in visible steps. Each step is a tool call that the page
 runs against Relate in the tab: the Cypher bar shows the statement and its time in
-Relate, the canvas highlights the addresses and arrows the step read, and the side
-panel lists the steps as they happen. Claude finishes with typed findings, and the page
+Relate, the canvas highlights the addresses and arrows the step read, and the panel
+lists the steps as they happen. Claude finishes with typed findings, and the page
 checks every one against the graph before it shows it.
 
 **The tools.** All six run in the browser. Their schemas are in
@@ -319,6 +322,26 @@ no model, for each claim:
 A finding that fails is shown flagged, as "Claude claimed, but the graph does not show",
 with the check that failed, and a notice at the top says how many failed. Selecting a
 finding highlights its evidence on the canvas.
+
+![Ask Claude after a run: the findings, each with its checks, beside the graph and the answer](web/screenshots/investigator-findings.png)
+
+![A run where two of three checkable findings fail their checks and are marked "Not confirmed"](web/screenshots/investigator-not-confirmed.png)
+
+Both screenshots show synthetic test data and the scripted model the tests use, not
+Claude: the question names the script it picks ("Scripted: normal", "Scripted:
+wrong"), and the second script makes wrong claims on purpose.
+
+**Where it sits.** On a screen 1,200 px wide or wider the panel is a 340 px column, and
+the question field and suggested questions are on the first screen without scrolling.
+"Hide" in its header gives its width back to the graph, and "Ask Claude" in the
+graph's top-left corner brings it back; the page remembers the choice for the tab.
+Between 900 and 1,200 px it opens over the graph instead and starts closed. On a phone
+it sits under the graph and above the side panel. Selecting an address or an arrow
+changes only the side panel, so a finished investigation stays in view. With the
+column open the graph draws routes from top to bottom when it is narrower than
+760 px, where left to right would make a long route too small to read. On a copy of
+the site without the relay (the page asks once, at start-up) the column is absent and
+the page has its two columns.
 
 **What leaves the browser.** The page shows this next to the question field: "Your
 question and the graph rows the model reads are sent through this site's relay to
@@ -366,8 +389,7 @@ ANTHROPIC_API_KEY=<your key> INVESTIGATOR_ENABLED=1 npm run serve
 (On Windows PowerShell: `$env:ANTHROPIC_API_KEY="<your key>"; $env:INVESTIGATOR_ENABLED="1"; npm run serve`.)
 Then open http://127.0.0.1:8080/, trace an address and ask a question. Optional:
 `TRACEHOP_MODEL` sets another model. Without the two variables the page works as before
-and the panel says the investigator is not available. There is no field for a key in
-the page.
+and the page shows no "Ask Claude" column. There is no field for a key in the page.
 
 `npm run serve -- --fake-model test-data/investigator-scripts.json` runs the relay on
 the scripted model the tests use instead: no key and no network. Its scenarios are
@@ -378,6 +400,11 @@ picked by text in the question, such as "Scripted: normal" on the synthetic data
 investigation headless on the real snapshot and prints the steps, the findings with
 their check results, the token usage and any errors. Options: `--address`,
 `--question`, `--hops`. It spends real tokens.
+
+`node tools/investigator-screenshots.mjs` retakes the `investigator-*.png` screenshots
+with the scripted model on synthetic data. With `--real-model` (and `ANTHROPIC_API_KEY`
+set) it takes the same shots on the real snapshot with Claude, as
+`investigator-real-*.png`, and spends real tokens; that mode has not been run yet.
 
 Measured on 10 December 2026 with that script, Claude Opus 5.5 and the real snapshot:
 five investigations (a route with dates that fit, a control address with no route, an
@@ -531,7 +558,7 @@ fresh clone gives.
 | Command (in `web/`) | What it checks | Result on a fresh clone |
 |---|---|---|
 | `npm run test:node` | Database layer, live-lookup rules, live merge, the name policy, the investigator's checker and its relay, under Node | 70, 67, 30, 74, 21 and 13 passed |
-| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 194 passed |
+| `npm test` | Database layer, then the page on synthetic data with known answers, including the investigator with a scripted model | 76 and 205 passed |
 | `npm run test:real` | The page on the real snapshot | 53 passed |
 | `npm run test:agents` | The statements in `AGENTS.md`, through Relate's MCP server from `.mcp.json`, against the page's query (needs `relate` on the PATH; not part of `npm test`) | 5 passed |
 | `npm run test:live` | One real lookup against Blockscout (uses the network, not part of `npm test`) | 10 passed when last run on 9 December, before the page was rebuilt; not run since |
@@ -563,7 +590,10 @@ Four checks are worth knowing about:
   code: a normal run, wrong claims (a route through a hub, a wrong amount) flagged and
   not shown as fact, the lookup budget against the stand-in Blockscout API, Stop, a
   hop-limit change, a refusal, the step limit, a fallback, parallel tool calls answered
-  in one message, and the relay switched off. No test calls the Claude API.
+  in one message, and the relay switched off. The layout checks cover the panel at
+  1280 x 720 (field and suggestions in the window), the start screen, Hide and show,
+  1024, 1920 and 360 px wide, and the two-column page when the relay is off. No test
+  calls the Claude API.
 - The graph is checked against the query results: the addresses and arrows drawn
   equal the union of the three answers' routes, arrows point the way the money moved,
   and only the selected answer's arrows are highlighted. The three answers, the
@@ -598,8 +628,8 @@ web/data/              the snapshot the page loads
 web/test/              browser and Node tests
 web/tools/             local server (with the relay), scripted model, smoke run,
                        screenshot and fixture tools
-web/screenshots/       the screenshots, made by tools/screenshots.mjs and
-                       tools/graph-screenshots.mjs
+web/screenshots/       the screenshots, made by tools/screenshots.mjs,
+                       tools/graph-screenshots.mjs and tools/investigator-screenshots.mjs
 SNAPSHOT_FORMAT.md     the data contract between crawler, page and store
 ```
 
