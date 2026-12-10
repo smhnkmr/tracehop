@@ -41,11 +41,12 @@ const QUIET = [
   '--hide-scrollbars', '--force-color-profile=srgb', '--font-render-hinting=none',
 ];
 
-export async function launchBrowser({ exe, profile, headless = true }) {
+/** `showScrollbars`: leave out --hide-scrollbars, to see the page with classic scrollbars (the tests hide them). */
+export async function launchBrowser({ exe, profile, headless = true, showScrollbars = false }) {
   killByProfile(profile); // a browser left over from an interrupted run
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   mkdirSync(profile, { recursive: true });
-  const proc = spawn(exe, [...(headless ? ['--headless=new'] : []), '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...QUIET, 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(exe, [...(headless ? ['--headless=new'] : []), '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...QUIET.filter((f) => !(showScrollbars && f === '--hide-scrollbars')), 'about:blank'], { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
   let port, path;
   for (let i = 0; i < 300 && !path; i++) {

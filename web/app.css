@@ -264,8 +264,10 @@ select:hover { border-color: var(--rule-strong); }
 .insp-title.mono { font-weight: 500; font-size: 1.2rem; }
 .insp-head h2 { font-size: 1.2rem; margin-bottom: 6px; }
 .insp-head h2:focus { outline: none; }
-.insp-full { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0 0 10px; }
-.insp-full .mono { font-size: 11.5px; color: var(--muted); word-break: break-all; }
+.insp-full { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0 0 10px; container-type: inline-size; }
+/* the 42 characters (24.8em of Plex Mono at this spacing) and the Copy button on one
+   line, even when a visible scrollbar takes 15 to 17 px of the panel */
+.insp-full .mono { font-size: clamp(10px, (100cqi - 56px) / 24.8, 11.5px); color: var(--muted); word-break: break-all; }
 .insp-kind { color: var(--muted); font-size: 14px; margin: -4px 0 8px; }
 .insp-sub { font-size: 0.95rem; font-weight: 500; color: var(--muted); margin: 20px 0 6px; }
 .insp-lead { color: var(--muted); font-size: 14px; }
@@ -508,7 +510,7 @@ dialog.about::backdrop { background: rgb(6 12 17 / 0.72); }
   .cv-tools { position: absolute; right: 12px; top: 10px; }
   .cv-legend { position: absolute; left: 14px; right: 14px; bottom: 12px; pointer-events: none; }
   .cv-panel { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; padding: 28px max(28px, calc((100% - 600px) / 2)); }
-  .inspector { overflow: auto; min-height: 0; border-left: 1px solid var(--rule); overscroll-behavior: contain; }
+  .inspector { overflow: auto; min-height: 0; border-left: 1px solid var(--rule); overscroll-behavior: contain; scrollbar-gutter: stable; }
   .q-panel { max-height: min(56dvh, 640px); overflow: auto; overscroll-behavior: contain; }
 }
 
