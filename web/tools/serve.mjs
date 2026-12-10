@@ -5,12 +5,17 @@
 //
 //   node tools/serve.mjs [--port 8080] [--base /relate-exposure-graph/] [--wasm-type application/wasm]
 //                        [--fixtures test-data/live-fixtures.json [--fixtures-port 8081]]
+//                        [--fake-model test-data/investigator-scripts.json]
 //
 // --base serves the web/ directory under a sub-path, the way GitHub Pages serves
 // a project site (https://<user>.github.io/<repo>/).
 // --wasm-type lets a test check what happens when a host sends the wrong type.
 // --fixtures also starts the stand-in Blockscout API (startFixtureApi, below) on a
 // second port, for trying live lookup by hand without sending anything anywhere.
+// The investigator's relay (api/investigate.js) answers POST <base>api/investigate,
+// as it does on Vercel. It uses the real API when ANTHROPIC_API_KEY is set and
+// INVESTIGATOR_ENABLED=1, and is "not available" otherwise. --fake-model gives it a
+// scripted model instead (tools/fake-model.mjs): no key, no network.
 
 import { createServer } from 'node:http';
 import { createReadStream, readFileSync, statSync } from 'node:fs';
@@ -38,13 +43,14 @@ const TYPES = {
  * Returns a request handler serving `root` under `base`. `extra(req, res)` may
  * handle a request first and return true (the test runner uses it for its report endpoint).
  */
-export function staticHandler({ root = WEB_ROOT, base = '/', wasmType = 'application/wasm', extra } = {}) {
+export function staticHandler({ root = WEB_ROOT, base = '/', wasmType = 'application/wasm', extra, relay } = {}) {
   if (!base.startsWith('/')) base = '/' + base;
   if (!base.endsWith('/')) base += '/';
   return async (req, res) => {
     try {
       if (extra && (await extra(req, res))) return;
       const url = new URL(req.url, 'http://localhost');
+      if (relay && url.pathname === `${base}api/investigate`) { await serveWeb(relay, req, res); return; }
       let path = decodeURIComponent(url.pathname);
       if (path + '/' === base) { res.writeHead(301, { Location: base }); res.end(); return; }
       if (!path.startsWith(base)) { send(res, 404, 'not found'); return; }
@@ -64,6 +70,44 @@ export function staticHandler({ root = WEB_ROOT, base = '/', wasmType = 'applica
       send(res, 500, String(err));
     }
   };
+}
+
+/** Runs a Web-standard handler (Request in, Response out) for a Node request, streaming the body. */
+async function serveWeb(handler, req, res) {
+  const chunks = [];
+  if (req.method !== 'GET' && req.method !== 'HEAD') for await (const c of req) chunks.push(c);
+  const ac = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) ac.abort(); });
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
+  const request = new Request(`http://${req.headers.host ?? '127.0.0.1'}${req.url}`, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined, signal: ac.signal });
+  const response = await handler(request);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  if (!response.body) { res.end(); return; }
+  const reader = response.body.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+  } catch { /* the page went away */ }
+  res.end();
+}
+
+/**
+ * The relay handler for this server: { fake: scriptsFile } for the scripted model,
+ * { env } for a given environment, or nothing for this process's environment.
+ * Resolves to { handler, log } (log: the fake model's requests).
+ */
+export async function makeRelay({ fake, env } = {}) {
+  const { createHandler } = await import('../api/investigate.js');
+  if (fake) {
+    const { fakeUpstream } = await import('./fake-model.mjs');
+    const upstream = fakeUpstream({ file: fake });
+    return { handler: createHandler({ env: { INVESTIGATOR_ENABLED: '1', ANTHROPIC_API_KEY: 'fake', ...env }, upstream }), log: upstream.log };
+  }
+  return { handler: createHandler({ env: env ?? process.env }), log: null };
 }
 
 function send(res, status, text) {
@@ -156,8 +200,10 @@ export function startFixtureApi({ file = join(WEB_ROOT, 'test-data', 'live-fixtu
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
-  const { url } = await startServer({ port: Number(args.port ?? 8080), base: args.base ?? '/', wasmType: args['wasm-type'] ?? 'application/wasm' });
+  const relay = await makeRelay({ fake: args['fake-model'] ? resolve(args['fake-model']) : undefined });
+  const { url } = await startServer({ port: Number(args.port ?? 8080), base: args.base ?? '/', wasmType: args['wasm-type'] ?? 'application/wasm', relay: relay.handler });
   console.log(`serving ${WEB_ROOT} at ${url}`);
+  console.log(`  investigator relay: ${args['fake-model'] ? 'scripted model (no key, no network)' : process.env.INVESTIGATOR_ENABLED === '1' && process.env.ANTHROPIC_API_KEY ? 'Claude API (key from ANTHROPIC_API_KEY)' : 'not available (set INVESTIGATOR_ENABLED=1 and ANTHROPIC_API_KEY)'}`);
   console.log(`  spike page:  ${url}spike.html`);
   console.log(`  test page:   ${url}test/browser-test.html`);
   if (args.fixtures) {

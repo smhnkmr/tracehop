@@ -1,8 +1,9 @@
-# Only the page, its modules, the Relate engine and the snapshot are deployed.
-# Leaving package.json out makes this a plain static deployment with no install or build.
+# Only the page, its modules, the Relate engine, the snapshot and the
+# investigator's relay (api/) are deployed. package.json and package-lock.json
+# are deployed so that Vercel installs the relay's one dependency
+# (@anthropic-ai/sdk); package.json has no build script, so there is no build
+# step and the static files are served as they are.
 node_modules
-package.json
-package-lock.json
 test
 test-data
 tools
