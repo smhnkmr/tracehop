@@ -207,6 +207,7 @@ async function boot() {
   db.onState(onEngineState);
   wireForm();
   wireAbout();
+  addEventListener('hashchange', onHashChange);
   state.suggest = setupSuggest(els.q, $('#suggestions'), db, (hash) => runSearch(hash, { focus: true }));
   bar.setLine(null, 'Loading the snapshot into Relate.');
   bar.setSteps({ steps: [] });
@@ -482,6 +483,44 @@ function updateHash() {
   const p = new URLSearchParams({ address: a.hash, hops: String(a.maxHops) });
   if (a.dirs) p.set('direction', a.dir);
   history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
+}
+
+/**
+ * The link edited in this tab: trace the new address, hop limit or direction, or
+ * go back to the start screen when it names no address. The page writes the hash
+ * with history.replaceState, which fires no hashchange, and an answer the hash
+ * already describes is not run again.
+ */
+function onHashChange() {
+  if (!state.loaded) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const address = (p.get('address') ?? '').trim().toLowerCase();
+  if (!address) { showStart(); return; }
+  const a = state.answer;
+  const hops = Math.min(6, Math.max(1, Number(p.get('hops')) || 4));
+  const dir = DIRS.includes(p.get('direction')) ? p.get('direction') : null;
+  if (a?.hash === address && a.maxHops === hops) {
+    if (dir && a.dirs && dir !== a.dir) setDirection(dir, { from: 'hash' });
+    return;
+  }
+  runFromHash();
+}
+
+/** The start screen again, as after loading: no answer, the examples, the prompt on the canvas. */
+function showStart() {
+  state.run++; // a search still running is dropped
+  if (state.liveBusy) state.liveBusy.ac.abort();
+  investigator.cancel('search');
+  state.answer = null;
+  state.sel = null;
+  investigator.setAnswer(null);
+  els.q.value = '';
+  setBusy(false);
+  canvasView('prompt');
+  showView(I.renderIntro({ stats: state.stats, meta: state.meta }));
+  showExampleSteps();
+  updateBar();
+  announce('Back to the start screen.');
 }
 
 function runFromHash() {

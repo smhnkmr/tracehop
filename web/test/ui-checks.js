@@ -680,6 +680,32 @@ export async function runUiChecks({ mode = 'synthetic' } = {}) {
     check('choosing Shared counterparties in the bar does the same, and the bar and the side panel agree', shared.dir === 'shared' && $('#dir-bar [data-dir="shared"]').getAttribute('aria-pressed') === 'true' && shared.dirs.shared.pressed && $('#query').dataset.statement === 'shared' && new URLSearchParams(location.hash.slice(1)).get('direction') === 'shared');
   });
 
+  await step('the link, edited in the same tab', async () => {
+    const r0 = await search(P.P5);
+    const written = location.hash;
+    const b0 = $('#inspector').dataset.run;
+    dispatchEvent(new HashChangeEvent('hashchange')); // the hash the page wrote itself
+    await sleep(400);
+    check('a hashchange for the hash the page wrote itself runs nothing again', r0.view === 'answer' && $('#inspector').dataset.run === b0 && location.hash === written, { written, run: [b0, $('#inspector').dataset.run] });
+    let before = $('#inspector').dataset.run;
+    location.hash = `#address=${P.P1}&hops=3`;
+    const r1 = await settle(before, 'a new address in the link');
+    check('editing the address and hop limit in the link traces that address at that hop limit', r1.view === 'answer' && r1.hash === P.P1 && $('#hops').value === '3' && $('#q').value === P.P1
+      && new URLSearchParams(location.hash.slice(1)).get('hops') === '3', { view: r1.view, hash: r1.hash, hops: $('#hops').value });
+    before = $('#inspector').dataset.run;
+    location.hash = `#address=${P.P5}&hops=4&direction=sent`;
+    const r2 = await settle(before, 'a direction in the link');
+    check('a direction in the link opens that answer', r2.hash === P.P5 && r2.dir === 'sent' && $('#dir-bar [data-dir="sent"]').getAttribute('aria-pressed') === 'true', { hash: r2.hash, dir: r2.dir });
+    before = $('#inspector').dataset.run;
+    location.hash = `#address=${P.P5}&hops=4&direction=shared`;
+    const r3 = await settle(before, 'only the direction changed');
+    check('changing only the direction in the link switches the answer without tracing again', r3.dir === 'shared' && r3.hash === P.P5, r3.dir);
+    before = $('#inspector').dataset.run;
+    location.hash = '';
+    const r4 = await settle(before, 'an empty link');
+    check('an empty hash goes back to the start screen: the introduction, the examples, an empty search field', r4.view === 'intro' && $('#canvas').dataset.view === 'prompt' && !$('#prompt').hidden && $('#q').value === '' && $$('#dir-bar button').every((b) => b.disabled), { view: r4.view, canvas: $('#canvas').dataset.view });
+  });
+
   await step('edge states', async () => {
     const nf = await search('0x' + '12'.repeat(20));
     check('an address not in the snapshot: "This address is not in the snapshot.", the lookup offer, nothing drawn', nf.view === 'not-found' && nf.verdict === 'This address is not in the snapshot.' && !!$('#inspector [data-action="live-lookup"]') && $('#canvas').dataset.graph === 'empty' && $('#canvas').dataset.view === 'message', nf.verdict);
