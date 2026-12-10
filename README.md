@@ -379,6 +379,14 @@ investigation headless on the real snapshot and prints the steps, the findings w
 their check results, the token usage and any errors. Options: `--address`,
 `--question`, `--hops`. It spends real tokens.
 
+Measured on 10 December 2026 with that script, Claude Opus 5.5 and the real snapshot:
+five investigations (a route with dates that fit, a control address with no route, an
+address with 46 equally short routes, an off-topic request, and one that asked for a
+live lookup) took 1 to 4 requests and 12 to 61 seconds each, and used 4,600 to 40,700
+input tokens and 300 to 3,900 output tokens. The page confirmed all 27 checkable
+findings; the off-topic request was declined in one step. Five runs show that the
+loop works, not how often the model is right.
+
 **The hosted site.** In the Vercel project (Root Directory `web/`, framework preset
 Other, no build command), set `ANTHROPIC_API_KEY` (as a sensitive variable) and
 `INVESTIGATOR_ENABLED=1` for Production, and optionally `TRACEHOP_MODEL`, then
