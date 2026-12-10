@@ -11,7 +11,8 @@
 // Protections, in order:
 //   - POST only, JSON only, from this site's own pages (Origin / Sec-Fetch-Site).
 //   - A kill switch: INVESTIGATOR_ENABLED must be "1" and ANTHROPIC_API_KEY set,
-//     otherwise every request gets a calm 503 "not available".
+//     otherwise every request gets a calm 503 "not available" (a probe gets 200
+//     {status: "unavailable"}) and the model is never called.
 //   - Caps: body size, number of messages, assistant turns (MAX_TURNS), text sizes.
 //   - Message shapes: alternating roles, and only the block types this feature uses.
 //   - Rate limits per IP and per instance (hour and day). These are BEST EFFORT:
@@ -234,13 +235,15 @@ export function createHandler({ env = process.env, upstream = null, now = Date.n
     if (request.method !== 'POST') return reply(405, { error: 'POST only' }, { Allow: 'POST' });
     if (!sameOrigin(request)) return reply(403, { error: 'This relay answers only pages on this site.' });
     if (!/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) return reply(415, { error: 'JSON only' });
-    if (env.INVESTIGATOR_ENABLED !== '1' || !env.ANTHROPIC_API_KEY) return reply(503, { status: 'unavailable', error: 'The investigator is not available on this site.' });
+    const on = env.INVESTIGATOR_ENABLED === '1' && !!env.ANTHROPIC_API_KEY;
     const text = await readBody(request, limits.maxBodyBytes);
     if (text === null) return reply(413, { error: 'Request too large.' });
     let body;
     try { body = JSON.parse(text); } catch { return reply(400, { error: 'Not JSON.' }); }
     if (!isObj(body)) return reply(400, { error: 'Not a JSON object.' });
-    if (body.probe === true) return reply(200, { status: 'available' });
+    // a probe is answered 200 either way, so a page with the relay switched off logs no failed request
+    if (body.probe === true) return reply(200, { status: on ? 'available' : 'unavailable' });
+    if (!on) return reply(503, { status: 'unavailable', error: 'The investigator is not available on this site.' });
     const why = checkMessages(body.messages);
     if (why) return reply(400, { error: why });
     if (body.messages.filter((m) => m.role === 'assistant').length >= MAX_TURNS) return reply(409, { status: 'step_limit', error: `At most ${MAX_TURNS} steps.` });

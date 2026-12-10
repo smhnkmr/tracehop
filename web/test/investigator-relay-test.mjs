@@ -74,7 +74,9 @@ await step('kill switch: without INVESTIGATOR_ENABLED=1, or without a key, every
   const st = [];
   for (const h of off) { const r = await h(req({ messages: [first] })); st.push(r.status, (await r.json()).status); }
   const probe = await createHandler({ env: ON, upstream: up })(req({ probe: true }));
-  record(n, st.join() === '503,unavailable,503,unavailable,503,unavailable' && probe.status === 200 && (await probe.json()).status === 'available' && up.seen.length === 0, st.join());
+  const probeOff = await off[0](req({ probe: true }));
+  record(n, st.join() === '503,unavailable,503,unavailable,503,unavailable' && probe.status === 200 && (await probe.json()).status === 'available'
+    && probeOff.status === 200 && (await probeOff.json()).status === 'unavailable' && up.seen.length === 0, st.join());
 });
 await step('caps: a body over the size limit answers 413; not JSON answers 400', async (n) => {
   const h = createHandler({ env: ON, upstream: upstream() });
